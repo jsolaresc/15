@@ -108,7 +108,18 @@ button.main:hover:not(:disabled){background:#f4c65a}
 .carta .fig{position:absolute;left:0;right:0;bottom:6px;font:700 11px 'Barlow Condensed',sans-serif;text-align:center;color:#6b6457}
 .carta .mej{position:absolute;right:6px;top:7px;width:12px;height:12px;border-radius:50%}
 .carta.dorada .mej{background:var(--gold)}.carta.marcada .mej{background:var(--red)}.carta.bordada .mej{background:#5b8fd6}
-.carta.oculta,.dorso{background:#7a1f1f repeating-linear-gradient(45deg,#7a1f1f 0 8px,#8f2a2a 8px 16px);}
+.carta.oculta,.dorso{background:var(--dorso,#7a1f1f) repeating-linear-gradient(45deg,transparent 0 8px,#ffffff1c 8px 16px);}
+.mazos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.mazo-op{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:14px;background:#ffffff10;border:2px solid transparent;text-align:center;min-height:0;height:auto}
+.mazo-op.elegido{border-color:var(--gold);background:#e8b33a1c}
+.mazo-op .dorso{width:70px;height:100px;border-radius:8px;border:3px solid #fbf6ea;box-shadow:0 3px 0 #0006}
+.mazo-op b{font-size:16px}.mazo-op span{font-size:14px;font-weight:400;color:#cfdcd4;line-height:1.3}
+.mazo-op:disabled{opacity:.5}
+.mazo-op .candado{font-size:13px;color:var(--quiet)}
+.promesa{margin-top:12px;padding:12px 14px;border-radius:12px;background:#e8b33a1c;border:1px solid #e8b33a66}
+.promesa .tipo{font:700 13px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.promesa b{display:block;font-size:16px;margin:2px 0}
+.promesa p{margin:2px 0 0;font-size:14px}
 .carta.oculta>*{display:none}
 .carta.oros{--c:var(--oros)}.carta.copas{--c:var(--copas)}.carta.espadas{--c:var(--espadas)}.carta.bastos{--c:var(--bastos)}
 .mando{display:flex;gap:14px;align-items:flex-end}
@@ -179,7 +190,7 @@ button.main:hover:not(:disabled){background:#f4c65a}
   <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="15, escoba de quince, en estilo fileteado porteño"></svg>
   <div class="portada-pie">
     <button id="jugar" class="main">Jugar</button>
-    <p>Elegí cartas de tu mano que <b>sumen 15</b> y capturalas. Sota vale 8, caballo 9 y rey 10. Llegá al objetivo de cada ronda y pasá de plaza en plaza.</p>
+    <p>Elegí cartas de tu mano que <b>sumen 15</b> y jugalas. Sota vale 8, caballo 9 y rey 10. Llegá al objetivo de cada ronda y pasá de plaza en plaza.</p>
   </div>
 </section>
 
@@ -217,7 +228,7 @@ button.main:hover:not(:disabled){background:#f4c65a}
       <div class="mando">
         <div class="mazo" title="Cartas que quedan en el mazo"><div class="dorso"></div><div class="dorso"></div><div class="dorso"></div><b id="mazo">33</b></div>
         <div class="acciones">
-          <button class="main" id="btnCap" disabled>Capturar <small id="caps">5</small></button>
+          <button class="main" id="btnCap" disabled>Jugar mano <small id="caps">5</small></button>
           <button id="btnDes" disabled>Descartar <small id="dess">3</small></button>
         </div>
       </div>
@@ -251,22 +262,52 @@ const MQ_MOVIL = matchMedia('(max-width:900px)'), MQ_APAISADO = matchMedia('(ori
 const movil = () => MQ_MOVIL.matches && !MQ_APAISADO.matches;
 let ocupado = false, rapido = false, puntosVista = null;
 
+/* ---------- Mazos y desbloqueos (se guardan en este navegador) ---------- */
+function desbloqueados() {
+  if (location.hash === '#todos') return Core.MAZOS.map(m => m.id);
+  try { const v = JSON.parse(localStorage.getItem('quince.mazos') || '[]'); return ['rojo', ...v.filter(x => x !== 'rojo')]; } catch (e) { return ['rojo']; }
+}
+function desbloquearSiguiente(id) {
+  const i = Core.MAZOS.findIndex(m => m.id === id), sig = Core.MAZOS[i + 1];
+  if (!sig) return null;
+  const v = desbloqueados(); if (v.includes(sig.id)) return null;
+  try { localStorage.setItem('quince.mazos', JSON.stringify([...v, sig.id])); } catch (e) {}
+  return sig;
+}
+let mazoElegido = 'rojo';
 function nueva() {
-  run = Core.nuevaPartida((Math.random() * 1e9) | 0);
-  $('portada').classList.add('hide'); $('juego').classList.remove('hide');
-  previaRonda();
+  const libres = desbloqueados();
+  if (!libres.includes(mazoElegido)) mazoElegido = 'rojo';
+  const pintarMazos = () => capa(`<h2>Elegí tu mazo</h2><p>Ganá una partida con un mazo para desbloquear el siguiente.</p>
+    <div class="mazos">${Core.MAZOS.map((m, i) => { const ok = libres.includes(m.id); return `<button class="mazo-op ${m.id === mazoElegido ? 'elegido' : ''}" data-m="${m.id}" ${ok ? '' : 'disabled'}><span class="dorso" style="--dorso:${m.color}"></span><b>${esc(m.nombre)}</b><span>${esc(m.desc)}</span>${ok ? '' : `<span class="candado">Bloqueado: ganá con el ${esc(Core.MAZOS[i - 1].nombre.toLowerCase())}</span>`}</button>`; }).join('')}</div>
+    <div class="botones"><button class="main" id="empezar">Empezar con el ${esc(Core.MAZOS.find(m => m.id === mazoElegido).nombre.toLowerCase())}</button></div>`);
+  pintarMazos();
+  const enlazar = () => {
+    document.querySelectorAll('.mazo-op:not(:disabled)').forEach(b => b.onclick = () => { mazoElegido = b.dataset.m; pintarMazos(); enlazar(); });
+    $('empezar').onclick = () => {
+      run = Core.nuevaPartida((Math.random() * 1e9) | 0, mazoElegido);
+      $('juego').style.setProperty('--dorso', Core.MAZOS.find(m => m.id === mazoElegido).color);
+      $('portada').classList.add('hide'); $('juego').classList.remove('hide');
+      previaRonda();
+    };
+  };
+  enlazar();
 }
 
 function previaRonda() {
   const cac = Core.MALDICIONES.find(m => m.id === Core.caciqueDePlaza(run, run.plaza));
-  const obj = Core.objetivo(run.plaza, run.ronda);
+  const obj = Core.objetivo(run.plaza, run.ronda, run.factor);
   const esCacique = run.ronda === 2;
+  const clave = run.plaza + '-' + run.ronda;
+  if (!esCacique && (!run.promesaActual || run.promesaActual.clave !== clave)) run.promesaActual = { clave, p: Core.promesa(run) };
+  const prom = esCacique ? null : run.promesaActual.p;
   const sinFin = run.plaza > Core.BASES.length ? '<p>Modo sin fin: los objetivos crecen x2,5 por plaza.</p>' : '';
   capa(`<h2>Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</h2><p>Objetivo: <b>${obj.toLocaleString('es-AR')}</b> puntos.</p>${sinFin}
-    <div class="item mal" style="margin-top:12px"><b>Cacique de esta plaza: ${esc(cac.nombre)}</b>${esc(cac.desc)}. ${esCacique ? 'Su Maldición se suma a las tuyas al empezar esta ronda y queda hasta que la limpies.' : 'Te la deja al empezar la ronda del Cacique.'}</div>
-    <div class="botones"><button class="main" id="go">Jugar la ronda</button>${esCacique ? '' : `<button id="saltar">Saltar (Promesa: ${plata(5)}, sin tienda)</button>`}</div>`);
+    <div class="item mal" style="margin-top:12px"><b>Jefe de esta plaza: ${esc(cac.nombre)}</b>${esc(cac.desc)}. ${esCacique ? 'Su Maldición se suma a las tuyas al empezar esta ronda y queda hasta que la limpies.' : 'Te la deja al empezar la ronda del Jefe.'}</div>
+    ${prom ? `<div class="promesa"><span class="tipo">Promesa: lo que ganás si saltás esta ronda</span><b>${esc(prom.nombre)}</b><p>${esc(prom.desc)}. Al saltar no cobrás la ronda ni pasás por la tienda.</p></div>` : ''}
+    <div class="botones"><button class="main" id="go">Jugar la ronda</button>${prom ? '<button id="saltar">Saltar ronda</button>' : ''}</div>`);
   $('go').onclick = () => { cerrar(); Core.empezarRonda(run); sel = new Set(); pintar(); };
-  if (!esCacique) $('saltar').onclick = () => { run.plata += 5; Core.avanzar(run); previaRonda(); };
+  if (prom) $('saltar').onclick = () => { Core.cumplirPromesa(run, prom); Core.avanzar(run); previaRonda(); };
 }
 
 /* ---------- Pintar ---------- */
@@ -430,7 +471,8 @@ function finRonda() {
   if (r.estado === 'ganada') {
     const plataAntes = run.plata, cobro = Core.cobrar(run, r);
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
-      capa(`<h2>¡Ganaste la partida!</h2><p>Venciste al último Cacique con ${r.puntos.toLocaleString('es-AR')} puntos.</p><div class="botones"><button class="main" id="sigue">Seguir en modo sin fin</button><button id="otra">Nueva partida</button></div>`);
+      const nuevo = desbloquearSiguiente(run.mazo);
+      capa(`<h2>¡Ganaste la partida!</h2><p>Venciste al último Jefe con ${r.puntos.toLocaleString('es-AR')} puntos.</p>${nuevo ? `<div class="promesa"><span class="tipo">Mazo desbloqueado</span><b>${esc(nuevo.nombre)}</b><p>${esc(nuevo.desc)}</p></div>` : ''}<div class="botones"><button class="main" id="sigue">Seguir en modo sin fin</button><button id="otra">Nueva partida</button></div>`);
       $('sigue').onclick = () => { Core.avanzar(run); abrirTienda(); };
       $('otra').onclick = () => { cerrar(); nueva(); };
       return;
@@ -452,7 +494,7 @@ function finRonda() {
       pintarPlata();
     })();
   } else if (r.estado === 'perdida') {
-    capa(`<h2>Se acabó la partida</h2><p>${esc(r.motivo)}. Hiciste ${r.puntos.toLocaleString('es-AR')} de ${r.objetivo.toLocaleString('es-AR')} puntos en la plaza ${run.plaza} (${Core.NOMBRE_RONDA[run.ronda]}).</p><div class="botones"><button class="main" id="otra">Nueva partida</button><button id="portadaBtn">Volver a la portada</button></div>`);
+    capa(`<h2>Se acabó la partida</h2><p>${esc(r.motivo)}. Hiciste ${r.puntos.toLocaleString('es-AR')} de ${r.objetivo.toLocaleString('es-AR')} puntos en la plaza ${run.plaza} (${Core.NOMBRE_RONDA[run.ronda]}) con el ${esc(Core.MAZOS.find(m => m.id === run.mazo).nombre.toLowerCase())}.</p><div class="botones"><button class="main" id="otra">Nueva partida</button><button id="portadaBtn">Volver a la portada</button></div>`);
     $('otra').onclick = () => { cerrar(); nueva(); };
     $('portadaBtn').onclick = () => { cerrar(); $('juego').classList.add('hide'); $('portada').classList.remove('hide'); };
   }

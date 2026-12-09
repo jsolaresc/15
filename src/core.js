@@ -12,35 +12,35 @@
   };
   const BONO_PALO = { fichas: 10, mult: 1 };
 
-  // Objetivo base de la ronda de Tanteo por plaza. Envite x1,5 y Cacique x2.
+  // Objetivo base de la ronda de Tanteo por plaza. Envite x1,5 y Jefe x2.
   const BASES = [300, 700, 1600, 3600, 8000, 18000];
   const MULT_RONDA = [1, 1.5, 2];
-  const NOMBRE_RONDA = ['Tanteo', 'Envite', 'Cacique'];
+  const NOMBRE_RONDA = ['Tanteo', 'Envite', 'Jefe'];
   const PREMIO_RONDA = [3, 4, 5];
 
   const MONOS = [
     { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Común', precio: 4, desc: '+4 mult en cada Escoba' },
-    { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta capturada' },
-    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa capturada da +2 mult' },
-    { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro capturado' },
-    { id: 'descartadora', nombre: 'La Descartadora', rareza: 'Poco común', precio: 6, desc: '+1 Descarte por ronda; cada Descarte da +10 fichas a la próxima captura' },
-    { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al capturar' },
-    { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la captura tiene una carta de cada palo' },
+    { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
+    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +2 mult' },
+    { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
+    { id: 'descartadora', nombre: 'La Descartadora', rareza: 'Poco común', precio: 6, desc: '+1 Descarte por ronda; cada Descarte da +10 fichas a la próxima mano' },
+    { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al jugar' },
+    { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la mano jugada tiene una carta de cada palo' },
     { id: 'abuelo', nombre: 'El Abuelo', rareza: 'Poco común', precio: 6, desc: 'Cada punto de recuento vale +1 en vez de +0,5' },
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
     { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
-    { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las capturas también valen si suman 14 o 16' },
+    { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
   ];
 
   const MALDICIONES = [
     { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
     { id: 'suegra', nombre: 'La Suegra', desc: 'No se puede descartar' },
-    { id: 'alguacil', nombre: 'El Alguacil', desc: 'Prohibidas las Escobas (capturas de 5 o más cartas)' },
+    { id: 'alguacil', nombre: 'El Alguacil', desc: 'Prohibidas las Escobas (manos de 5 o más cartas)' },
     { id: 'sacristan', nombre: 'El Sacristán', desc: 'Prohibidas las Parejas' },
-    { id: 'prestamista', nombre: 'El Prestamista', desc: 'Cada captura cuesta 1 moneda; sin plata no se captura' },
+    { id: 'prestamista', nombre: 'El Prestamista', desc: 'Cada mano jugada cuesta 1 moneda; sin plata no se juega' },
     { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de tu mano están boca abajo hasta que las uses' },
     { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
-    { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden usar en capturas' },
+    { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar' },
   ];
 
   function rng(seed) { // mulberry32
@@ -65,12 +65,22 @@
     return cartas;
   }
 
-  function nuevaPartida(seed) {
+  // Mazos iniciales: se desbloquean en orden ganando una partida con el anterior.
+  const MAZOS = [
+    { id: 'rojo', nombre: 'Mazo rojo', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
+    { id: 'azul', nombre: 'Mazo azul', desc: '+1 Descarte por ronda', color: '#1f4f8f', descartes: 1 },
+    { id: 'verde', nombre: 'Mazo verde', desc: '+1 carta en la mano', color: '#2f6b35', mano: 1 },
+    { id: 'negro', nombre: 'Mazo negro', desc: 'Cada ronda pide 20% más puntos', color: '#1b1b1b', factor: 1.2 },
+  ];
+
+  function nuevaPartida(seed, mazoId) {
+    const mazo = MAZOS.find(m => m.id === mazoId) || MAZOS[0];
     const rand = rng(seed || Date.now());
     return {
       rand, plaza: 1, ronda: 0, plata: 4, baraja: barajaInicial(),
       monos: [], huecos: 5, maldiciones: [], niveles: { pareja: 1, terna: 1, cuaterna: 1, escoba: 1 },
-      vales: { capturas: 0, descartes: 0, mano: 0 }, glotonMult: 0, caciques: [],
+      vales: { capturas: 0, descartes: mazo.descartes || 0, mano: mazo.mano || 0 }, glotonMult: 0, caciques: [],
+      mazo: mazo.id, factor: mazo.factor || 1,
     };
   }
 
@@ -79,9 +89,9 @@
     return run.caciques[plaza - 1];
   }
 
-  function objetivo(plaza, ronda) {
+  function objetivo(plaza, ronda, factor = 1) {
     const base = plaza <= BASES.length ? BASES[plaza - 1] : BASES[BASES.length - 1] * Math.pow(2.5, plaza - BASES.length);
-    return Math.round(base * MULT_RONDA[ronda] / 10) * 10;
+    return Math.round(base * MULT_RONDA[ronda] * factor / 10) * 10;
   }
 
   const tiene = (run, id) => run.monos.some(c => c.id === id);
@@ -93,7 +103,7 @@
       if (!run.maldiciones.includes(m)) run.maldiciones.push(m);
     }
     const r = {
-      objetivo: objetivo(run.plaza, run.ronda), puntos: 0,
+      objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0,
       mazo: shuffle(run.baraja, run.rand), mano: [], capturadas: [],
       capturas: CAPTURAS + run.vales.capturas,
       descartes: maldito(run, 'suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
@@ -126,13 +136,13 @@
   // Valida una captura de cartas de la mano. Devuelve motivo de error o null.
   function errorCaptura(run, r, cartas) {
     if (cartas.length < 2) return 'Elegí al menos dos cartas';
-    if (r.capturas <= 0) return 'No te quedan Capturas';
+    if (r.capturas <= 0) return 'No te quedan manos';
     const s = suma(cartas);
     if (!sumaValida(run, s)) return `Suma ${s}, tiene que ser 15`;
     if (maldito(run, 'sacristan') && cartas.length === 2) return 'El Sacristán prohíbe las Parejas';
     if (maldito(run, 'alguacil') && cartas.length >= 5) return 'El Alguacil prohíbe las Escobas';
-    if (maldito(run, 'mojada') && cartas.some(c => c.valor === 7)) return 'Carta Mojada: los sietes no se pueden usar';
-    if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés plata para capturar';
+    if (maldito(run, 'mojada') && cartas.some(c => c.valor === 7)) return 'Carta Mojada: los sietes no se pueden jugar';
+    if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés plata para jugar';
     return null;
   }
 
@@ -209,16 +219,16 @@
 
   function evaluar(run, r) {
     if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
-    if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin Capturas'; return; }
+    if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin manos'; return; }
     const puedeDescartar = r.descartes > 0 && r.mano.length > 0 && r.mazo.length > 0;
-    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay capturas posibles ni Descartes'; }
+    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
   }
 
   // Devuelve el detalle del cobro para mostrarlo paso a paso.
   function cobrar(run, r) {
     const partes = [
       { txt: `Premio de la ronda (${NOMBRE_RONDA[run.ronda]})`, n: PREMIO_RONDA[run.ronda] },
-      { txt: `Capturas sin usar (${r.capturas} x 1)`, n: r.capturas },
+      { txt: `Manos sin jugar (${r.capturas} x 1)`, n: r.capturas },
       { txt: 'Interés: 1 por cada 5 ahorradas, hasta 5', n: Math.min(5, Math.floor(run.plata / 5)) },
     ];
     const premio = partes.reduce((a, p) => a + p.n, 0);
@@ -235,6 +245,28 @@
     return `${FIGURA[c.valor] ? FIGURA[c.valor] + ' (' + c.valor + ')' : c.valor} de ${c.palo}`;
   }
 
+  // Promesa: el premio por saltar una ronda de Tanteo o Envite.
+  function promesa(run) {
+    const pool = [
+      { id: 'bolsa', nombre: 'Bolsa de monedas', desc: 'Ganás 8 monedas' },
+    ];
+    const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
+    pool.push({ id: 'refran', jugada: jug, nombre: 'Refrán regalado', desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${JUGADAS[jug].upF} fichas, +${JUGADAS[jug].upM} mult)` });
+    const libres = MONOS.filter(m => !tiene(run, m.id) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
+    if (libres.length && run.monos.length < run.huecos) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: `Mono de regalo: ${m.nombre}`, desc: m.desc }); }
+    if (run.maldiciones.length) pool.push({ id: 'limpieza', nombre: 'Estampa de limpieza', desc: 'Quita tu Maldición más vieja' });
+    pool.push({ id: 'vale', nombre: 'Vale de descarte', desc: '+1 Descarte por ronda para el resto de la partida' });
+    return shuffle(pool, run.rand)[0];
+  }
+
+  function cumplirPromesa(run, p) {
+    if (p.id === 'bolsa') run.plata += 8;
+    else if (p.id === 'refran') run.niveles[p.jugada]++;
+    else if (p.id === 'mono' && run.monos.length < run.huecos) run.monos.push(p.mono);
+    else if (p.id === 'limpieza') run.maldiciones.shift();
+    else if (p.id === 'vale') run.vales.descartes++;
+  }
+
   function tienda(run) {
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id));
@@ -243,10 +275,10 @@
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `Refrán: ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${JUGADAS[jug].upF} fichas, +${JUGADAS[jug].upM} mult)` }, precio: 3 });
     pool.push({ tipo: 'limpieza', item: { id: 'limpieza', nombre: 'Estampa de limpieza', desc: 'Quita una Maldición a elección' }, precio: 4 });
     const mej = shuffle(['dorada', 'marcada', 'bordada'], run.rand)[0];
-    const descMej = { dorada: 'da 2 monedas al capturarla', marcada: '+4 mult al capturarla', bordada: '+30 fichas al capturarla' };
+    const descMej = { dorada: 'da 2 monedas al jugarla', marcada: '+4 mult al jugarla', bordada: '+30 fichas al jugarla' };
     pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Estampa ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${descMej[mej]}` }, precio: 3 });
     const vale = shuffle(['capturas', 'descartes', 'mano'], run.rand)[0];
-    pool.push({ tipo: 'vale', item: { id: vale, nombre: `Vale: +1 ${vale === 'mano' ? 'carta en la mano' : vale.slice(0, -1)}`, desc: 'Mejora fija para el resto de la partida' }, precio: 10 });
+    pool.push({ tipo: 'vale', item: { id: vale, nombre: `Vale: +1 ${({ mano: 'carta en la mano', capturas: 'mano por ronda', descartes: 'descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 10 });
     return pool;
   }
 
@@ -269,6 +301,6 @@
     return { ok: true };
   }
 
-  const api = { PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
