@@ -109,6 +109,10 @@ button.main:hover:not(:disabled){background:#f4c65a}
 .carta .mej{position:absolute;right:6px;top:7px;width:12px;height:12px;border-radius:50%}
 .carta.dorada .mej{background:var(--gold)}.carta.marcada .mej{background:var(--red)}.carta.bordada .mej{background:#5b8fd6}
 .carta.oculta,.dorso{background:var(--dorso,#7a1f1f) repeating-linear-gradient(45deg,transparent 0 8px,#ffffff1c 8px 16px);}
+.dorso.img{background:var(--dorso-img) center/100% 100% no-repeat;border:none!important}
+.carta.conarte{background:var(--card) center/100% 100% no-repeat}
+.mini.conarte{background:center/100% 100% no-repeat}.mini.conarte>.ini,.mini.conarte>.nom,.mini.conarte>.banda{display:none}
+img.moneda{object-fit:contain}
 .mazos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
 .mazo-op{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:14px;background:#ffffff10;border:2px solid transparent;text-align:center;min-height:0;height:auto}
 .mazo-op.elegido{border-color:var(--gold);background:#e8b33a1c}
@@ -247,13 +251,19 @@ button.main:hover:not(:disabled){background:#f4c65a}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 // Ícono provisorio de moneda (se reemplaza por el diseño final).
-const MONEDA = '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#e8b33a" stroke="#8a6206" stroke-width="1.6"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#8a6206" stroke-width="1.2"/><path d="M8.6 7.2H10.6V13" fill="none" stroke="#8a6206" stroke-width="1.6" stroke-linecap="round"/></svg>';
+/*ARTE_FIGMA*/
+const slug = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWith('-' + k)); return hit ? ARTE[hit] : null; };
+const fondoArte = u => u ? ` style="background-image:url('${u}')"` : '';
+const MONEDA_SVG = '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#e8b33a" stroke="#8a6206" stroke-width="1.6"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#8a6206" stroke-width="1.2"/><path d="M8.6 7.2H10.6V13" fill="none" stroke="#8a6206" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const MONEDA = arte('moneda') ? `<img class="moneda" src="${arte('moneda')}" alt="">` : MONEDA_SVG;
 const plata = n => `${MONEDA}${n}`;
 
 /*ARTE*/
 cartel();
 
-const naipe = (c, extra) => `<button class="carta ${c.palo}${c.mejora ? ' ' + c.mejora : ''} ${extra || ''}" data-id="${c.id}" aria-label="${esc(Core.nombreCarta(c))}"><span class="n">${c.valor}</span><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>${Core.FIGURA[c.valor] ? `<span class="fig">${Core.FIGURA[c.valor]}</span>` : ''}${c.mejora ? '<span class="mej"></span>' : ''}</button>`;
+const naipe = (c, extra) => { const img = arte(`${c.palo}-${String(c.valor).padStart(2, '0')}`);
+  return `<button class="carta ${c.palo}${c.mejora ? ' ' + c.mejora : ''} ${img ? 'conarte' : ''} ${extra || ''}" data-id="${c.id}" aria-label="${esc(Core.nombreCarta(c))}"${fondoArte(img)}>${img ? '' : `<span class="n">${c.valor}</span><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>${Core.FIGURA[c.valor] ? `<span class="fig">${Core.FIGURA[c.valor]}</span>` : ''}`}${c.mejora ? '<span class="mej"></span>' : ''}</button>`; };
 const inicial = nombre => nombre.replace(/^(El|La|Los|Las)\s+/, '').charAt(0);
 
 /* ---------- Estado ---------- */
@@ -279,7 +289,7 @@ function nueva() {
   const libres = desbloqueados();
   if (!libres.includes(mazoElegido)) mazoElegido = 'rojo';
   const pintarMazos = () => capa(`<h2>Elegí tu mazo</h2><p>Ganá una partida con un mazo para desbloquear el siguiente.</p>
-    <div class="mazos">${Core.MAZOS.map((m, i) => { const ok = libres.includes(m.id); return `<button class="mazo-op ${m.id === mazoElegido ? 'elegido' : ''}" data-m="${m.id}" ${ok ? '' : 'disabled'}><span class="dorso" style="--dorso:${m.color}"></span><b>${esc(m.nombre)}</b><span>${esc(m.desc)}</span>${ok ? '' : `<span class="candado">Bloqueado: ganá con el ${esc(Core.MAZOS[i - 1].nombre.toLowerCase())}</span>`}</button>`; }).join('')}</div>
+    <div class="mazos">${Core.MAZOS.map((m, i) => { const ok = libres.includes(m.id); return `<button class="mazo-op ${m.id === mazoElegido ? 'elegido' : ''}" data-m="${m.id}" ${ok ? '' : 'disabled'}><span class="dorso ${arte('mazo-' + m.id) ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${arte('mazo-' + m.id) || ''}')"></span><b>${esc(m.nombre)}</b><span>${esc(m.desc)}</span>${ok ? '' : `<span class="candado">Bloqueado: ganá con el ${esc(Core.MAZOS[i - 1].nombre.toLowerCase())}</span>`}</button>`; }).join('')}</div>
     <div class="botones"><button class="main" id="empezar">Empezar con el ${esc(Core.MAZOS.find(m => m.id === mazoElegido).nombre.toLowerCase())}</button></div>`);
   pintarMazos();
   const enlazar = () => {
@@ -287,6 +297,7 @@ function nueva() {
     $('empezar').onclick = () => {
       run = Core.nuevaPartida((Math.random() * 1e9) | 0, mazoElegido);
       $('juego').style.setProperty('--dorso', Core.MAZOS.find(m => m.id === mazoElegido).color);
+      const dImg = arte('mazo-' + mazoElegido); $('juego').style.setProperty('--dorso-img', dImg ? `url('${dImg}')` : 'none'); document.querySelectorAll('#juego .dorso').forEach(d => d.classList.toggle('img', !!dImg));
       $('portada').classList.add('hide'); $('juego').classList.remove('hide');
       previaRonda();
     };
@@ -329,10 +340,10 @@ function pintar() {
   $(movil() ? 'mano' : 'manoM').innerHTML = '';
   $('log').innerHTML = r.log.slice(0, 5).map(l => `<li>${esc(l)}</li>`).join('') || '<li>Todavía nada.</li>';
   $('tMonos').textContent = `Monos ${run.monos.length}/${run.huecos}`;
-  let slots = run.monos.map((m, i) => `<button class="mini mono" data-tip="m${i}" data-mono="${m.id}"><span class="banda r-${m.rareza.split(' ')[0]}"></span><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`).join('');
+  let slots = run.monos.map((m, i) => `<button class="mini mono ${arte('mono-' + slug(m.nombre)) ? 'conarte' : ''}" data-tip="m${i}" data-mono="${m.id}"${fondoArte(arte('mono-' + slug(m.nombre)))}><span class="banda r-${m.rareza.split(' ')[0]}"></span><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`).join('');
   for (let i = run.monos.length; i < run.huecos; i++) slots += '<span class="mini vacio"></span>';
   $('monos').innerHTML = slots;
-  $('maldiciones').innerHTML = run.maldiciones.map((id, i) => { const m = Core.MALDICIONES.find(x => x.id === id); return `<button class="mini mal" data-tip="x${i}"><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`; }).join('') || '<span class="mini vacio"></span>';
+  $('maldiciones').innerHTML = run.maldiciones.map((id, i) => { const m = Core.MALDICIONES.find(x => x.id === id); return `<button class="mini mal ${arte('maldicion-' + slug(m.nombre)) ? 'conarte' : ''}" data-tip="x${i}"${fondoArte(arte('maldicion-' + slug(m.nombre)))}><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`; }).join('') || '<span class="mini vacio"></span>';
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const nombresRec = { sietes: '3 sietes', cartas: '15 cartas', escobas: '1 Escoba', familia: 'Familia (S-C-R)' };
   $('rec').innerHTML = Object.entries(rec.puntos).map(([k, v]) => `<span class="${v ? 'si' : ''}">${nombresRec[k]}</span>`).join('');

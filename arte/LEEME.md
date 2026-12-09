@@ -1,0 +1,17 @@
+# Arte propio desde Figma
+
+Todo SVG o PNG que pongas en esta carpeta reemplaza el dibujo por defecto del juego.
+Después corré `python3 build.py` (o pedíselo a Claude) y queda en `index.html`.
+
+Nombres que reconoce (podés dejar las subcarpetas que arma Figma al exportar):
+
+| Archivo | Reemplaza |
+|---|---|
+| `Carta/Oros/07.svg` o `oros-07.svg` | El 7 de oros (palos: oros, copas, espadas, bastos; valores 01 a 10) |
+| `Mazo=Rojo.svg` (también Azul, Verde, Negro) | El dorso de ese mazo |
+| `Mono/El Barrendero.svg` | La carta de ese Mono |
+| `Maldicion/El Cura.svg` | La carta de esa Maldición |
+| `Moneda.svg` | El ícono de la moneda |
+
+En Figma: seleccioná las cartas, en Export elegí SVG y dejá activado "Outline text"
+para que los números se vean igual aunque el navegador no tenga la tipografía.
