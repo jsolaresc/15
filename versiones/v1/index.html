@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Prototipo</title>
+<meta name="claude:search" content="Prototipo jugable de 15, un roguelike de cartas que mezcla la Escoba de 15 con la baraja española de 40 cartas. Se capturan cartas que suman 15 para llegar a un objetivo de puntos, se compran Compadres en la tienda y se esquivan Maldiciones de plaza en plaza. La portada tiene estilo de fileteado porteño y la mesa es un paño verde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE juego, una noche de cartas en un bar: festivo en la portada, sobrio en la mesa
+   IDEA la portada es un cartel fileteado; la partida es una mesa de paño con naipes de verdad
+   PICTURE la mesa misma: cartas grandes, la suma en vivo y el marcador contra el objetivo
+   COLOUR paño verde profundo, naipes marfil, dorado para lo que importa; portada negra con rojo, amarillo, verde y celeste
+   TYPE Abril Fatface para el 15 y los números grandes, Barlow y Barlow Condensed para la interfaz
+   LAYOUT marcador arriba, mesa al centro, mano abajo, compadres al costado; en el teléfono todo en una columna */
+:root{color-scheme:dark;--felt:#0d3b2c;--felt2:#0a2f23;--edge:#06221a;--ink:#f3efe4;--quiet:#a9c2b5;--card:#fbf6ea;--cardInk:#1d1a16;--gold:#e8b33a;--red:#d8432f;--oros:#b8860b;--copas:#c0392b;--espadas:#2d5f93;--bastos:#3f7a33}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--felt2);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ffffff30;background:#ffffff14;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){background:#ffffff24}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.main{background:var(--gold);color:#241a05;border-color:var(--gold)}
+button.main:hover:not(:disabled){background:#f4c65a}
+.hide{display:none!important}
+/* portada */
+#portada{min-height:100%;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 32px;gap:20px}
+#cartel{width:min(860px,100%);height:auto;display:block}
+.portada-pie{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:center;max-width:860px}
+.portada-pie p{margin:0;color:#d8d2c4;max-width:46ch}
+.portada-pie b{color:#f5c400}
+#jugar{font-size:19px;padding:0 34px;min-height:52px}
+/* juego */
+#juego{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto 1fr;background:radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 70%,var(--edge) 100%)}
+.marcador{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:12px max(16px,3vw);background:#00000038;border-bottom:1px solid #ffffff18}
+.lugar{font:700 15px 'Barlow Condensed',sans-serif;color:var(--quiet);line-height:1.2}
+.lugar strong{display:block;font:400 26px 'Abril Fatface',serif;color:var(--ink)}
+.puntos{flex:1 1 260px}
+.puntos .cifra{display:flex;align-items:baseline;gap:8px;font:400 34px 'Abril Fatface',serif;white-space:nowrap}
+.puntos .cifra small{font:600 16px Barlow,sans-serif;color:var(--quiet)}
+.barra{height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.stat{text-align:center;font:700 14px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.stat b{display:block;font:400 26px 'Abril Fatface',serif;color:var(--ink);white-space:nowrap}
+.stat.plata b{color:var(--gold)}
+.centro{padding:18px max(16px,3vw) 24px;display:flex;flex-direction:column;gap:14px}
+.zona-t{font:700 14px 'Barlow Condensed',sans-serif;color:var(--quiet);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.fila{display:flex;flex-wrap:wrap;gap:12px;min-height:150px;align-content:flex-start;padding-top:12px}
+.mesa{padding:14px;border-radius:18px;border:2px dashed #ffffff22;background:#0000001a;min-height:150px}
+.carta{--c:var(--oros);position:relative;width:94px;height:136px;border-radius:9px;background:var(--card);color:var(--cardInk);border:none;padding:0;box-shadow:0 3px 0 #00000055,0 6px 14px #0000004d;cursor:pointer;transition:transform .15s,box-shadow .15s;flex:none}
+.carta:hover{transform:translateY(-3px)}
+.carta.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 10px 20px #00000080}
+.carta .n{position:absolute;left:8px;top:4px;font:400 30px/1.1 'Abril Fatface',serif;color:var(--c)}
+.carta svg{position:absolute;left:50%;top:52%;width:54px;height:54px;transform:translate(-50%,-50%)}
+.carta .fig{position:absolute;left:0;right:0;bottom:6px;font:700 11px 'Barlow Condensed',sans-serif;text-align:center;color:#6b6457}
+.carta .mej{position:absolute;right:5px;top:6px;width:12px;height:12px;border-radius:50%}
+.carta.dorada .mej{background:var(--gold)}.carta.marcada .mej{background:var(--red)}.carta.bordada .mej{background:#5b8fd6}
+.carta.oculta{background:repeating-linear-gradient(45deg,#7a1f1f 0 8px,#8f2a2a 8px 16px);}
+.carta.oculta>*{display:none}
+.carta.oros{--c:var(--oros)}.carta.copas{--c:var(--copas)}.carta.espadas{--c:var(--espadas)}.carta.bastos{--c:var(--bastos)}
+.accion{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vista{flex:1 1 260px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:10px;background:#0000002e;font-weight:600}
+.vista.ok{color:var(--gold)}
+.vista.err{color:#f0a89c}
+.log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--quiet);max-height:96px;overflow:auto}
+.log li:first-child{color:var(--ink)}
+aside{padding:18px 16px;border-left:1px solid #ffffff18;background:#00000024;display:flex;flex-direction:column;gap:18px}
+aside h3{margin:0 0 8px;font:700 15px 'Barlow Condensed',sans-serif;color:var(--quiet);display:flex;justify-content:space-between}
+.item{padding:8px 10px;border-radius:10px;background:#ffffff10;margin-bottom:6px;font-size:14px;line-height:1.3}
+.item b{display:block;font-size:15px}
+.item.mal{background:#d8432f22;border:1px solid #d8432f55}
+.vacio{font-size:14px;color:#7f9d8f}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rec span{font-size:14px;padding:6px 8px;border-radius:8px;background:#ffffff0d;color:#8fa89b}
+.rec span.si{background:#e8b33a2e;color:var(--gold);font-weight:700}
+.niveles{font-size:14px;color:var(--quiet);display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+/* capas */
+.capa{position:fixed;inset:0;background:#000000b3;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.panel{width:min(720px,100%);max-height:100%;overflow:auto;background:#123f30;border:1px solid #ffffff26;border-radius:18px;padding:24px clamp(16px,4vw,32px);box-shadow:0 20px 60px #000a}
+.panel h2{margin:0 0 6px;font:400 clamp(30px,5vw,42px)/1.05 'Abril Fatface',serif}
+.panel p{margin:6px 0;color:#d6e2db}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ofertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.oferta{padding:12px;border-radius:12px;background:#ffffff10;display:flex;flex-direction:column;gap:6px}
+.oferta .t{font-weight:700}
+.oferta .tipo{font:700 13px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.oferta .d{font-size:14px;color:#cfdcd4;flex:1}
+.oferta.vendida{opacity:.45}
+.aviso{min-height:24px;color:#f0a89c;font-weight:600;margin-top:8px}
+@media(max-width:860px){#juego{grid-template-columns:minmax(0,1fr)}aside{border-left:none;border-top:1px solid #ffffff18;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+@media(max-width:600px){.carta{width:58px;height:86px}.carta .n{font-size:20px}.carta svg{width:32px;height:32px}.carta .fig{font-size:10px;bottom:4px}.fila{gap:7px;min-height:100px}.puntos .cifra{font-size:28px}.stat b,.lugar strong{font-size:22px}.marcador{gap:8px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="portada">
+  <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="15, escoba de quince, en estilo fileteado porteño"></svg>
+  <div class="portada-pie">
+    <button id="jugar" class="main">Jugar</button>
+    <p>Juntá una carta de tu mano con cartas de la mesa que <b>sumen 15</b>. Sota vale 8, caballo 9 y rey 10. Llegá al objetivo de cada ronda y pasá de plaza en plaza.</p>
+  </div>
+</section>
+
+<section id="juego" class="hide">
+  <header class="marcador">
+    <div class="lugar"><strong id="plaza">Plaza 1</strong><span id="ronda">Tanteo</span></div>
+    <div class="puntos"><div class="cifra"><span id="pts">0</span><small id="obj">de 250</small></div><div class="barra"><i id="barra"></i></div></div>
+    <div class="stat"><b id="caps">5</b>Capturas</div>
+    <div class="stat"><b id="echs">3</b>Echadas</div>
+    <div class="stat"><b id="mazo">31</b>Mazo</div>
+    <div class="stat plata"><b id="plata">$4</b>Plata</div>
+  </header>
+  <main class="centro">
+    <div>
+      <p class="zona-t"><span>Mesa</span><span id="posibles"></span></p>
+      <div class="fila mesa" id="mesa"></div>
+    </div>
+    <div class="accion">
+      <div class="vista" id="vista">Elegí una carta de tu mano</div>
+      <button id="btnCap" class="main" disabled>Capturar</button>
+      <button id="btnEch" disabled>Echar a la mesa</button>
+      <button id="btnPista">Pista</button>
+    </div>
+    <div>
+      <p class="zona-t"><span>Tu mano</span></p>
+      <div class="fila" id="mano"></div>
+    </div>
+    <ul class="log" id="log"></ul>
+  </main>
+  <aside>
+    <div><h3><span>Compadres</span><span id="huecos">0/5</span></h3><div id="compadres"></div></div>
+    <div><h3><span>Maldiciones</span></h3><div id="maldiciones"></div></div>
+    <div><h3><span>Recuento en vivo</span><span id="recMult">x1</span></h3><div class="rec" id="rec"></div></div>
+    <div><h3><span>Jugadas</span></h3><div class="niveles" id="niveles"></div></div>
+  </aside>
+</section>
+
+<div class="capa hide" id="capa"><div class="panel" id="panel"></div></div>
+
+<script>
+// Núcleo de reglas de "15" (sin interfaz). Se usa en el navegador y en la simulación con Node.
+(function (root) {
+  const PALOS = ['oros', 'copas', 'espadas', 'bastos'];
+  const FIGURA = { 8: 'Sota', 9: 'Caballo', 10: 'Rey' };
+
+  const JUGADAS = {
+    pareja:    { nombre: 'Pareja',    fichas: 10, mult: 1, upF: 10, upM: 1 },
+    terna:     { nombre: 'Terna',     fichas: 20, mult: 2, upF: 15, upM: 1 },
+    cuaterna:  { nombre: 'Cuaterna',  fichas: 35, mult: 3, upF: 20, upM: 2 },
+    quintilla: { nombre: 'Quintilla', fichas: 50, mult: 5, upF: 25, upM: 2 },
+  };
+
+  // Objetivo base de la ronda de Tanteo por plaza. Envite x1,5 y Cacique x2.
+  const BASES = [250, 600, 1400, 3200, 7500, 18000];
+  const MULT_RONDA = [1, 1.5, 2];
+  const NOMBRE_RONDA = ['Tanteo', 'Envite', 'Cacique'];
+  const PREMIO_RONDA = [3, 4, 5];
+
+  const COMPADRES = [
+    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Común', precio: 4, desc: '+4 mult en cada escoba' },
+    { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta capturada' },
+    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa capturada da +2 mult' },
+    { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+$1 por cada oro capturado' },
+    { id: 'echadora', nombre: 'La Echadora', rareza: 'Poco común', precio: 6, desc: '+1 Echada por ronda; cada Echada da +10 fichas a la próxima captura' },
+    { id: 'mesapuesta', nombre: 'La Mesa Puesta', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que quede en la mesa tras capturar' },
+    { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la captura tiene una carta de cada palo' },
+    { id: 'abuelo', nombre: 'El Abuelo', rareza: 'Poco común', precio: 6, desc: 'Cada punto de recuento vale +1 en vez de +0,5' },
+    { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Quintilla', escala: true },
+    { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
+    { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las capturas también valen si suman 14 o 16' },
+  ];
+
+  const MALDICIONES = [
+    { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
+    { id: 'suegra', nombre: 'La Suegra', desc: 'La mesa empieza con 6 cartas y no se puede echar' },
+    { id: 'alguacil', nombre: 'El Alguacil', desc: 'Las escobas no duplican el mult' },
+    { id: 'sacristan', nombre: 'El Sacristán', desc: 'Prohibidas las Parejas' },
+    { id: 'prestamista', nombre: 'El Prestamista', desc: 'Cada captura cuesta $1; sin plata no se captura' },
+    { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de la mesa están boca abajo hasta capturarlas' },
+    { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
+    { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar desde la mano' },
+  ];
+
+  function rng(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rand) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function barajaInicial() {
+    const cartas = [];
+    let id = 0;
+    for (const palo of PALOS) for (let v = 1; v <= 10; v++) cartas.push({ id: id++, palo, valor: v, mejora: null });
+    return cartas;
+  }
+
+  function nuevaPartida(seed) {
+    const rand = rng(seed || Date.now());
+    return {
+      rand, plaza: 1, ronda: 0, plata: 4, baraja: barajaInicial(),
+      compadres: [], huecos: 5, maldiciones: [], niveles: { pareja: 1, terna: 1, cuaterna: 1, quintilla: 1 },
+      vales: { capturas: 0, echadas: 0, mano: 0 }, glotonMult: 0,
+      caciques: [], // maldición que trae el cacique de cada plaza
+    };
+  }
+
+  function caciqueDePlaza(run, plaza) {
+    while (run.caciques.length < plaza) run.caciques.push(MALDICIONES[Math.floor(run.rand() * MALDICIONES.length)].id);
+    return run.caciques[plaza - 1];
+  }
+
+  function objetivo(plaza, ronda) {
+    const base = plaza <= BASES.length ? BASES[plaza - 1] : BASES[BASES.length - 1] * Math.pow(2.5, plaza - BASES.length);
+    return Math.round(base * MULT_RONDA[ronda] / 10) * 10;
+  }
+
+  const tiene = (run, id) => run.compadres.some(c => c.id === id);
+  const maldito = (run, id) => run.maldiciones.includes(id);
+
+  function empezarRonda(run) {
+    if (run.ronda === 2) {
+      const m = caciqueDePlaza(run, run.plaza);
+      if (!run.maldiciones.includes(m)) run.maldiciones.push(m);
+    }
+    const r = {
+      objetivo: objetivo(run.plaza, run.ronda), puntos: 0,
+      mazo: shuffle(run.baraja, run.rand), mesa: [], mano: [], capturadas: [],
+      capturas: 5 + run.vales.capturas,
+      echadas: maldito(run, 'suegra') ? 0 : 3 + run.vales.echadas + (tiene(run, 'echadora') ? 1 : 0),
+      tamMano: 5 + run.vales.mano - (maldito(run, 'malojo') ? 1 : 0),
+      escobas: 0, bonoEchada: 0, ocultas: new Set(), log: [], estado: 'jugando',
+    };
+    const nMesa = maldito(run, 'suegra') ? 6 : 4;
+    r.mesa = r.mazo.splice(0, nMesa);
+    if (maldito(run, 'niebla')) r.mesa.slice(0, 2).forEach(c => r.ocultas.add(c.id));
+    reponer(run, r);
+    run.r = r;
+    return r;
+  }
+
+  function reponer(run, r) {
+    while (r.mano.length < r.tamMano && r.mazo.length) r.mano.push(r.mazo.shift());
+    if (r.mesa.length === 0) r.mesa = r.mazo.splice(0, 4);
+  }
+
+  function recuento(run, cartas, escobas) {
+    const sietes = cartas.filter(c => c.valor === 7).length + (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
+    const familia = PALOS.some(p => [8, 9, 10].every(v => cartas.some(c => c.palo === p && c.valor === v)));
+    const puntos = { sietes: sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 2, familia };
+    const n = Object.values(puntos).filter(Boolean).length;
+    return { puntos, n, mult: 1 + n * (tiene(run, 'abuelo') ? 1 : 0.5) };
+  }
+
+  const tipoJugada = n => n <= 2 ? 'pareja' : n === 3 ? 'terna' : n === 4 ? 'cuaterna' : 'quintilla';
+  const sumaValida = (run, s) => s === 15 || (tiene(run, 'margen') && (s === 14 || s === 16));
+
+  // Valida una captura: carta de mano + cartas de mesa. Devuelve motivo de error o null.
+  function errorCaptura(run, r, deMano, deMesa) {
+    if (!deMano) return 'Elegí una carta de tu mano';
+    if (!deMesa.length) return 'Elegí al menos una carta de la mesa';
+    if (r.capturas <= 0) return 'No te quedan Capturas';
+    const s = deMano.valor + deMesa.reduce((a, c) => a + c.valor, 0);
+    if (!sumaValida(run, s)) return `Suma ${s}, tiene que ser 15`;
+    if (maldito(run, 'sacristan') && deMesa.length + 1 === 2) return 'El Sacristán prohíbe las Parejas';
+    if (maldito(run, 'mojada') && deMano.valor === 7) return 'Carta Mojada: los sietes no salen de la mano';
+    if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés plata para capturar';
+    return null;
+  }
+
+  // Calcula el puntaje de una captura sin aplicarla.
+  function puntuar(run, r, deMano, deMesa) {
+    const cartas = [deMano, ...deMesa];
+    const tipo = tipoJugada(cartas.length);
+    const J = JUGADAS[tipo], lvl = run.niveles[tipo] - 1;
+    let fichas = J.fichas + J.upF * lvl, mult = J.mult + J.upM * lvl;
+    const detalle = [];
+    const quedan = r.mesa.length - deMesa.length;
+    const escoba = quedan === 0;
+    for (const c of cartas) {
+      fichas += (maldito(run, 'cura') && c.palo === 'oros') ? 0 : c.valor;
+      if (c.mejora === 'bordada') fichas += 30;
+      if (c.mejora === 'marcada') mult += 4;
+    }
+    if (tiene(run, 'contable')) fichas += 3 * cartas.length;
+    if (r.bonoEchada) fichas += r.bonoEchada;
+    if (cartas.every(c => c.palo === cartas[0].palo)) { fichas += 20; mult += 2; detalle.push('Palo corrido'); }
+    if (tiene(run, 'monaguillo')) mult += 2 * cartas.filter(c => c.palo === 'copas').length;
+    if (tiene(run, 'mesapuesta')) mult += quedan;
+    if (escoba && tiene(run, 'barrendero')) mult += 4;
+    mult += run.glotonMult;
+    if (escoba) { detalle.push('Escoba'); if (!maldito(run, 'alguacil')) mult *= 2; }
+    if (tiene(run, 'equilibrista') && new Set(cartas.map(c => c.palo)).size === 4) mult *= 3;
+    if (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros')) mult *= 2;
+    const rec = recuento(run, r.capturadas.concat(cartas), r.escobas + (escoba ? 1 : 0));
+    const total = Math.round(fichas * mult * rec.mult);
+    return { tipo, nombre: J.nombre, fichas, mult, recMult: rec.mult, total, escoba, detalle };
+  }
+
+  function capturar(run, r, deMano, deMesa) {
+    const err = errorCaptura(run, r, deMano, deMesa);
+    if (err) return { error: err };
+    const p = puntuar(run, r, deMano, deMesa);
+    const ids = new Set(deMesa.map(c => c.id));
+    r.mano = r.mano.filter(c => c.id !== deMano.id);
+    r.mesa = r.mesa.filter(c => !ids.has(c.id));
+    deMesa.forEach(c => r.ocultas.delete(c.id));
+    const cartas = [deMano, ...deMesa];
+    r.capturadas.push(...cartas);
+    r.capturas--; r.bonoEchada = 0; r.puntos += p.total;
+    if (p.escoba) r.escobas++;
+    if (maldito(run, 'prestamista')) run.plata -= 1;
+    if (tiene(run, 'usurero')) run.plata += cartas.filter(c => c.palo === 'oros').length;
+    cartas.forEach(c => { if (c.mejora === 'dorada') run.plata += 2; });
+    if (p.tipo === 'quintilla' && tiene(run, 'gloton')) run.glotonMult += 1;
+    r.log.unshift(`${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} x ${p.mult}${p.recMult > 1 ? ' x ' + p.recMult : ''} = ${p.total}`);
+    reponer(run, r);
+    evaluar(run, r);
+    return { ok: true, p };
+  }
+
+  function echar(run, r, carta) {
+    if (r.echadas <= 0) return { error: 'No te quedan Echadas' };
+    r.mano = r.mano.filter(c => c.id !== carta.id);
+    r.mesa.push(carta); r.echadas--;
+    if (tiene(run, 'echadora')) r.bonoEchada += 10;
+    r.log.unshift(`Echaste ${nombreCarta(carta)} a la mesa`);
+    reponer(run, r);
+    evaluar(run, r);
+    return { ok: true };
+  }
+
+  // Todas las capturas posibles con la mano y la mesa actuales.
+  function opciones(run, r) {
+    const res = [];
+    const n = r.mesa.length;
+    for (const h of r.mano) {
+      for (let mask = 1; mask < (1 << n); mask++) {
+        const sel = [];
+        for (let i = 0; i < n; i++) if (mask & (1 << i)) sel.push(r.mesa[i]);
+        if (!errorCaptura(run, r, h, sel)) res.push({ h, sel });
+      }
+    }
+    return res;
+  }
+
+  function evaluar(run, r) {
+    if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
+    if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin Capturas'; return; }
+    const puedeEchar = r.echadas > 0 && r.mano.length > 0;
+    if (!puedeEchar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay capturas posibles ni Echadas'; }
+  }
+
+  function cobrar(run, r) {
+    const premio = PREMIO_RONDA[run.ronda] + r.capturas + Math.min(5, Math.floor(run.plata / 5));
+    run.plata += premio;
+    return premio;
+  }
+
+  function avanzar(run) {
+    run.ronda++;
+    if (run.ronda > 2) { run.ronda = 0; run.plaza++; }
+  }
+
+  function nombreCarta(c) {
+    return `${FIGURA[c.valor] ? FIGURA[c.valor] + ' (' + c.valor + ')' : c.valor} de ${c.palo}`;
+  }
+
+  // Tienda: 3 ofertas al azar.
+  function tienda(run) {
+    const ofertas = [];
+    const libres = COMPADRES.filter(c => !tiene(run, c.id));
+    const pool = [];
+    shuffle(libres, run.rand).slice(0, 2).forEach(c => pool.push({ tipo: 'compadre', item: c, precio: c.precio }));
+    const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
+    pool.push({ tipo: 'refran', item: { id: jug, nombre: `Refrán: ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${JUGADAS[jug].upF} fichas, +${JUGADAS[jug].upM} mult)` }, precio: 3 });
+    pool.push({ tipo: 'limpieza', item: { id: 'limpieza', nombre: 'Estampa de limpieza', desc: 'Quita una Maldición a elección' }, precio: 4 });
+    const mej = shuffle(['dorada', 'marcada', 'bordada'], run.rand)[0];
+    const descMej = { dorada: 'da $2 al capturarla', marcada: '+4 mult al capturarla', bordada: '+30 fichas al capturarla' };
+    pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Estampa ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${descMej[mej]}` }, precio: 3 });
+    const vale = shuffle(['capturas', 'echadas', 'mano'], run.rand)[0];
+    pool.push({ tipo: 'vale', item: { id: vale, nombre: `Vale: +1 ${vale === 'mano' ? 'carta en la mano' : vale.slice(0, -1)}`, desc: 'Mejora fija para el resto de la partida' }, precio: 10 });
+    return pool;
+  }
+
+  function comprar(run, oferta, extra) {
+    if (run.plata < oferta.precio) return { error: 'No te alcanza la plata' };
+    if (oferta.tipo === 'compadre') {
+      if (run.compadres.length >= run.huecos) return { error: 'No tenés huecos libres' };
+      run.compadres.push(oferta.item);
+    } else if (oferta.tipo === 'refran') run.niveles[oferta.item.id]++;
+    else if (oferta.tipo === 'limpieza') {
+      if (!run.maldiciones.length) return { error: 'No tenés Maldiciones' };
+      const id = extra || run.maldiciones[0];
+      run.maldiciones = run.maldiciones.filter(m => m !== id);
+    } else if (oferta.tipo === 'estampa') {
+      const libres = run.baraja.filter(c => !c.mejora);
+      if (libres.length) libres[Math.floor(run.rand() * libres.length)].mejora = oferta.item.id;
+    } else if (oferta.tipo === 'vale') run.vales[oferta.item.id]++;
+    run.plata -= oferta.precio;
+    oferta.vendida = true;
+    return { ok: true };
+  }
+
+  const api = { PALOS, FIGURA, JUGADAS, BASES, NOMBRE_RONDA, COMPADRES, MALDICIONES, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, echar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito };
+  if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+
+/* ---------- Cartel fileteado ---------- */
+function cartel() {
+  const s = $('cartel');
+  const W = 800, H = 520;
+  const voluta = (R, turns, w0, grad) => {
+    const N = 90, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, th = t * turns * Math.PI * 2, r = R * Math.exp(-2.1 * t);
+      pts.push([r * Math.cos(th), r * Math.sin(th), w0 * (1 - .82 * t)]);
+    }
+    const out = [], inn = [], hi = [];
+    for (let i = 0; i <= N; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], p = pts[i];
+      let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+      const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+      out.push(`${(p[0] + nx * p[2] / 2).toFixed(1)},${(p[1] + ny * p[2] / 2).toFixed(1)}`);
+      inn.push(`${(p[0] - nx * p[2] / 2).toFixed(1)},${(p[1] - ny * p[2] / 2).toFixed(1)}`);
+      hi.push(`${(p[0] + nx * p[2] * .22).toFixed(1)},${(p[1] + ny * p[2] * .22).toFixed(1)}`);
+    }
+    return `<path d="M${out.join('L')}L${inn.reverse().join('L')}Z" fill="url(#${grad})" stroke="#140a05" stroke-width="2.2" stroke-linejoin="round"/><path d="M${hi.join('L')}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".75" stroke-linecap="round"/>`;
+  };
+  const hoja = (x, y, len, ang, grad) => `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0C${len * .3} ${-len * .38} ${len * .78} ${-len * .3} ${len} 0C${len * .72} ${len * .17} ${len * .3} ${len * .22} 0 0Z" fill="url(#${grad})" stroke="#140a05" stroke-width="2"/><path d="M${len * .08} ${-len * .02}Q${len * .5} ${-len * .16} ${len * .9} 0" fill="none" stroke="#fff" stroke-width="1.3" opacity=".8"/></g>`;
+  const flor = (x, y, r, c) => { let p = ''; for (let i = 0; i < 5; i++) { const a = i * 72; p += `<ellipse cx="0" cy="${-r * .62}" rx="${r * .42}" ry="${r * .62}" transform="rotate(${a})" fill="${c}" stroke="#140a05" stroke-width="1.6"/>`; } return `<g transform="translate(${x} ${y})">${p}<circle r="${r * .3}" fill="#f5c400" stroke="#140a05" stroke-width="1.5"/><circle r="${r * .11}" cx="${-r * .08}" cy="${-r * .08}" fill="#fff"/></g>`; };
+  const esquina = `<g>${voluta(78, 1.55, 26, 'gR')}<g transform="translate(96 14) rotate(-30)">${voluta(44, 1.35, 16, 'gV')}</g><g transform="translate(18 92) rotate(55) scale(-1 1)">${voluta(40, 1.3, 15, 'gA')}</g>${hoja(52, -34, 70, -8, 'gV')}${hoja(-30, 60, 62, 92, 'gA')}${hoja(120, 50, 48, 20, 'gR')}${flor(150, -4, 15, '#d62828')}</g>`;
+  const pos = [[92, 96, 1, 1], [W - 92, 96, -1, 1], [92, H - 96, 1, -1], [W - 92, H - 96, -1, -1]];
+  const esquinas = pos.map(([x, y, sx, sy]) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${esquina}</g>`).join('');
+  const cinta = `<g transform="translate(400 400)"><path d="M-250 -6L-300 -24L-282 12L-300 46L-238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M250 -6L300 -24L282 12L300 46L238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M-250 -14Q0 30 250 -14L250 30Q0 74 -250 30Z" fill="#fff" stroke="#140a05" stroke-width="2.4"/><path d="M-250 -14Q0 30 250 -14L250 -4Q0 40 -250 -4Z" fill="#5aa9dc"/><path d="M-250 20Q0 64 250 20L250 30Q0 74 -250 30Z" fill="#5aa9dc"/><path id="curva" d="M-220 13Q0 56 220 13" fill="none"/><text font-family="Abril Fatface,serif" font-size="27" fill="#1a1a1a" text-anchor="middle"><textPath href="#curva" startOffset="50%">Escoba de quince</textPath></text></g>`;
+  const t15 = `<g font-family="Abril Fatface,serif" font-size="250" text-anchor="middle"><text x="408" y="318" fill="#000" opacity=".85">15</text><text x="400" y="310" fill="none" stroke="#140a05" stroke-width="22" stroke-linejoin="round">15</text><text x="400" y="310" fill="none" stroke="#d62828" stroke-width="13" stroke-linejoin="round">15</text><text x="400" y="310" fill="url(#gOro)">15</text><text x="400" y="310" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="26 9" opacity=".85">15</text></g>`;
+  const marco = `<rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="26" fill="none" stroke="#f5c400" stroke-width="5"/><rect x="26" y="26" width="${W - 52}" height="${H - 52}" rx="18" fill="none" stroke="#d62828" stroke-width="2.5"/>`;
+  const grads = [['gR', '#ff5a3c', '#9e1414'], ['gV', '#5fd17f', '#136b33'], ['gA', '#6ec3ff', '#1a4fa0'], ['gOro', '#fff2a8', '#f0a500']]
+    .map(([id, a, b]) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
+  s.innerHTML = `<defs>${grads}</defs><rect width="${W}" height="${H}" fill="#0b0b0b"/>${marco}${esquinas}${flor(400, 64, 20, '#d62828')}${hoja(370, 64, 50, 190, 'gV')}${hoja(430, 64, 50, -10, 'gV')}${t15}${cinta}`;
+}
+cartel();
+
+/* ---------- Naipes ---------- */
+const SIMBOLO = {
+  oros: '<circle cx="24" cy="24" r="17" fill="#e8b33a" stroke="#8a6206" stroke-width="2.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#8a6206" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="#8a6206"/>',
+  copas: '<path d="M10 9H38C38 22 32 28 24 29C16 28 10 22 10 9Z" fill="#d8432f" stroke="#7a1a10" stroke-width="2.2"/><path d="M21 29H27V36H21Z" fill="#e8b33a" stroke="#7a1a10" stroke-width="2"/><path d="M14 41H34L31 36H17Z" fill="#e8b33a" stroke="#7a1a10" stroke-width="2"/>',
+  espadas: '<path d="M24 3L28 9V32H20V9Z" fill="#b9d0e8" stroke="#1d3f63" stroke-width="2"/><path d="M13 32H35V36H13Z" fill="#e8b33a" stroke="#1d3f63" stroke-width="2"/><path d="M21.5 36H26.5V45H21.5Z" fill="#2d5f93" stroke="#1d3f63" stroke-width="2"/>',
+  bastos: '<path d="M18 45L15 12C14 6 19 3 24 3C30 3 34 7 33 13L28 45Z" fill="#8ab96b" stroke="#2c4f1f" stroke-width="2.2"/><circle cx="21" cy="17" r="2.6" fill="#2c4f1f"/><circle cx="27" cy="26" r="2.6" fill="#2c4f1f"/><circle cx="22" cy="35" r="2.4" fill="#2c4f1f"/>'
+};
+const naipe = (c, extra) => `<button class="carta ${c.palo}${c.mejora ? ' ' + c.mejora : ''} ${extra || ''}" data-id="${c.id}" aria-label="${esc(Core.nombreCarta(c))}"><span class="n">${c.valor}</span><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>${Core.FIGURA[c.valor] ? `<span class="fig">${Core.FIGURA[c.valor]}</span>` : ''}${c.mejora ? '<span class="mej"></span>' : ''}</button>`;
+
+/* ---------- Estado ---------- */
+let run = null, selMano = null, selMesa = new Set(), ofertas = [], tiradas = 0, pista = null;
+
+function nueva() {
+  run = Core.nuevaPartida((Math.random() * 1e9) | 0);
+  $('portada').classList.add('hide'); $('juego').classList.remove('hide');
+  previaRonda();
+}
+
+function previaRonda() {
+  const cac = Core.MALDICIONES.find(m => m.id === Core.caciqueDePlaza(run, run.plaza));
+  const nombre = Core.NOMBRE_RONDA[run.ronda];
+  const obj = Core.objetivo(run.plaza, run.ronda);
+  const esCacique = run.ronda === 2;
+  const sinFin = run.plaza > Core.BASES.length ? '<p>Modo sin fin: los objetivos crecen x2,5 por plaza.</p>' : '';
+  capa(`<h2>Plaza ${run.plaza} · ${nombre}</h2><p>Objetivo: <b>${obj.toLocaleString('es-AR')}</b> puntos con 5 Capturas.</p>${sinFin}
+    <div class="item mal" style="margin-top:12px"><b>Cacique de esta plaza: ${esc(cac.nombre)}</b>${esc(cac.desc)}. ${esCacique ? 'Su Maldición se suma a las tuyas al empezar esta ronda y queda hasta que la limpies.' : 'Te la deja al empezar la ronda del Cacique.'}</div>
+    <div class="botones"><button class="main" id="go">Jugar la ronda</button>${esCacique ? '' : '<button id="saltar">Saltar (Promesa: +$5, sin tienda)</button>'}</div>`);
+  $('go').onclick = () => { cerrar(); Core.empezarRonda(run); limpiarSel(); pintar(); };
+  if (!esCacique) $('saltar').onclick = () => { run.plata += 5; Core.avanzar(run); previaRonda(); };
+}
+
+function limpiarSel() { selMano = null; selMesa = new Set(); pista = null; }
+
+/* ---------- Pintar ---------- */
+function pintar() {
+  const r = run.r;
+  $('plaza').textContent = `Plaza ${run.plaza}`;
+  $('ronda').textContent = Core.NOMBRE_RONDA[run.ronda];
+  $('pts').textContent = r.puntos.toLocaleString('es-AR');
+  $('obj').textContent = `de ${r.objetivo.toLocaleString('es-AR')}`;
+  $('barra').style.width = Math.min(100, 100 * r.puntos / r.objetivo) + '%';
+  $('caps').textContent = r.capturas; $('echs').textContent = r.echadas; $('mazo').textContent = r.mazo.length;
+  $('plata').textContent = '$' + run.plata;
+  $('mesa').innerHTML = r.mesa.map(c => naipe(c, (r.ocultas.has(c.id) ? 'oculta ' : '') + (selMesa.has(c.id) || (pista && pista.sel.includes(c)) ? 'sel' : ''))).join('') || '<span class="vacio">Mesa vacía</span>';
+  $('mano').innerHTML = r.mano.map(c => naipe(c, (selMano && selMano.id === c.id) || (pista && pista.h === c) ? 'sel' : '')).join('');
+  const n = Core.opciones(run, r).length;
+  $('posibles').textContent = n ? `${n} captura${n > 1 ? 's' : ''} posible${n > 1 ? 's' : ''}` : 'Ninguna captura posible: echá una carta';
+  $('log').innerHTML = r.log.slice(0, 6).map(l => `<li>${esc(l)}</li>`).join('');
+  $('huecos').textContent = `${run.compadres.length}/${run.huecos}`;
+  $('compadres').innerHTML = run.compadres.map(c => `<div class="item"><b>${esc(c.nombre)}</b>${esc(c.desc)}${c.id === 'gloton' ? ` (ahora +${run.glotonMult})` : ''}</div>`).join('') || '<div class="vacio">Todavía no tenés. Se compran en la tienda.</div>';
+  $('maldiciones').innerHTML = run.maldiciones.map(id => { const m = Core.MALDICIONES.find(x => x.id === id); return `<div class="item mal"><b>${esc(m.nombre)}</b>${esc(m.desc)}</div>`; }).join('') || '<div class="vacio">Ninguna, por ahora.</div>';
+  const rec = Core.recuento(run, r.capturadas, r.escobas);
+  const nombresRec = { sietes: '3 sietes', cartas: '15 cartas', escobas: '2 escobas', familia: 'Familia (S-C-R)' };
+  $('rec').innerHTML = Object.entries(rec.puntos).map(([k, v]) => `<span class="${v ? 'si' : ''}">${nombresRec[k]}</span>`).join('');
+  $('recMult').textContent = 'x' + String(rec.mult).replace('.', ',');
+  $('niveles').innerHTML = Object.entries(Core.JUGADAS).map(([k, J]) => `<span>${J.nombre} (${J.nombre === 'Pareja' ? 2 : J.nombre === 'Terna' ? 3 : J.nombre === 'Cuaterna' ? 4 : '5+'} cartas)</span><span>nivel ${run.niveles[k]}</span>`).join('');
+  vista();
+}
+
+function vista() {
+  const r = run.r, v = $('vista');
+  const mesaSel = r.mesa.filter(c => selMesa.has(c.id));
+  v.className = 'vista';
+  $('btnCap').disabled = true;
+  $('btnEch').disabled = !(selMano && !mesaSel.length && r.echadas > 0);
+  if (!selMano) { v.textContent = mesaSel.length ? 'Ahora elegí una carta de tu mano' : 'Elegí una carta de tu mano'; return; }
+  if (!mesaSel.length) { v.textContent = r.echadas > 0 ? 'Elegí cartas de la mesa, o echá esta carta' : 'Elegí cartas de la mesa'; return; }
+  const err = Core.errorCaptura(run, r, selMano, mesaSel);
+  if (err) {
+    const s = selMano.valor + mesaSel.reduce((a, c) => a + c.valor, 0);
+    v.classList.add('err');
+    v.textContent = err.startsWith('Suma') ? (s < 15 ? `Suma ${s}: faltan ${15 - s}` : `Suma ${s}: te pasaste por ${s - 15}`) : err;
+    return;
+  }
+  const p = Core.puntuar(run, r, selMano, mesaSel);
+  v.classList.add('ok');
+  v.textContent = `${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} fichas x ${p.mult} mult${p.recMult > 1 ? ' x ' + String(p.recMult).replace('.', ',') : ''} = ${p.total.toLocaleString('es-AR')}`;
+  $('btnCap').disabled = false;
+}
+
+/* ---------- Acciones ---------- */
+$('mano').addEventListener('click', e => {
+  const b = e.target.closest('.carta'); if (!b) return;
+  const c = run.r.mano.find(x => x.id === +b.dataset.id);
+  selMano = selMano && selMano.id === c.id ? null : c; pista = null; pintar();
+});
+$('mesa').addEventListener('click', e => {
+  const b = e.target.closest('.carta'); if (!b) return;
+  const id = +b.dataset.id;
+  selMesa.has(id) ? selMesa.delete(id) : selMesa.add(id); pista = null; pintar();
+});
+$('btnCap').onclick = () => {
+  const r = run.r;
+  const res = Core.capturar(run, r, selMano, r.mesa.filter(c => selMesa.has(c.id)));
+  if (res.error) return;
+  limpiarSel(); pintar(); finRonda();
+};
+$('btnEch').onclick = () => { Core.echar(run, run.r, selMano); limpiarSel(); pintar(); finRonda(); };
+$('btnPista').onclick = () => {
+  const r = run.r, ops = Core.opciones(run, r);
+  if (!ops.length) { $('vista').className = 'vista err'; $('vista').textContent = 'No hay capturas: echá una carta a la mesa'; return; }
+  let best = ops[0], bs = -1;
+  for (const o of ops) { const t = Core.puntuar(run, r, o.h, o.sel).total; if (t > bs) { bs = t; best = o; } }
+  selMano = best.h; selMesa = new Set(best.sel.map(c => c.id)); pintar();
+};
+
+function finRonda() {
+  const r = run.r;
+  if (r.estado === 'ganada') {
+    const premio = Core.cobrar(run, r);
+    const final = run.plaza === Core.BASES.length && run.ronda === 2;
+    if (final) {
+      capa(`<h2>¡Ganaste la partida!</h2><p>Venciste al último Cacique con ${r.puntos.toLocaleString('es-AR')} puntos.</p><div class="botones"><button class="main" id="sigue">Seguir en modo sin fin</button><button id="otra">Nueva partida</button></div>`);
+      $('sigue').onclick = () => { Core.avanzar(run); abrirTienda(); };
+      $('otra').onclick = () => { cerrar(); nueva(); };
+      return;
+    }
+    capa(`<h2>Ronda ganada</h2><p>${r.puntos.toLocaleString('es-AR')} de ${r.objetivo.toLocaleString('es-AR')} puntos.</p><p>Cobrás <b>$${premio}</b>: premio de la ronda, $1 por cada Captura sin usar e interés por tus ahorros.</p><div class="botones"><button class="main" id="tienda">Ir a la tienda</button></div>`);
+    $('tienda').onclick = () => { Core.avanzar(run); abrirTienda(); };
+  } else if (r.estado === 'perdida') {
+    capa(`<h2>Se acabó la partida</h2><p>${esc(r.motivo)}. Hiciste ${r.puntos.toLocaleString('es-AR')} de ${r.objetivo.toLocaleString('es-AR')} puntos en la plaza ${run.plaza} (${Core.NOMBRE_RONDA[run.ronda]}).</p><div class="botones"><button class="main" id="otra">Nueva partida</button><button id="portadaBtn">Volver a la portada</button></div>`);
+    $('otra').onclick = () => { cerrar(); nueva(); };
+    $('portadaBtn').onclick = () => { cerrar(); $('juego').classList.add('hide'); $('portada').classList.remove('hide'); };
+  }
+}
+
+function abrirTienda() { ofertas = Core.tienda(run); tiradas = 0; pintarTienda(''); }
+function pintarTienda(aviso) {
+  const costo = 2 + tiradas;
+  const nombreTipo = { compadre: 'Compadre', refran: 'Refrán', limpieza: 'Estampa', estampa: 'Estampa', vale: 'Vale' };
+  capa(`<h2>Tienda</h2><p>Tenés <b>$${run.plata}</b> · Compadres ${run.compadres.length}/${run.huecos}</p>
+    <div class="ofertas">${ofertas.map((o, i) => `<div class="oferta ${o.vendida ? 'vendida' : ''}"><span class="tipo">${nombreTipo[o.tipo]}${o.item.rareza ? ' · ' + o.item.rareza : ''}</span><span class="t">${esc(o.item.nombre)}</span><span class="d">${esc(o.item.desc)}</span>${o.tipo === 'limpieza' && !o.vendida && run.maldiciones.length ? run.maldiciones.map(m => `<button data-i="${i}" data-m="${m}">Limpiar ${esc(Core.MALDICIONES.find(x => x.id === m).nombre)} · $${o.precio}</button>`).join('') : `<button data-i="${i}" ${o.vendida ? 'disabled' : ''}>${o.vendida ? 'Comprado' : 'Comprar · $' + o.precio}</button>`}</div>`).join('')}</div>
+    <p class="aviso">${esc(aviso)}</p>
+    <div class="botones"><button class="main" id="seguir">Siguiente ronda</button><button id="tirar">Renovar ofertas · $${costo}</button></div>`);
+  document.querySelectorAll('.oferta button[data-i]').forEach(b => b.onclick = () => {
+    const res = Core.comprar(run, ofertas[+b.dataset.i], b.dataset.m);
+    pintarTienda(res.error || '');
+  });
+  $('tirar').onclick = () => {
+    if (run.plata < costo) return pintarTienda('No te alcanza la plata');
+    run.plata -= costo; tiradas++; const t = tiradas; ofertas = Core.tienda(run); tiradas = t; pintarTienda('');
+  };
+  $('seguir').onclick = () => previaRonda();
+}
+
+function capa(html) { $('panel').innerHTML = html; $('capa').classList.remove('hide'); const f = $('panel').querySelector('button.main'); if (f) f.focus(); }
+function cerrar() { $('capa').classList.add('hide'); }
+
+$('jugar').onclick = nueva;
+}
+</script>
+</body>
+</html>

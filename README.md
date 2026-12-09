@@ -1,0 +1,24 @@
+# 15
+
+Roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de 15. Juntá cartas de tu mano que sumen 15, llegá al objetivo de cada ronda y pasá de plaza en plaza comprando Monos y esquivando Maldiciones.
+
+**Jugar:** https://jsolaresc.github.io/15/
+
+## Para quien prueba (QA)
+
+- Funciona en el navegador de PC y de celular, vertical o apaisado.
+- Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué plaza y ronda estabas, y qué hiciste justo antes.
+- Tocá la pantalla durante la cuenta de una captura para adelantarla.
+
+## Cómo está armado
+
+- `index.html`: el juego completo en un solo archivo (es lo que publica GitHub Pages). No se edita a mano: lo genera `build.py`.
+- `src/core.js`: las reglas, sin interfaz.
+- `src/ui.html`: la interfaz.
+- `src/arte.js`: el cartel fileteado de la portada y los símbolos de los palos.
+- `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300`).
+- `herramientas/exportar.js`: genera las cartas base en SVG (`node herramientas/exportar.js cartas-svg`).
+- `cartas-svg/`: 40 naipes, dorso, plantillas de Mono y Maldición y moneda provisoria, a 250 × 360 px, para diseñar en Figma.
+- `versiones/v1/`: la primera versión, con mesa.
+
+Después de cambiar algo en `src/`, corré `python3 build.py` para regenerar `index.html`.

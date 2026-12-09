@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · Prototipo</title>
+<meta name="claude:search" content="Prototipo jugable de 15, un roguelike de cartas inspirado en la Escoba de 15 con la baraja española de 40 cartas. Se juntan cartas de la mano que sumen 15 para llegar a un objetivo de puntos, se compran Monos en la tienda y se esquivan Maldiciones de plaza en plaza. La portada tiene estilo de fileteado porteño y la partida se juega sobre un paño verde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE juego, una noche de cartas en un bar: festivo en la portada, sobrio en la partida
+   IDEA la portada es un cartel fileteado; la partida es un paño verde con naipes de verdad
+   PICTURE la mano de 7 cartas, grande, con la jugada en vivo encima y el mazo boca abajo al lado
+   COLOUR paño verde profundo, naipes marfil, dorado para lo que importa; portada negra con rojo, amarillo, verde y celeste
+   TYPE Abril Fatface para el 15 y los números grandes, Barlow y Barlow Condensed para la interfaz
+   LAYOUT info a la izquierda, paño a la derecha con monos arriba, mano abajo y botones abajo a la derecha; en el teléfono, barra de acciones fija abajo */
+:root{color-scheme:dark;--felt:#0d3b2c;--felt2:#0a2f23;--edge:#06221a;--ink:#f3efe4;--quiet:#a9c2b5;--card:#fbf6ea;--cardInk:#1d1a16;--gold:#e8b33a;--red:#d8432f;--oros:#b8860b;--copas:#c0392b;--espadas:#2d5f93;--bastos:#3f7a33;--cw:92px;--ch:132px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--edge);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ffffff30;background:#ffffff14;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){background:#ffffff24}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.main{background:var(--gold);color:#241a05;border-color:var(--gold)}
+button.main:hover:not(:disabled){background:#f4c65a}
+.hide{display:none!important}
+.moneda{display:inline-block;width:1em;height:1em;vertical-align:-.14em;margin-right:.18em}
+/* portada */
+#portada{min-height:100%;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 32px;gap:20px}
+#cartel{width:min(860px,100%);height:auto;display:block}
+.portada-pie{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:center;max-width:860px}
+.portada-pie p{margin:0;color:#d8d2c4;max-width:48ch}
+.portada-pie b{color:#f5c400}
+#jugar{font-size:19px;padding:0 34px;min-height:52px}
+/* juego */
+#juego{min-height:100%;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.info{background:#061d16;border-right:1px solid #ffffff14;padding:18px 18px 24px;display:flex;flex-direction:column;gap:18px}
+.lugar{font:700 15px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.lugar strong{display:block;font:400 30px/1.1 'Abril Fatface',serif;color:var(--ink)}
+.tablero{padding:14px;border-radius:14px;background:#ffffff0a}
+.tablero .k{font:700 14px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.cifra{font:400 40px/1.05 'Abril Fatface',serif;white-space:nowrap}
+.cifra small{font:600 16px Barlow,sans-serif;color:var(--quiet);margin-left:6px}
+.barra{height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.plata{display:flex;align-items:center;justify-content:space-between}
+.plata b{font:400 30px 'Abril Fatface',serif;color:var(--gold);white-space:nowrap}
+.info h3{margin:0 0 8px;font:700 15px 'Barlow Condensed',sans-serif;color:var(--quiet);display:flex;justify-content:space-between}
+.rec{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rec span{font-size:14px;padding:6px 8px;border-radius:8px;background:#ffffff0d;color:#8fa89b}
+.rec span.si{background:#e8b33a2e;color:var(--gold);font-weight:700}
+.niveles{font-size:14px;color:var(--quiet);display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.log{margin:0;padding:0;list-style:none;font-size:14px;color:var(--quiet)}
+.log li:first-child{color:var(--ink)}
+.pano{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:18px max(16px,3vw) 20px;background:radial-gradient(120% 90% at 50% 45%,var(--felt) 0%,var(--felt2) 70%,var(--edge) 100%);min-height:100vh}
+.extras{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-start}
+.extras h3{margin:0 0 6px;font:700 14px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.mini{width:66px;height:94px;border-radius:8px;flex:none;padding:0;position:relative;overflow:hidden;border:none;box-shadow:0 3px 0 #0005}
+.mini.mono{background:var(--card);color:var(--cardInk)}
+.mini.mono .banda{position:absolute;inset:0 0 auto;height:8px}
+.mini .ini{position:absolute;left:0;right:0;top:22px;font:400 30px 'Abril Fatface',serif;text-align:center}
+.mini .nom{position:absolute;left:4px;right:4px;bottom:6px;font:700 11px/1.1 'Barlow Condensed',sans-serif;text-align:center}
+.mini.mal{background:#3a0f0c;color:#f6d5cf;border:1px solid #d8432f88}
+.mini.mal .ini{color:#ff8a76}
+.mini.vacio{background:transparent;border:2px dashed #ffffff2a;box-shadow:none;cursor:default}
+.r-Común{background:#7fa48f}.r-Poco{background:#4f86c6}.r-Raro{background:#b05ac8}.r-Legendario{background:#e8b33a}
+#tip{position:fixed;z-index:9;max-width:240px;padding:10px 12px;border-radius:10px;background:#fbf6ea;color:#1d1a16;font-size:14px;line-height:1.35;box-shadow:0 10px 30px #000a;pointer-events:none}
+#tip b{display:block;font-size:15px}
+#tip i{display:block;font-style:normal;color:#6b6457;font-size:13px}
+.centro{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:120px}
+.jugada{font:400 clamp(22px,3vw,30px)/1.15 'Abril Fatface',serif;text-align:center}
+.calc{display:flex;gap:10px;align-items:center;font:700 22px 'Barlow Condensed',sans-serif}
+.calc span{min-width:72px;text-align:center;padding:4px 12px;border-radius:10px}
+.calc .f{background:#2d5f93}.calc .m{background:#c0392b}
+.aviso{min-height:24px;color:#f0a89c;font-weight:600;text-align:center}
+.zona{display:flex;gap:8px;justify-content:center;min-height:0}
+.zona .carta{width:min(70px,calc((100cqi - 48px)/7));cursor:default}
+.zona-c{container-type:inline-size;width:100%}
+.pop{animation:pop .28s ease-out}
+@keyframes pop{40%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
+.flota{position:fixed;z-index:8;pointer-events:none;font:400 24px 'Abril Fatface',serif;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000;animation:flota .7s ease-out forwards}
+.flota.f{color:#8fc3ff}.flota.m{color:#ff8a76}.flota.x{color:var(--gold)}
+@keyframes flota{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1;transform:translate(-50%,-12px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+.calc .r{background:#7a5a10}
+.calc .tot{background:none;font:400 30px 'Abril Fatface',serif;color:var(--gold);min-width:0}
+.calc .bump{animation:pop .22s ease-out}
+.etiqueta{font:700 15px 'Barlow Condensed',sans-serif;color:var(--gold);min-height:20px}
+.cobro{margin:14px 0 4px;display:grid;gap:6px}
+.cobro div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:#ffffff10;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.cobro div.ver{opacity:1;transform:none}
+.cobro div b{white-space:nowrap;color:var(--gold)}
+.cobro .total{background:#e8b33a22;font-weight:700}
+.puntaje{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px;font:400 44px/1 'Abril Fatface',serif}
+.puntaje small{font:600 16px Barlow,sans-serif;color:var(--quiet)}
+.abajo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.mano,.mano-m{container-type:inline-size;width:100%}
+.mano{display:flex;gap:8px;align-items:flex-end;padding-top:16px}
+.carta{--c:var(--oros);position:relative;width:min(var(--cw),calc((100cqi - 48px)/7));height:auto;aspect-ratio:92/132;border-radius:9px;background:var(--card);color:var(--cardInk);border:none;padding:0;box-shadow:0 3px 0 #00000055,0 6px 14px #0000004d;cursor:pointer;transition:transform .15s,box-shadow .15s;flex:none}
+.carta:hover{transform:translateY(-3px)}
+.carta:hover:not(:disabled),.mini.mono:hover{background:var(--card)}
+.mini.mal:hover{background:#3a0f0c}
+.carta.oculta:hover{background:#7a1f1f repeating-linear-gradient(45deg,#7a1f1f 0 8px,#8f2a2a 8px 16px)}
+.carta.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 10px 20px #00000080}
+.carta .n{position:absolute;left:8%;top:2%;font:400 clamp(17px,4.6cqi,30px)/1.1 'Abril Fatface',serif;color:var(--c)}
+.carta svg{position:absolute;left:50%;top:54%;width:52%;height:auto;transform:translate(-50%,-50%)}
+.carta .fig{position:absolute;left:0;right:0;bottom:6px;font:700 11px 'Barlow Condensed',sans-serif;text-align:center;color:#6b6457}
+.carta .mej{position:absolute;right:6px;top:7px;width:12px;height:12px;border-radius:50%}
+.carta.dorada .mej{background:var(--gold)}.carta.marcada .mej{background:var(--red)}.carta.bordada .mej{background:#5b8fd6}
+.carta.oculta,.dorso{background:#7a1f1f repeating-linear-gradient(45deg,#7a1f1f 0 8px,#8f2a2a 8px 16px);}
+.carta.oculta>*{display:none}
+.carta.oros{--c:var(--oros)}.carta.copas{--c:var(--copas)}.carta.espadas{--c:var(--espadas)}.carta.bastos{--c:var(--bastos)}
+.mando{display:flex;gap:14px;align-items:flex-end}
+.mazo{position:relative;width:calc(var(--cw)*.8);height:calc(var(--ch)*.8);flex:none}
+.mazo .dorso{position:absolute;inset:0;border-radius:8px;border:3px solid #fbf6ea;box-shadow:0 3px 0 #0006}
+.mazo .dorso:nth-child(1){transform:translate(-6px,6px)}.mazo .dorso:nth-child(2){transform:translate(-3px,3px)}
+.mazo b{position:absolute;right:-8px;top:-8px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:var(--gold);color:#241a05;font:700 16px/30px 'Barlow Condensed',sans-serif;text-align:center}
+.acciones{display:grid;gap:8px;width:190px}
+.acciones button{width:100%;display:flex;justify-content:space-between;align-items:center}
+.acciones button small{font:700 14px 'Barlow Condensed',sans-serif;opacity:.85}
+/* capas */
+.capa{position:fixed;inset:0;background:#000000b3;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.panel{width:min(720px,100%);max-height:100%;overflow:auto;background:#123f30;border:1px solid #ffffff26;border-radius:18px;padding:24px clamp(16px,4vw,32px);box-shadow:0 20px 60px #000a}
+.panel h2{margin:0 0 6px;font:400 clamp(30px,5vw,42px)/1.05 'Abril Fatface',serif}
+.panel p{margin:6px 0;color:#d6e2db}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.item{padding:8px 10px;border-radius:10px;background:#ffffff10;font-size:14px;line-height:1.3}
+.item b{display:block;font-size:15px}
+.item.mal{background:#d8432f22;border:1px solid #d8432f55}
+.ofertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.oferta{padding:12px;border-radius:12px;background:#ffffff10;display:flex;flex-direction:column;gap:6px}
+.oferta .t{font-weight:700}
+.oferta .tipo{font:700 13px 'Barlow Condensed',sans-serif;color:var(--quiet)}
+.oferta .d{font-size:14px;color:#cfdcd4;flex:1}
+.oferta.vendida{opacity:.45}
+@media(max-width:900px){
+  #juego{grid-template-columns:minmax(0,1fr)}
+  .info{order:2;border-right:none;border-top:1px solid #ffffff14;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .info .lugar,.info .tablero,.info .plata{display:none}
+  .pano{min-height:auto;padding-bottom:132px}
+  .resumen{display:flex!important}
+  .abajo{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#06221a;border-top:1px solid #ffffff22;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .abajo .mano{display:none}
+  .mando{justify-self:end}
+  body{padding-bottom:96px}
+  .mano-m{display:flex!important}
+}
+.resumen{display:none;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.resumen .cifra{font-size:28px}
+.resumen .plata b{font-size:24px}
+.mano-m{display:none;flex-wrap:nowrap;justify-content:center;gap:6px;padding-top:18px}
+@media(max-width:600px){:root{--cw:64px}.carta .fig{display:none}.carta svg{top:60%;width:58%}.mini{width:50px;height:72px}.mini .ini{font-size:22px;top:16px}.mini .nom{font-size:9.5px}.acciones{width:150px}.acciones button{min-height:44px;padding:0 10px;font-size:15px}.mazo{width:44px;height:64px}.extras{gap:12px 18px}}
+@media (orientation:landscape) and (max-height:560px){
+  #juego{grid-template-columns:200px minmax(0,1fr)!important}
+  .info{order:0!important;display:flex!important;border-top:none!important;border-right:1px solid #ffffff14!important;padding:10px 12px;gap:10px}
+  .info .lugar,.info .tablero{display:block!important}.info .plata{display:flex!important}
+  .info .lugar strong{font-size:22px}.tablero{padding:8px 10px}.cifra{font-size:26px}.plata b{font-size:22px}
+  .info>div:nth-child(5),.info>div:nth-child(6){display:none}
+  .rec span{font-size:12px;padding:3px 6px}
+  .resumen{display:none!important}
+  .pano{min-height:100svh;padding:8px 14px 10px;gap:6px}
+  body{padding-bottom:0!important}
+  .abajo{position:static!important;background:none!important;border:none!important;padding:0!important;grid-template-columns:minmax(0,1fr) auto!important}
+  .abajo .mano{display:flex!important}.mano-m{display:none!important}
+  :root{--cw:66px}
+  .mini{width:40px;height:56px}.mini .ini{font-size:18px;top:10px}.mini .nom{display:none}
+  .extras{gap:6px 16px}.extras h3{font-size:12px;margin-bottom:3px}
+  .centro{min-height:60px;gap:2px}.jugada{font-size:20px}.calc{font-size:17px}.calc span{min-width:52px;padding:2px 8px}
+  .acciones{width:140px}.acciones button{min-height:40px;font-size:15px}
+  .mazo{width:46px;height:66px}
+  .carta .fig{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="portada">
+  <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="15, escoba de quince, en estilo fileteado porteño"></svg>
+  <div class="portada-pie">
+    <button id="jugar" class="main">Jugar</button>
+    <p>Elegí cartas de tu mano que <b>sumen 15</b> y capturalas. Sota vale 8, caballo 9 y rey 10. Llegá al objetivo de cada ronda y pasá de plaza en plaza.</p>
+  </div>
+</section>
+
+<section id="juego" class="hide">
+  <aside class="info">
+    <div class="lugar"><strong id="plaza">Plaza 1</strong><span id="ronda">Tanteo</span></div>
+    <div class="tablero"><div class="k">Puntos</div><div class="cifra"><span id="pts">0</span><small id="obj">de 300</small></div><div class="barra"><i id="barra"></i></div></div>
+    <div class="tablero plata"><span class="k">Plata</span><b id="plata"></b></div>
+    <div><h3><span>Recuento en vivo</span><span id="recMult">x1</span></h3><div class="rec" id="rec"></div></div>
+    <div><h3><span>Jugadas</span></h3><div class="niveles" id="niveles"></div></div>
+    <div><h3><span>Última jugada</span></h3><ul class="log" id="log"></ul></div>
+  </aside>
+  <main class="pano">
+    <div>
+      <div class="resumen" style="margin-bottom:12px">
+        <div class="lugar"><strong id="plazaM">Plaza 1</strong><span id="rondaM">Tanteo</span></div>
+        <div style="flex:1 1 140px"><div class="cifra"><span id="ptsM">0</span><small id="objM"></small></div><div class="barra"><i id="barraM"></i></div></div>
+        <div class="plata"><b id="plataM"></b></div>
+      </div>
+      <div class="extras">
+        <div><h3 id="tMonos">Monos 0/5</h3><div class="slots" id="monos"></div></div>
+        <div><h3>Maldiciones</h3><div class="slots" id="maldiciones"></div></div>
+      </div>
+    </div>
+    <div class="centro">
+      <div class="zona-c"><div class="zona" id="zona"></div></div>
+      <div class="jugada" id="jugada">Elegí cartas que sumen 15</div>
+      <div class="etiqueta" id="etiqueta"></div>
+      <div class="calc hide" id="calc"><span class="f" id="cF">0</span>x<span class="m" id="cM">0</span><span class="r hide" id="cR"></span><span class="tot hide" id="cT"></span></div>
+      <div class="aviso" id="aviso"></div>
+      <div class="mano-m" id="manoM"></div>
+    </div>
+    <div class="abajo">
+      <div class="mano" id="mano"></div>
+      <div class="mando">
+        <div class="mazo" title="Cartas que quedan en el mazo"><div class="dorso"></div><div class="dorso"></div><div class="dorso"></div><b id="mazo">33</b></div>
+        <div class="acciones">
+          <button class="main" id="btnCap" disabled>Capturar <small id="caps">5</small></button>
+          <button id="btnDes" disabled>Descartar <small id="dess">3</small></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="tip" class="hide"></div>
+<div class="capa hide" id="capa"><div class="panel" id="panel"></div></div>
+
+<script>
+/*CORE*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+// Ícono provisorio de moneda (se reemplaza por el diseño final).
+const MONEDA = '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#e8b33a" stroke="#8a6206" stroke-width="1.6"/><circle cx="10" cy="10" r="5.6" fill="none" stroke="#8a6206" stroke-width="1.2"/><path d="M8.6 7.2H10.6V13" fill="none" stroke="#8a6206" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const plata = n => `${MONEDA}${n}`;
+
+/*ARTE*/
+cartel();
+
+const naipe = (c, extra) => `<button class="carta ${c.palo}${c.mejora ? ' ' + c.mejora : ''} ${extra || ''}" data-id="${c.id}" aria-label="${esc(Core.nombreCarta(c))}"><span class="n">${c.valor}</span><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>${Core.FIGURA[c.valor] ? `<span class="fig">${Core.FIGURA[c.valor]}</span>` : ''}${c.mejora ? '<span class="mej"></span>' : ''}</button>`;
+const inicial = nombre => nombre.replace(/^(El|La|Los|Las)\s+/, '').charAt(0);
+
+/* ---------- Estado ---------- */
+let run = null, sel = new Set(), ofertas = [], tiradas = 0;
+const MQ_MOVIL = matchMedia('(max-width:900px)'), MQ_APAISADO = matchMedia('(orientation:landscape) and (max-height:560px)');
+const movil = () => MQ_MOVIL.matches && !MQ_APAISADO.matches;
+let ocupado = false, rapido = false, puntosVista = null;
+
+function nueva() {
+  run = Core.nuevaPartida((Math.random() * 1e9) | 0);
+  $('portada').classList.add('hide'); $('juego').classList.remove('hide');
+  previaRonda();
+}
+
+function previaRonda() {
+  const cac = Core.MALDICIONES.find(m => m.id === Core.caciqueDePlaza(run, run.plaza));
+  const obj = Core.objetivo(run.plaza, run.ronda);
+  const esCacique = run.ronda === 2;
+  const sinFin = run.plaza > Core.BASES.length ? '<p>Modo sin fin: los objetivos crecen x2,5 por plaza.</p>' : '';
+  capa(`<h2>Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</h2><p>Objetivo: <b>${obj.toLocaleString('es-AR')}</b> puntos.</p>${sinFin}
+    <div class="item mal" style="margin-top:12px"><b>Cacique de esta plaza: ${esc(cac.nombre)}</b>${esc(cac.desc)}. ${esCacique ? 'Su Maldición se suma a las tuyas al empezar esta ronda y queda hasta que la limpies.' : 'Te la deja al empezar la ronda del Cacique.'}</div>
+    <div class="botones"><button class="main" id="go">Jugar la ronda</button>${esCacique ? '' : `<button id="saltar">Saltar (Promesa: ${plata(5)}, sin tienda)</button>`}</div>`);
+  $('go').onclick = () => { cerrar(); Core.empezarRonda(run); sel = new Set(); pintar(); };
+  if (!esCacique) $('saltar').onclick = () => { run.plata += 5; Core.avanzar(run); previaRonda(); };
+}
+
+/* ---------- Pintar ---------- */
+function pintar() {
+  const r = run.r;
+  for (const s of ['', 'M']) {
+    $('plaza' + s).textContent = `Plaza ${run.plaza}`;
+    $('ronda' + s).textContent = Core.NOMBRE_RONDA[run.ronda];
+    const pv = puntosVista ?? r.puntos;
+    $('pts' + s).textContent = pv.toLocaleString('es-AR');
+    $('obj' + s).textContent = `de ${r.objetivo.toLocaleString('es-AR')}`;
+    $('barra' + s).style.width = Math.min(100, 100 * pv / r.objetivo) + '%';
+    $('plata' + s).innerHTML = plata(run.plata);
+  }
+  $('caps').textContent = r.capturas; $('dess').textContent = r.descartes; $('mazo').textContent = r.mazo.length;
+  const mano = r.mano.slice().sort((a, b) => a.valor - b.valor || a.palo.localeCompare(b.palo));
+  const html = mano.map(c => naipe(c, (r.ocultas.has(c.id) ? 'oculta ' : '') + (sel.has(c.id) ? 'sel' : ''))).join('');
+  $(movil() ? 'manoM' : 'mano').innerHTML = html;
+  $(movil() ? 'mano' : 'manoM').innerHTML = '';
+  $('log').innerHTML = r.log.slice(0, 5).map(l => `<li>${esc(l)}</li>`).join('') || '<li>Todavía nada.</li>';
+  $('tMonos').textContent = `Monos ${run.monos.length}/${run.huecos}`;
+  let slots = run.monos.map((m, i) => `<button class="mini mono" data-tip="m${i}" data-mono="${m.id}"><span class="banda r-${m.rareza.split(' ')[0]}"></span><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`).join('');
+  for (let i = run.monos.length; i < run.huecos; i++) slots += '<span class="mini vacio"></span>';
+  $('monos').innerHTML = slots;
+  $('maldiciones').innerHTML = run.maldiciones.map((id, i) => { const m = Core.MALDICIONES.find(x => x.id === id); return `<button class="mini mal" data-tip="x${i}"><span class="ini">${esc(inicial(m.nombre))}</span><span class="nom">${esc(m.nombre)}</span></button>`; }).join('') || '<span class="mini vacio"></span>';
+  const rec = Core.recuento(run, r.capturadas, r.escobas);
+  const nombresRec = { sietes: '3 sietes', cartas: '15 cartas', escobas: '1 Escoba', familia: 'Familia (S-C-R)' };
+  $('rec').innerHTML = Object.entries(rec.puntos).map(([k, v]) => `<span class="${v ? 'si' : ''}">${nombresRec[k]}</span>`).join('');
+  $('recMult').textContent = 'x' + String(rec.mult).replace('.', ',');
+  $('niveles').innerHTML = Object.entries(Core.JUGADAS).map(([k, J]) => `<span>${J.nombre} (${J.cartas} cartas)</span><span>nivel ${run.niveles[k]}</span>`).join('') + `<span>Mismo palo</span><span>+${Core.BONO_PALO.fichas} fichas, +${Core.BONO_PALO.mult} mult</span>`;
+  vista();
+}
+
+function vista() {
+  if (ocupado) return;
+  const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
+  $('zona').innerHTML = ''; $('etiqueta').textContent = ''; $('cT').classList.add('hide');
+  const j = $('jugada'), calc = $('calc'), av = $('aviso');
+  av.textContent = ''; calc.classList.add('hide');
+  $('btnCap').disabled = true;
+  $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+  if (!cartas.length) { j.textContent = 'Elegí cartas que sumen 15'; return; }
+  const s = Core.suma(cartas);
+  const err = Core.errorCaptura(run, r, cartas);
+  if (err) {
+    j.textContent = `Suma ${s}`;
+    if (cartas.length >= 2) av.textContent = err.startsWith('Suma') ? (s < 15 ? `Faltan ${15 - s}` : `Te pasaste por ${s - 15}`) : err;
+    if (cartas.length > Core.MAX_DESCARTE) av.textContent ||= `Se descartan hasta ${Core.MAX_DESCARTE} cartas`;
+    return;
+  }
+  const p = Core.puntuar(run, r, cartas);
+  j.textContent = `${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''} · ${p.total.toLocaleString('es-AR')}`;
+  $('cF').textContent = p.fichas + ' fichas'; $('cM').textContent = p.mult + ' mult';
+  $('cR').classList.toggle('hide', p.recMult === 1); $('cR').textContent = 'x' + String(p.recMult).replace('.', ',') + ' recuento';
+  calc.classList.remove('hide');
+  $('btnCap').disabled = false;
+}
+
+/* ---------- Tooltips de Monos y Maldiciones ---------- */
+const tip = $('tip');
+function mostrarTip(btn) {
+  const k = btn.dataset.tip, i = +k.slice(1);
+  if (k[0] === 'm') { const m = run.monos[i]; tip.innerHTML = `<b>${esc(m.nombre)}</b><i>Mono · ${esc(m.rareza)}</i>${esc(m.desc)}${m.id === 'gloton' ? ` (ahora +${run.glotonMult})` : ''}`; }
+  else { const m = Core.MALDICIONES.find(x => x.id === run.maldiciones[i]); tip.innerHTML = `<b>${esc(m.nombre)}</b><i>Maldición · se quita con una Estampa de limpieza</i>${esc(m.desc)}`; }
+  tip.classList.remove('hide');
+  const b = btn.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  const x = Math.max(8, Math.min(innerWidth - t.width - 8, b.left + b.width / 2 - t.width / 2));
+  const y = b.bottom + 8 + t.height < innerHeight ? b.bottom + 8 : b.top - t.height - 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const ocultarTip = () => tip.classList.add('hide');
+for (const id of ['monos', 'maldiciones']) {
+  const el = $(id);
+  el.addEventListener('pointerover', e => { const b = e.target.closest('[data-tip]'); if (b) mostrarTip(b); });
+  el.addEventListener('pointerout', ocultarTip);
+  el.addEventListener('focusin', e => { const b = e.target.closest('[data-tip]'); if (b) mostrarTip(b); });
+  el.addEventListener('focusout', ocultarTip);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-tip]'); if (b) mostrarTip(b); });
+}
+addEventListener('scroll', ocultarTip, { passive: true });
+
+/* ---------- Acciones ---------- */
+function tocarCarta(e) {
+  const b = e.target.closest('.carta'); if (!b) return;
+  if (ocupado || b.closest('#zona')) return;
+  const id = +b.dataset.id;
+  sel.has(id) ? sel.delete(id) : sel.add(id); pintar();
+}
+$('mano').addEventListener('click', tocarCarta);
+$('manoM').addEventListener('click', tocarCarta);
+$('btnCap').onclick = async () => {
+  if (ocupado) return;
+  const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
+  if (Core.errorCaptura(run, r, cartas)) return;
+  const antes = r.puntos;
+  const res = Core.capturar(run, r, cartas);
+  if (res.error) return;
+  ocupado = true; rapido = false; puntosVista = antes; sel = new Set();
+  $('btnCap').disabled = true; $('btnDes').disabled = true;
+  pintar();
+  await animarCaptura(cartas, res.p, antes, r.puntos);
+  ocupado = false; puntosVista = null; pintar(); finRonda();
+};
+document.querySelector('.pano').addEventListener('click', e => { if (ocupado && !e.target.closest('.mini, .acciones')) rapido = true; });
+
+/* ---------- Cuenta animada ---------- */
+const QUIETO = matchMedia('(prefers-reduced-motion:reduce)');
+const esperar = ms => new Promise(ok => setTimeout(ok, rapido || QUIETO.matches ? Math.min(ms, 30) : ms));
+const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
+function flotar(el, txt, cls) {
+  if (!el) return;
+  const b = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'flota ' + cls; f.textContent = txt;
+  f.style.left = (b.left + b.width / 2) + 'px'; f.style.top = (b.top - 6) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 750);
+}
+function golpe(el) { if (!el) return; el.classList.remove('pop', 'bump'); void el.offsetWidth; el.classList.add(el.tagName === 'SPAN' ? 'bump' : 'pop'); }
+async function animarCaptura(cartas, p, antes, despues) {
+  const zona = $('zona'), cF = $('cF'), cM = $('cM'), cR = $('cR'), cT = $('cT');
+  zona.innerHTML = cartas.map(c => naipe(c)).join('');
+  $('jugada').textContent = p.pasos[0].txt; $('etiqueta').textContent = ''; $('aviso').textContent = '';
+  let f = p.pasos[0].f, m = p.pasos[0].m;
+  cF.textContent = f + ' fichas'; cM.textContent = m + ' mult';
+  cR.classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
+  await esperar(380);
+  for (const paso of p.pasos.slice(1)) {
+    let el = null;
+    if (paso.k === 'carta') el = zona.querySelector(`.carta[data-id="${paso.id}"]`);
+    else if (paso.k === 'mono') el = document.querySelector(`.mini[data-mono="${paso.id}"]`);
+    else { $('etiqueta').textContent = paso.txt; el = $('etiqueta'); }
+    golpe(el);
+    if (paso.f) { f += paso.f; flotar(el, '+' + paso.f, 'f'); cF.textContent = f + ' fichas'; golpe(cF); }
+    if (paso.m) { m += paso.m; flotar(el, '+' + paso.m + ' mult', 'm'); cM.textContent = m + ' mult'; golpe(cM); }
+    if (paso.x) { m *= paso.x; flotar(el, 'x' + paso.x, 'x'); cM.textContent = m + ' mult'; golpe(cM); }
+    if (!paso.f && !paso.m && !paso.x) flotar(el, '+0', 'f');
+    await esperar(paso.k === 'carta' ? 230 : 380);
+  }
+  if (p.recMult > 1) { cR.textContent = 'x' + fmt(p.recMult) + ' recuento'; cR.classList.remove('hide'); golpe(cR); await esperar(380); }
+  cT.textContent = '= ' + p.total.toLocaleString('es-AR'); cT.classList.remove('hide'); golpe(cT);
+  $('jugada').textContent = p.nombre + (p.detalle.length ? ' + ' + p.detalle.join(' + ') : '');
+  await esperar(550);
+  const t0 = performance.now(), dur = rapido || QUIETO.matches ? 1 : 520;
+  await new Promise(ok => { const paso = t => { const k = Math.min(1, (t - t0) / dur); puntosVista = Math.round(antes + (despues - antes) * k); pintarPuntos(); k < 1 ? requestAnimationFrame(paso) : ok(); }; requestAnimationFrame(paso); });
+  await esperar(250);
+}
+function pintarPlata() { for (const s of ['', 'M']) $('plata' + s).innerHTML = plata(run.plata); }
+function pintarPuntos() {
+  const r = run.r;
+  for (const s of ['', 'M']) { $('pts' + s).textContent = puntosVista.toLocaleString('es-AR'); $('barra' + s).style.width = Math.min(100, 100 * puntosVista / r.objetivo) + '%'; }
+}
+$('btnDes').onclick = () => {
+  if (ocupado) return;
+  const r = run.r, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
+  if (res.error) { $('aviso').textContent = res.error; return; }
+  sel = new Set(); pintar(); finRonda();
+};
+for (const mq of [MQ_MOVIL, MQ_APAISADO]) mq.addEventListener('change', () => { if (run && run.r && !ocupado) pintar(); });
+
+function finRonda() {
+  const r = run.r; rapido = false;
+  if (r.estado === 'ganada') {
+    const plataAntes = run.plata, cobro = Core.cobrar(run, r);
+    if (run.plaza === Core.BASES.length && run.ronda === 2) {
+      capa(`<h2>¡Ganaste la partida!</h2><p>Venciste al último Cacique con ${r.puntos.toLocaleString('es-AR')} puntos.</p><div class="botones"><button class="main" id="sigue">Seguir en modo sin fin</button><button id="otra">Nueva partida</button></div>`);
+      $('sigue').onclick = () => { Core.avanzar(run); abrirTienda(); };
+      $('otra').onclick = () => { cerrar(); nueva(); };
+      return;
+    }
+    const sobra = r.puntos - r.objetivo;
+    capa(`<h2>Ronda ganada</h2>
+      <div class="puntaje"><span>${r.puntos.toLocaleString('es-AR')}</span><small>de ${r.objetivo.toLocaleString('es-AR')}${sobra > 0 ? ` · ${sobra.toLocaleString('es-AR')} de sobra` : ''}</small></div>
+      <div class="barra"><i style="width:100%"></i></div>
+      <div class="cobro">${cobro.partes.map(p => `<div><span>${esc(p.txt)}</span><b>+${plata(p.n)}</b></div>`).join('')}<div class="total"><span>Cobrás</span><b>${plata(cobro.premio)}</b></div><div><span>Te quedan</span><b id="saldo">${plata(plataAntes)}</b></div></div>
+      <div class="botones"><button class="main" id="tienda">Ir a la tienda</button></div>`);
+    $('tienda').onclick = () => { Core.avanzar(run); abrirTienda(); };
+    (async () => {
+      const filas = [...document.querySelectorAll('.cobro div')];
+      let saldo = plataAntes;
+      for (let i = 0; i < filas.length; i++) {
+        await esperar(260); filas[i].classList.add('ver');
+        if (i < cobro.partes.length && cobro.partes[i].n) { saldo += cobro.partes[i].n; const sEl = $('saldo'); if (sEl) sEl.innerHTML = plata(saldo); }
+      }
+      pintarPlata();
+    })();
+  } else if (r.estado === 'perdida') {
+    capa(`<h2>Se acabó la partida</h2><p>${esc(r.motivo)}. Hiciste ${r.puntos.toLocaleString('es-AR')} de ${r.objetivo.toLocaleString('es-AR')} puntos en la plaza ${run.plaza} (${Core.NOMBRE_RONDA[run.ronda]}).</p><div class="botones"><button class="main" id="otra">Nueva partida</button><button id="portadaBtn">Volver a la portada</button></div>`);
+    $('otra').onclick = () => { cerrar(); nueva(); };
+    $('portadaBtn').onclick = () => { cerrar(); $('juego').classList.add('hide'); $('portada').classList.remove('hide'); };
+  }
+}
+
+function abrirTienda() { ofertas = Core.tienda(run); tiradas = 0; pintarTienda(''); }
+function pintarTienda(aviso) {
+  const costo = 2 + tiradas;
+  const nombreTipo = { mono: 'Mono', refran: 'Refrán', limpieza: 'Estampa', estampa: 'Estampa', vale: 'Vale' };
+  capa(`<h2>Tienda</h2><p>Tenés <b>${plata(run.plata)}</b> · Monos ${run.monos.length}/${run.huecos}</p>
+    <div class="ofertas">${ofertas.map((o, i) => `<div class="oferta ${o.vendida ? 'vendida' : ''}"><span class="tipo">${nombreTipo[o.tipo]}${o.item.rareza ? ' · ' + o.item.rareza : ''}</span><span class="t">${esc(o.item.nombre)}</span><span class="d">${esc(o.item.desc)}</span>${o.tipo === 'limpieza' && !o.vendida && run.maldiciones.length ? run.maldiciones.map(m => `<button data-i="${i}" data-m="${m}">Limpiar ${esc(Core.MALDICIONES.find(x => x.id === m).nombre)} · ${plata(o.precio)}</button>`).join('') : `<button data-i="${i}" ${o.vendida ? 'disabled' : ''}>${o.vendida ? 'Comprado' : 'Comprar · ' + plata(o.precio)}</button>`}</div>`).join('')}</div>
+    <p class="aviso" style="text-align:left">${esc(aviso)}</p>
+    <div class="botones"><button class="main" id="seguir">Siguiente ronda</button><button id="tirar">Renovar ofertas · ${plata(costo)}</button></div>`);
+  document.querySelectorAll('.oferta button[data-i]').forEach(b => b.onclick = () => {
+    const res = Core.comprar(run, ofertas[+b.dataset.i], b.dataset.m);
+    pintarTienda(res.error || '');
+  });
+  $('tirar').onclick = () => {
+    if (run.plata < costo) return pintarTienda('No te alcanza la plata');
+    run.plata -= costo; const t = tiradas + 1; ofertas = Core.tienda(run); tiradas = t; pintarTienda('');
+  };
+  $('seguir').onclick = () => previaRonda();
+}
+
+function capa(html) { ocultarTip(); $('panel').innerHTML = html; $('capa').classList.remove('hide'); const f = $('panel').querySelector('button.main'); if (f) f.focus(); }
+function cerrar() { $('capa').classList.add('hide'); }
+
+$('jugar').onclick = nueva;
+}
+</script>
+</body>
+</html>
