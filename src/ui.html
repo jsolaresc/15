@@ -173,7 +173,19 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .maldic{margin-left:auto;display:flex;align-items:center}
 .maldic .mini+.mini{margin-left:calc(var(--mw) * -.45)}
 .rec{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 6px;border-radius:10px;min-height:36px}
-.rec span{display:grid;place-items:center;width:30px;height:28px;border-radius:7px;background:#00000040;color:#ffffff8c;font:700 13px/1 var(--cond)}
+.rec span{position:relative;overflow:hidden;display:grid;place-items:center;width:30px;height:28px;border-radius:7px;background:#00000040;color:#ffffffa6;font:700 14px/1 var(--num)}
+.rec span::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--ocre)}
+.rec span.si::after{display:none}
+.metas{display:grid;gap:6px;margin-top:2px}
+.meta{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px}
+.meta .ic{display:grid;place-items:center;width:28px;height:26px;border-radius:6px;background:#0000001a;font:400 14px var(--num)}
+.meta .ic svg{width:16px;height:16px}
+.meta.si .ic{background:var(--ocre)}
+.meta .t{display:grid;gap:3px;font:600 13px var(--ui)}
+.meta .t>i{display:block;height:4px;border-radius:2px;background:#0000001f;overflow:hidden}
+.meta .t>i>i{display:block;height:100%;background:var(--ocre2)}
+.meta b{font:400 15px var(--num)!important;margin:0!important}
+.pie-rec{margin-top:8px!important;font:700 13px var(--cond);color:var(--tinta2)}
 .rec span svg{width:18px;height:18px}
 .rec span.si{background:var(--ocre);color:#2a1a02}
 .rec b{font:700 17px var(--cond);color:var(--apagado);margin-left:2px}
@@ -798,9 +810,8 @@ function contenidoTip(k, el) {
     case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Tanteo, Envite y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
-      const rec = Core.recuento(run, r.capturadas, r.escobas);
-      const it = [['sietes', 'Tres sietes'], ['cartas', '15 cartas jugadas'], ['escobas', 'Una Escoba (5+ cartas)'], ['familia', 'Sota, caballo y rey del mismo palo']];
-      return `<b>Recuento ×${fmt(rec.mult)}</b><small>Multiplica cada mano</small><p>${it.map(([k2, t]) => `${rec.puntos[k2] ? '✓' : '·'} ${t}`).join('<br>')}</p>`;
+      const { rec, metas } = progresoRec(), paso = Core.tiene(run, 'abuelo') ? 1 : .5;
+      return `<b>Recuento ×${fmt(rec.mult)}</b><small>En esta ronda</small><div class="metas">${metas.map(m => `<div class="meta ${m.ok ? 'si' : ''}"><span class="ic">${ICO_REC[m.k]}</span><span class="t">${esc(m.txt)}<i><i style="width:${100 * m.n / m.de}%"></i></i></span><b>${m.n}/${m.de}</b></div>`).join('')}</div><p class="pie-rec">Cada meta cumplida suma +${fmt(paso)} al ×</p>`;
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
@@ -840,6 +851,21 @@ function accionTip(a, btn) {
     vivo(`Compraste ${o.item.nombre}`);
     cerrarTip(); pintarTienda();
   }
+}
+
+/* ---------- Recuento: metas que se acumulan durante la ronda ---------- */
+const ICO_REC = { sietes: '7', cartas: '15', escobas: ico('escoba'), familia: ico('corona') };
+function progresoRec() {
+  const r = run.r, cs = r.capturadas;
+  const sietes = cs.filter(c => c.valor === 7).length + (Core.tiene(run, 'sietebello') && cs.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
+  const familia = Math.max(...Core.PALOS.map(p => [8, 9, 10].filter(v => cs.some(c => c.palo === p && c.valor === v)).length));
+  const rec = Core.recuento(run, cs, r.escobas);
+  return { rec, metas: [
+    { k: 'sietes', n: sietes, de: 3, txt: 'Sietes' },
+    { k: 'cartas', n: cs.length, de: 15, txt: 'Cartas jugadas' },
+    { k: 'escobas', n: r.escobas, de: 1, txt: 'Escobas (5+ cartas)' },
+    { k: 'familia', n: familia, de: 3, txt: 'Sota, caballo y rey de un palo' },
+  ].map(m => ({ ...m, ok: rec.puntos[m.k], n: Math.min(m.n, m.de) })) };
 }
 
 /* ---------- Partida ---------- */
@@ -938,8 +964,8 @@ function pintar() {
   $('cMonos').setAttribute('aria-label', `Monos ${run.monos.length} de ${run.huecos}`);
   $('maldiciones').innerHTML = run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) })).join('');
   const rec = Core.recuento(run, r.capturadas, r.escobas);
-  const icoRec = { sietes: '777', cartas: '15', escobas: ico('escoba'), familia: ico('corona') };
-  $('rec').innerHTML = Object.entries(rec.puntos).map(([k, v]) => `<span class="${v ? 'si' : ''}">${icoRec[k]}</span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
+  const { metas } = progresoRec();
+  $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%">${ICO_REC[m.k]}</span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
   $('rec').setAttribute('aria-label', `Recuento por ${fmt(rec.mult)}`);
   vista();
 }
