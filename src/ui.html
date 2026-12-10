@@ -7,11 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Quinze</title>
-<meta name="claude:search" content="Prototipo jugable de 15, un roguelike de cartas inspirado en la Escoba de 15 con la baraja española de 40 cartas. Pensado primero para el celular: todo entra en una pantalla, sin scroll. Menú con Jugar, Cómo jugar, Configuración y Colección.">
+<!--ICONO-->
+<meta name="claude:search" content="Prototipo jugable de Quinze, un roguelike de cartas inspirado en la Escoba de 15 con la baraja española de 40 cartas. Pensado primero para el celular: todo entra en una pantalla, sin scroll. Menú con Jugar, Cómo jugar, Configuración y Colección.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* 15 · interfaz mobile-first. Todo ocurre en una sola pantalla, sin scroll.
+/* Quinze · interfaz mobile-first. Todo ocurre en una sola pantalla, sin scroll.
    Materiales: paño verde, naipes de papel marfil, botones de cartón con sombra dura, plata en ocre.
    Poco texto: los números y las cartas hablan; el detalle aparece al tocar (tooltip). */
 :root{
@@ -42,6 +43,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
   radial-gradient(130% 100% at 50% 40%,var(--pano) 0%,var(--pano2) 65%,var(--borde) 100%)}
 .cabeza{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
+#mazos::before,#ayuda::before,#ajustes::before,#coleccion::before{content:'';position:absolute;pointer-events:none;z-index:0;inset:calc(5px + var(--sa-t)) calc(5px + var(--sa-r)) calc(5px + var(--sa-b)) calc(5px + var(--sa-l));border-radius:16px;--esq:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 0) scale(-1 1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(0 28) scale(1 -1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 28) scale(-1 -1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right / var(--esq,22px) no-repeat;border:2px solid #f5c400b0;box-shadow:inset 0 0 0 3px transparent,inset 0 0 0 4.5px #d62828a0}
+#mazos>*,#ayuda>*,#ajustes>*,#coleccion>*{position:relative;z-index:1}
+#mazos,#ayuda,#ajustes,#coleccion{padding-left:calc(20px + var(--sa-l));padding-right:calc(20px + var(--sa-r));padding-top:calc(14px + var(--sa-t));padding-bottom:calc(16px + var(--sa-b))}
 .cabeza h1{margin:0;font:400 26px/1 var(--num);flex:1}
 .cabeza .total{font:700 18px var(--cond);color:var(--ocre)}
 
@@ -58,13 +62,20 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn.main .badge{background:#2a1a02;color:var(--ocre)}
 
 /* ---------- inicio ---------- */
-#inicio{background:#0b0b0b;align-items:center;justify-content:center;gap:clamp(12px,3dvh,28px)}
+#inicio{align-items:center;justify-content:center;gap:clamp(12px,3dvh,28px)}
+#inicio>*:not(.abanico){position:relative;z-index:1}
+#cartel{filter:drop-shadow(0 10px 18px #000a)}
+#inicio{--cw:clamp(64px,min(24vw,15vh),150px);padding-bottom:calc(var(--cw) * .8 + 8px + var(--sa-b))}
+.abanico{position:absolute;left:50%;bottom:0;width:0;height:0;z-index:0;pointer-events:none}
+.abanico .carta{position:absolute;width:var(--cw);left:calc(var(--cw) / -2);bottom:calc(var(--cw) * -.5);transform-origin:50% 170%;transform:rotate(var(--r));box-shadow:0 6px 14px #0008}
+@media (orientation:landscape) and (max-height:600px){.abanico{display:none}#inicio{padding-bottom:calc(10px + var(--sa-b))}}
+@media (max-height:700px) and (orientation:portrait){#inicio{--cw:clamp(52px,15vw,90px)}}
 #cartel{width:min(100%,780px,120dvh);max-height:52dvh;height:auto;display:block}
 .menu{display:grid;gap:14px;width:min(100%,420px)}
 #jugar{min-height:64px;font-size:26px;border-radius:16px}
 .menu-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.menu-sec button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:14px;background:#1a1a1a;border:1px solid #ffffff1f;color:#e9e2d2;font:700 14px/1.1 var(--cond);letter-spacing:.03em;min-height:76px}
-.menu-sec button:active{background:#262626}
+.menu-sec button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border-radius:12px;color:#f3ead6;font:700 14px/1.1 var(--cond);letter-spacing:.03em;min-height:80px;--esq:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top left / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 0) scale(-1 1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") top right / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(0 28) scale(1 -1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom left / var(--esq,22px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='translate(28 28) scale(-1 -1)' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 25V13C3 7.5 7.5 3 13 3H25' stroke='%23f5c400' stroke-width='2'/%3E%3Cpath d='M13 3c-4.5 0-6.5 3.2-4.6 5.4 1.8 2 4.9.4 3.6-1.8' stroke='%23f5c400' stroke-width='1.6'/%3E%3Cpath d='M3 13c0 4.5 3.2 6.5 5.4 4.6 2-1.8.4-4.9-1.8-3.6' stroke='%23f5c400' stroke-width='1.6'/%3E%3Ccircle cx='8.6' cy='8.6' r='1.9' fill='%23d62828' stroke='none'/%3E%3C/g%3E%3C/svg%3E") bottom right / var(--esq,22px) no-repeat,#0d0d0d;border:2px solid #f5c400;box-shadow:inset 0 0 0 3px #0d0d0d,inset 0 0 0 4.5px #d62828,0 4px 0 #0007,0 8px 14px #0006}
+.menu-sec button:active{transform:translateY(2px);box-shadow:inset 0 0 0 3px #0d0d0d,inset 0 0 0 4.5px #d62828,0 2px 0 #0007}
 .menu-sec svg.i{width:26px;height:26px;color:#f5c400}
 @media (orientation:landscape) and (max-height:600px){
   #inicio{flex-direction:row;gap:24px}
@@ -424,7 +435,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 <body>
 <div id="app">
 
-<section id="inicio" class="pantalla" aria-label="Inicio">
+<section id="inicio" class="pantalla pano" aria-label="Inicio">
+  <div class="abanico" id="abanico" aria-hidden="true"></div>
   <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="Quinze"></svg>
   <nav class="menu">
     <button id="jugar" class="btn main">Jugar</button>
@@ -790,6 +802,7 @@ function ir(id, { atras = false } = {}) {
   $$('.pantalla').forEach(p => p.classList.toggle('hide', p.id !== id));
   pantalla = id;
   if (!['juego', 'tienda'].includes(id)) Sonido.musica('menu');
+  if (id === 'inicio' && typeof pintarAbanico === 'function') pintarAbanico();
   const al = { ayuda: pintarAyuda, ajustes: pintarAjustes, coleccion: pintarColeccion, mazos: pintarMazos }[id];
   if (al) al();
   const f = $(id).querySelector('.btn.main, h1, button'); if (f && !TACTIL.matches) f.focus({ preventScroll: true });
@@ -1519,6 +1532,12 @@ function pintarColeccion() {
 /* ---------- Arranque ---------- */
 if (/debug/.test(location.hash)) window.__15 = { get run() { return run; }, pintar, pintarTienda, abrirTienda, finRonda, Core };
 cartel();
+// Abanico de naipes en la portada: cuatro cartas que suman 15.
+function pintarAbanico() {
+  const cs = [['oros', 1, -24], ['copas', 3, -8], ['espadas', 4, 8], ['bastos', 7, 24]];
+  $('abanico').innerHTML = cs.map(([palo, valor, r]) => naipe({ id: -1, palo, valor }, { tag: 'span' }).replace('<span class="carta', `<span style="--r:${r}deg" class="carta`)).join('');
+}
+pintarAbanico();
 aplicarMovimiento(); aplicarOrientacion();
 QUIETO.addEventListener?.('change', aplicarMovimiento);
 }

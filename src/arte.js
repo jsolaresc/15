@@ -25,7 +25,7 @@ function cartel() {
   const esquina = `<g>${voluta(78, 1.55, 26, 'gR')}<g transform="translate(96 14) rotate(-30)">${voluta(44, 1.35, 16, 'gV')}</g><g transform="translate(18 92) rotate(55) scale(-1 1)">${voluta(40, 1.3, 15, 'gA')}</g>${hoja(52, -34, 70, -8, 'gV')}${hoja(-30, 60, 62, 92, 'gA')}${hoja(120, 50, 48, 20, 'gR')}${flor(150, -4, 15, '#d62828')}</g>`;
   const pos = [[92, 96, 1, 1], [W - 92, 96, -1, 1], [92, H - 96, 1, -1], [W - 92, H - 96, -1, -1]];
   const esquinas = pos.map(([x, y, sx, sy]) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${esquina}</g>`).join('');
-  const cinta = `<g transform="translate(400 400)"><path d="M-250 -6L-300 -24L-282 12L-300 46L-238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M250 -6L300 -24L282 12L300 46L238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M-250 -14Q0 30 250 -14L250 30Q0 74 -250 30Z" fill="#fff" stroke="#140a05" stroke-width="2.4"/><path d="M-250 -14Q0 30 250 -14L250 -4Q0 40 -250 -4Z" fill="#5aa9dc"/><path d="M-250 20Q0 64 250 20L250 30Q0 74 -250 30Z" fill="#5aa9dc"/><path id="curva" d="M-220 13Q0 56 220 13" fill="none"/><text font-family="Abril Fatface,serif" font-size="27" fill="#1a1a1a" text-anchor="middle"><textPath href="#curva" startOffset="50%">Escoba de quince</textPath></text></g>`;
+  const cinta = `<g transform="translate(400 400)"><path d="M-250 -6L-300 -24L-282 12L-300 46L-238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M250 -6L300 -24L282 12L300 46L238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M-250 -14Q0 30 250 -14L250 30Q0 74 -250 30Z" fill="#fff" stroke="#140a05" stroke-width="2.4"/><path d="M-250 -14Q0 30 250 -14L250 -4Q0 40 -250 -4Z" fill="#5aa9dc"/><path d="M-250 20Q0 64 250 20L250 30Q0 74 -250 30Z" fill="#5aa9dc"/></g>`;
   // Logo "Quinze": letra gruesa con sombra corrida, contorno negro y rojo, relleno dorado,
   // bisel blanco por dentro y filete cortado, como en los carteles de fileteado.
   const L = 'Quinze', X = 400, Y = 292, tx = (extra = '') => `<text x="${X}" y="${Y}" ${extra}>${L}</text>`;
@@ -42,7 +42,7 @@ function cartel() {
   const marco = `<rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="26" fill="none" stroke="#f5c400" stroke-width="5"/><rect x="26" y="26" width="${W - 52}" height="${H - 52}" rx="18" fill="none" stroke="#d62828" stroke-width="2.5"/>`;
   const grads = [['gR', '#ff5a3c', '#9e1414'], ['gV', '#5fd17f', '#136b33'], ['gA', '#6ec3ff', '#1a4fa0'], ['gOro', '#fff2a8', '#f0a500']]
     .map(([id, a, b]) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
-  s.innerHTML = `<defs>${grads}</defs><rect width="${W}" height="${H}" fill="#0b0b0b"/>${marco}${esquinas}${flor(400, 64, 20, '#d62828')}${hoja(370, 64, 50, 190, 'gV')}${hoja(430, 64, 50, -10, 'gV')}${t15}${cinta}`;
+  s.innerHTML = `<defs>${grads}</defs><rect width="${W}" height="${H}" rx="34" fill="#0b0b0b"/>${marco}${esquinas}${flor(400, 64, 20, '#d62828')}${hoja(370, 64, 50, 190, 'gV')}${hoja(430, 64, 50, -10, 'gV')}${t15}${cinta}`;
 }
 
 const SIMBOLO = {

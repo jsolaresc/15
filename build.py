@@ -23,6 +23,12 @@ if carpeta.exists():
 ui = (raiz / 'src/ui.html').read_text(encoding='utf-8')
 arte = (raiz / 'src/arte.js').read_text(encoding='utf-8')
 core = (raiz / 'src/core.js').read_text(encoding='utf-8')
+icono = ''
+for tam, rel in ((64, 'icon'), (192, 'apple-touch-icon')):
+    f = raiz / f'branding/icono-q-{tam}.png'
+    if f.exists():
+        icono += f'<link rel="{rel}" sizes="{tam}x{tam}" href="data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() + '">\n'
+ui = ui.replace('<!--ICONO-->', icono.strip())
 html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*CORE*/', core)
 (raiz / 'index.html').write_text(html, encoding='utf-8')
 print(f'index.html listo ({len(arte_figma)} archivos de arte propio)')

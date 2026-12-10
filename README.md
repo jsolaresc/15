@@ -1,6 +1,6 @@
-# 15
+# Quinze
 
-Roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de 15. Juntá cartas de tu mano que sumen 15, llegá al objetivo de cada ronda y pasá de plaza en plaza comprando Monos y esquivando Maldiciones.
+Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de 15. Juntá cartas de tu mano que sumen 15, llegá al objetivo de cada ronda y pasá de plaza en plaza comprando Monos y esquivando Maldiciones.
 
 **Jugar:** https://jsolaresc.github.io/15/
 
