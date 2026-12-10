@@ -12,6 +12,11 @@ Nombres que reconoce (podés dejar las subcarpetas que arma Figma al exportar):
 | `Mono/El Barrendero.svg` | La carta de ese Mono |
 | `Maldicion/El Cura.svg` | La carta de esa Maldición |
 | `Moneda.svg` | El ícono de la moneda |
+| `Objeto/Refran.svg` (también Estampa, Limpieza, Vale) | La carta de ese objeto en la tienda |
+| `Promesa/Bolsa.svg` (también Refran, Mono, Limpieza, Vale) | La carta de esa Promesa en la previa de la ronda |
+
+Las cartas chicas (Monos, Maldiciones, objetos, Promesas) se muestran a 100 × 145 de proporción.
+Mientras no haya arte, el juego dibuja un placeholder: inicial del nombre, color de rareza o un ícono.
 
 En Figma: seleccioná las cartas, en Export elegí SVG y dejá activado "Outline text"
 para que los números se vean igual aunque el navegador no tenga la tipografía.
