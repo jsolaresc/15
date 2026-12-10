@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e3a29">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>15</title>
+<title>Quinze</title>
 <meta name="claude:search" content="Prototipo jugable de 15, un roguelike de cartas inspirado en la Escoba de 15 con la baraja española de 40 cartas. Pensado primero para el celular: todo entra en una pantalla, sin scroll. Menú con Jugar, Cómo jugar, Configuración y Colección.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -425,7 +425,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 <div id="app">
 
 <section id="inicio" class="pantalla" aria-label="Inicio">
-  <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="15"></svg>
+  <svg id="cartel" viewBox="0 0 800 520" role="img" aria-label="Quinze"></svg>
   <nav class="menu">
     <button id="jugar" class="btn main">Jugar</button>
     <div class="menu-sec">
@@ -998,7 +998,19 @@ function cartel() {
   const pos = [[92, 96, 1, 1], [W - 92, 96, -1, 1], [92, H - 96, 1, -1], [W - 92, H - 96, -1, -1]];
   const esquinas = pos.map(([x, y, sx, sy]) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${esquina}</g>`).join('');
   const cinta = `<g transform="translate(400 400)"><path d="M-250 -6L-300 -24L-282 12L-300 46L-238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M250 -6L300 -24L282 12L300 46L238 36Z" fill="#5aa9dc" stroke="#140a05" stroke-width="2.2"/><path d="M-250 -14Q0 30 250 -14L250 30Q0 74 -250 30Z" fill="#fff" stroke="#140a05" stroke-width="2.4"/><path d="M-250 -14Q0 30 250 -14L250 -4Q0 40 -250 -4Z" fill="#5aa9dc"/><path d="M-250 20Q0 64 250 20L250 30Q0 74 -250 30Z" fill="#5aa9dc"/><path id="curva" d="M-220 13Q0 56 220 13" fill="none"/><text font-family="Abril Fatface,serif" font-size="27" fill="#1a1a1a" text-anchor="middle"><textPath href="#curva" startOffset="50%">Escoba de quince</textPath></text></g>`;
-  const t15 = `<g font-family="Abril Fatface,serif" font-size="250" text-anchor="middle"><text x="408" y="318" fill="#000" opacity=".85">15</text><text x="400" y="310" fill="none" stroke="#140a05" stroke-width="22" stroke-linejoin="round">15</text><text x="400" y="310" fill="none" stroke="#d62828" stroke-width="13" stroke-linejoin="round">15</text><text x="400" y="310" fill="url(#gOro)">15</text><text x="400" y="310" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="26 9" opacity=".85">15</text></g>`;
+  // Logo "Quinze": letra gruesa con sombra corrida, contorno negro y rojo, relleno dorado,
+  // bisel blanco por dentro y filete cortado, como en los carteles de fileteado.
+  const L = 'Quinze', X = 400, Y = 292, tx = (extra = '') => `<text x="${X}" y="${Y}" ${extra}>${L}</text>`;
+  const t15 = `<defs><clipPath id="cLetra"><text x="${X}" y="${Y}" font-family="Abril Fatface,serif" font-size="160" text-anchor="middle" letter-spacing="2">${L}</text></clipPath></defs>
+    <g font-family="Abril Fatface,serif" font-size="160" text-anchor="middle" letter-spacing="2" stroke-linejoin="round">
+      ${tx('transform="translate(9 9)" fill="#000" opacity=".85"')}
+      ${tx('transform="translate(6 6)" fill="#7a1a10" stroke="#140a05" stroke-width="16"')}
+      ${tx('fill="none" stroke="#140a05" stroke-width="18"')}
+      ${tx('fill="none" stroke="#d62828" stroke-width="9"')}
+      ${tx('fill="url(#gOro)"')}
+      <g clip-path="url(#cLetra)">${tx('transform="translate(-5 -5)" fill="none" stroke="#fff" stroke-width="4" opacity=".9"')}${tx('transform="translate(4 5)" fill="none" stroke="#b86e00" stroke-width="5" opacity=".7"')}</g>
+    </g>
+    `;
   const marco = `<rect x="14" y="14" width="${W - 28}" height="${H - 28}" rx="26" fill="none" stroke="#f5c400" stroke-width="5"/><rect x="26" y="26" width="${W - 52}" height="${H - 52}" rx="18" fill="none" stroke="#d62828" stroke-width="2.5"/>`;
   const grads = [['gR', '#ff5a3c', '#9e1414'], ['gV', '#5fd17f', '#136b33'], ['gA', '#6ec3ff', '#1a4fa0'], ['gOro', '#fff2a8', '#f0a500']]
     .map(([id, a, b]) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
