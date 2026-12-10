@@ -134,7 +134,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .r-comun{background:#8aa596}.r-poco{background:#4f86c6}.r-raro{background:#9b55b8}.r-legendario{background:var(--ocre)}
 
 /* ---------- tooltip ---------- */
-#tip{position:fixed;z-index:40;width:max-content;max-width:min(260px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
+#tip{position:fixed;z-index:40;width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
 #tip b{display:block;font:400 19px/1.15 var(--num)}
 #tip small{display:block;font:700 13px var(--cond);letter-spacing:.04em;color:var(--tinta2);margin:2px 0 6px;text-transform:uppercase}
 #tip p{margin:0}
@@ -246,7 +246,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .jugada{font-size:26px}.calc{font-size:30px}.calc span{min-width:70px}.calc .tot{font-size:38px}.aviso{font-size:20px}
   .acciones .btn{min-height:64px;font-size:22px}
   .papel{width:min(520px,100%);padding:26px}.papel h2{font-size:42px}.papel .grande{font-size:64px}
-  #tip{max-width:320px;font-size:17px}#tip b{font-size:22px}
+  #tip{width:320px;font-size:17px}#tip b{font-size:22px}
 }
 
 /* animación de la cuenta */
@@ -306,7 +306,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .oferta.vendida .mini{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
 .oferta.caro .precio{color:#ffffff59}
-.tuyos{display:flex;align-items:center;gap:8px;justify-content:center;--mw:36px;min-height:52px;padding:6px;border-radius:12px;background:#00000030}
+.tuyos{display:flex;align-items:center;gap:8px;justify-content:center;align-self:center;--mw:clamp(36px,6vh,64px);padding:8px 12px;border-radius:12px;background:#00000030}
 #tienda .pie .btn{min-width:0;flex:1;max-width:240px}
 @media (orientation:landscape) and (max-height:600px){
   .papel{width:min(560px,100%);padding:14px 18px;gap:8px}
@@ -447,7 +447,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 <section id="tienda" class="pantalla pano hide" aria-label="Tienda">
   <div class="cabeza"><h1>Tienda</h1><div class="estado"><span class="cuenta" id="tMonos"></span><span class="plata" id="tPlata"></span></div></div>
-  <div class="mostrador"><div class="ofertas" id="ofertas"></div><div class="tuyos" id="tuyos"></div></div>
+  <div class="mostrador"><div class="ofertas" id="ofertas"></div><div class="tuyos" id="tuyos" data-lado="abajo"></div></div>
   <div class="pie"><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Seguir</button></div>
 </section>
 
@@ -769,7 +769,9 @@ function abrirTip(el) {
   const tip = $('tip'); tip.classList.remove('hide', 'arriba', 'abajo');
   const b = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
   const x = Math.max(12, Math.min(innerWidth - t.width - 12, b.left + b.width / 2 - t.width / 2));
-  const abajo = b.bottom + 12 + t.height < innerHeight - 8 && (b.top < innerHeight / 2 || b.top - t.height - 12 < 8);
+  const cabeAbajo = b.bottom + 12 + t.height < innerHeight - 8, cabeArriba = b.top - t.height - 12 >= 8;
+  const pref = el.closest('[data-lado]')?.dataset.lado;
+  const abajo = pref === 'abajo' ? cabeAbajo || !cabeArriba : pref === 'arriba' ? !cabeArriba && cabeAbajo : cabeAbajo && (b.top < innerHeight / 2 || !cabeArriba);
   tip.classList.add(abajo ? 'abajo' : 'arriba');
   tip.style.left = x + 'px'; tip.style.top = (abajo ? b.bottom + 10 : b.top - t.height - 10) + 'px';
   tip.style.setProperty('--fx', Math.max(16, Math.min(t.width - 16, b.left + b.width / 2 - x)) + 'px');
