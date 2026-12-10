@@ -1505,7 +1505,7 @@ function hojaContinuar(s) {
   const monos = s.monos.map(id => Core.MONOS.find(x => x.id === id)).filter(Boolean);
   hoja(`<div class="sub">Partida guardada</div>
     <div class="par">
-      <div>${mini('mazo', m, { tag: 'span' })}<span>${esc(m.nombre.replace('Mazo ', ''))}</span></div>
+      <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Plaza ${s.run.plaza}</b><span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
     <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, plaza ${s.run.plaza}, ${ronda}`);
