@@ -29,6 +29,15 @@ for tam, rel in ((64, 'icon'), (192, 'apple-touch-icon')):
     if f.exists():
         icono += f'<link rel="{rel}" sizes="{tam}x{tam}" href="data:image/png;base64,' + base64.b64encode(f.read_bytes()).decode() + '">\n'
 ui = ui.replace('<!--ICONO-->', icono.strip())
+# Marca: logo de la portada y piezas del marco fileteado (branding/hacer_marca.py las genera).
+def datauri(f):
+    tipo = {'.png': 'image/png', '.webp': 'image/webp'}[f.suffix]
+    return f'data:{tipo};base64,' + base64.b64encode(f.read_bytes()).decode()
+logo = raiz / 'branding/logo-quinze.webp'
+if logo.exists():
+    ui = ui.replace('LOGO_QUINZE', datauri(logo))
+marco = sorted((raiz / 'branding/marco').glob('*.png'))
+ui = ui.replace('/*MARCO*/', ':root{' + ''.join(f'--m-{f.stem}:url({datauri(f)});' for f in marco) + '}')
 html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*CORE*/', core)
 (raiz / 'index.html').write_text(html, encoding='utf-8')
 print(f'index.html listo ({len(arte_figma)} archivos de arte propio)')
