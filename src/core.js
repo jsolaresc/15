@@ -202,6 +202,21 @@
     return { ok: true, p };
   }
 
+  // Jugar con cartas boca abajo (La Niebla): si la mano vale, puntúa normal;
+  // si no, las cartas se pierden como un descarte, sin puntos, y se gasta la Mano.
+  function jugarCiega(run, r, cartas) {
+    if (cartas.length < 2 || r.capturas <= 0) return { error: 'No se puede jugar' };
+    if (!errorCaptura(run, r, cartas)) return capturar(run, r, cartas);
+    const ids = new Set(cartas.map(c => c.id));
+    r.mano = r.mano.filter(c => !ids.has(c.id));
+    cartas.forEach(c => r.ocultas.delete(c.id));
+    r.capturas--;
+    r.log.unshift(`Mano a ciegas: suma ${suma(cartas)}, no vale`);
+    reponer(r);
+    evaluar(run, r);
+    return { ok: true, fallida: true, suma: suma(cartas) };
+  }
+
   function descartar(run, r, cartas) {
     if (r.descartes <= 0) return { error: 'No te quedan Descartes' };
     if (!cartas.length || cartas.length > MAX_DESCARTE) return { error: `Descartá de 1 a ${MAX_DESCARTE} cartas` };
@@ -322,6 +337,6 @@
     return { ok: true, plata: precioVenta(m) };
   }
 
-  const api = { vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

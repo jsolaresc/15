@@ -709,6 +709,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return { ok: true, p };
   }
 
+  // Jugar con cartas boca abajo (La Niebla): si la mano vale, puntúa normal;
+  // si no, las cartas se pierden como un descarte, sin puntos, y se gasta la Mano.
+  function jugarCiega(run, r, cartas) {
+    if (cartas.length < 2 || r.capturas <= 0) return { error: 'No se puede jugar' };
+    if (!errorCaptura(run, r, cartas)) return capturar(run, r, cartas);
+    const ids = new Set(cartas.map(c => c.id));
+    r.mano = r.mano.filter(c => !ids.has(c.id));
+    cartas.forEach(c => r.ocultas.delete(c.id));
+    r.capturas--;
+    r.log.unshift(`Mano a ciegas: suma ${suma(cartas)}, no vale`);
+    reponer(r);
+    evaluar(run, r);
+    return { ok: true, fallida: true, suma: suma(cartas) };
+  }
+
   function descartar(run, r, cartas) {
     if (r.descartes <= 0) return { error: 'No te quedan Descartes' };
     if (!cartas.length || cartas.length > MAX_DESCARTE) return { error: `Descartá de 1 a ${MAX_DESCARTE} cartas` };
@@ -829,7 +844,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return { ok: true, plata: precioVenta(m) };
   }
 
-  const api = { vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -1352,6 +1367,15 @@ function vista() {
   $('zona').innerHTML = ''; $('centro').classList.remove('jugando');
   $('cT').classList.add('hide'); $('cR').classList.add('hide');
   const meta = Core.meta(run);
+  if (cartas.some(c => r.ocultas.has(c.id))) {
+    // Con cartas boca abajo elegidas no se revela nada: se juega a ciegas.
+    $('arco').setAttribute('stroke-dasharray', '0 400'); $('suma').textContent = '??'; $('suma').classList.remove('vacio');
+    $('sobra').textContent = ''; an.classList.remove('ok', 'pasado');
+    $('btnCap').disabled = !(cartas.length >= 2 && r.capturas > 0);
+    $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+    $('aviso').textContent = ''; $('jugada').innerHTML = ''; $('calc').classList.add('hide');
+    return;
+  }
   $('arco').setAttribute('stroke-dasharray', `${Math.min(1, s / meta) * ARCO} 400`);
   $('suma').textContent = cartas.length ? s : meta;
   $('suma').classList.toggle('vacio', !cartas.length);
@@ -1385,14 +1409,27 @@ $('mano').addEventListener('click', e => {
   const ahora = run.r.mano.filter(c => sel.has(c.id));
   Sonido.fx.elegir(ahora.length > antes.length); vibrar(8);
   pintar();
-  if (ahora.length >= 2 && !Core.errorCaptura(run, run.r, ahora)) Sonido.fx.quince();
+  if (ahora.length >= 2 && !ahora.some(c => run.r.ocultas.has(c.id)) && !Core.errorCaptura(run, run.r, ahora)) Sonido.fx.quince();
 });
 $('btnCap').onclick = async () => {
   if (ocupado) return;
   const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
-  if (Core.errorCaptura(run, r, cartas)) return;
-  const antes = r.puntos, res = Core.capturar(run, r, cartas);
+  const ciega = cartas.some(c => r.ocultas.has(c.id));
+  if (!ciega && Core.errorCaptura(run, r, cartas)) return;
+  const antes = r.puntos, res = ciega ? Core.jugarCiega(run, r, cartas) : Core.capturar(run, r, cartas);
   if (res.error) return;
+  if (res.fallida) {
+    // A ciegas y no valía: se muestran las cartas, no suman y se pierde la Mano.
+    ocupado = true; sel = new Set(); cerrarTip(); $('btnCap').disabled = true; $('btnDes').disabled = true;
+    Sonido.fx.jugar(); pintarSinVista();
+    $('centro').classList.add('jugando'); $('zona').innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
+    $('jugada').textContent = 'Suma ' + res.suma; $('aviso').textContent = 'No vale'; $('calc').classList.add('hide');
+    Sonido.fx.error(); vibrar(40); vivo(`Suma ${res.suma}, no vale`);
+    await esperar(1100);
+    ocupado = false; pintar();
+    if (r.estado === 'jugando') Sonido.fx.descartar();
+    finRonda(); return;
+  }
   ocupado = true; rapido = aj.rapida; puntosVista = antes; sel = new Set(); cerrarTip();
   $('btnCap').disabled = true; $('btnDes').disabled = true;
   vibrar(15); Sonido.fx.jugar(); pintarSinVista();
