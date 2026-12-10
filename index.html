@@ -100,10 +100,14 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* ---------- naipes ---------- */
 .carta{position:relative;aspect-ratio:100/145;border-radius:9%/6.2%;background:var(--papel);color:var(--tinta);box-shadow:0 2px 0 #0005,0 5px 10px #0004;container-type:inline-size;flex:none;transition:transform .14s ease-out,box-shadow .14s}
-.carta .marco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--c);stroke-width:1.6;opacity:.85}
+.carta .dib{position:absolute;inset:0;width:100%;height:100%}
+.carta .marco{fill:none;stroke:var(--c);stroke-width:1.4;opacity:.9}
+.carta .esq{font:400 22px var(--num);fill:var(--c);text-anchor:middle}
+.carta .fig{fill:color-mix(in srgb,var(--c) 22%,transparent);stroke:var(--c);stroke-width:1.6;stroke-linejoin:round}
 .carta .n{position:absolute;left:13%;top:9%;font:400 34cqw/1 var(--num);color:var(--c)}
 .carta .pinta{position:absolute;left:50%;top:58%;width:58%;height:auto;transform:translate(-50%,-50%)}
-.carta .mej{position:absolute;right:12%;top:11%;width:14cqw;height:14cqw;border-radius:50%;box-shadow:0 0 0 1.5px var(--papel)}
+.carta .mej{position:absolute;right:7%;top:5%;width:22cqw;height:22cqw;min-width:14px;min-height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--papel),0 1px 3px #0006}
+.carta .mej::after{content:'';position:absolute;inset:-10px}
 .carta.dorada .mej{background:var(--ocre)}.carta.marcada .mej{background:var(--mult)}.carta.bordada .mej{background:var(--fichas)}
 .carta.oros{--c:var(--oros)}.carta.copas{--c:var(--copas)}.carta.espadas{--c:var(--espadas)}.carta.bastos{--c:var(--bastos)}
 .carta.conarte{background:var(--papel) center/100% 100% no-repeat}
@@ -198,26 +202,39 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .zona .carta{height:100%;max-height:150px;width:auto}
 .jugando .anillo{display:none}
 .mano{grid-area:mano;display:flex;justify-content:center;align-items:flex-end;gap:0;container-type:size;min-height:0;padding-top:16px}
-.mano .carta{--w:min(calc(100cqw / (var(--n) * .64 + .36)),calc((100cqh - 16px) * .69),120px);width:var(--w)}
+.mano .carta{--w:min(calc(100cqw / (var(--n) * .64 + .36)),calc((100cqh - 16px) * .69),170px);width:var(--w)}
 .mano .carta+.carta{margin-left:min(5px,calc((100cqw - var(--n) * var(--w)) / (var(--n) - 1)))}
 .mano .carta[aria-pressed=true]{transform:translateY(-14px);box-shadow:0 0 0 3px var(--ocre),0 10px 18px #0008}
 .acciones{grid-area:acciones;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
 .acciones .btn{min-height:56px;padding:0 10px;gap:6px;font-size:19px}
 @media (max-width:400px){#btnDes svg{display:none}}
-.pila{position:relative;width:40px;height:56px;justify-self:center}
+.pila{position:relative;width:40px;aspect-ratio:100/145;justify-self:center}
 .pila .dorso{position:absolute;inset:0;border-radius:5px;border-width:2px}
 .pila .dorso:nth-child(1){transform:translate(-3px,3px)}.pila .dorso:nth-child(2){transform:translate(-1.5px,1.5px)}
 .pila b{position:absolute;right:-10px;top:-10px;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--papel);color:var(--tinta);font:700 15px/28px var(--cond);text-align:center}
 @media (orientation:landscape){
-  #juego{grid-template-columns:minmax(170px,27%) minmax(0,1fr) 190px;grid-template-rows:auto minmax(0,1fr) minmax(96px,40%);
+  #juego{grid-template-columns:minmax(170px,27%) minmax(0,1fr) clamp(170px,15vw,260px);grid-template-rows:auto minmax(0,1fr) minmax(96px,40%);
     grid-template-areas:"barra barra barra" "izq centro acciones" "mano mano acciones"}
   .barra-sup{grid-template-columns:44px auto minmax(140px,360px) auto;justify-content:space-between}
-  .extras{flex-wrap:wrap;--mw:clamp(30px,5.4vh,52px);gap:6px}
+  .extras{flex-wrap:wrap;--mw:clamp(30px,7vh,84px);gap:6px}
   .extras .slots{flex-wrap:wrap}
   .maldic{margin-left:0}
   .acciones{grid-template-columns:1fr;grid-template-rows:1fr auto auto;align-items:end;gap:12px}
-  .pila{align-self:center}
+  .pila{align-self:center;width:clamp(40px,11vh,120px)}
+  .pila .dorso{border-width:3px;border-radius:8%/5.5%}
   .acciones .btn{min-height:52px}
+}
+
+/* PC: la misma interfaz, más grande */
+@media (min-width:1100px) and (min-height:680px){
+  .barra-sup{min-height:64px}.barra-sup .ico{width:56px;height:56px}
+  .donde b{font-size:36px}.marcador .pts{font-size:30px}.marcador .pts small{font-size:20px}.plata{font-size:32px}
+  .rondas i{width:12px;height:12px}.rondas svg{width:22px;height:22px}
+  .cuenta{font-size:19px}.rec span{width:40px;height:36px;font-size:16px}.rec span svg{width:22px;height:22px}.rec b{font-size:21px}
+  .jugada{font-size:26px}.calc{font-size:30px}.calc span{min-width:70px}.calc .tot{font-size:38px}.aviso{font-size:20px}
+  .acciones .btn{min-height:64px;font-size:22px}
+  .papel{width:min(520px,100%);padding:26px}.papel h2{font-size:42px}.papel .grande{font-size:64px}
+  #tip{max-width:320px;font-size:17px}#tip b{font-size:22px}
 }
 
 /* animación de la cuenta */
@@ -258,6 +275,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tabla td:first-child{text-align:left}
 .tabla .f{color:var(--fichas)}.tabla .m{color:#a82a22}
 .lista{display:grid;gap:10px;width:100%}
+.jugadas{width:100%;display:grid;gap:2px}
+.jug{display:grid;grid-template-columns:1fr auto 92px;align-items:center;gap:10px;min-height:44px;padding:2px 6px;border-radius:10px;font:700 17px var(--cond);color:var(--tinta);text-align:right}
+.jug:active,.jug[aria-expanded=true]{background:#0000000f}
+.jug .manito{justify-self:start}
+.jug .nv{color:var(--tinta2);font-size:15px}
+.jug .f{color:var(--fichas)}.jug .m{color:#a82a22}
 .lista .btn{width:100%}
 
 /* tienda: ocupa toda la pantalla */
@@ -310,6 +333,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .fila>span small{display:block;font:500 13px var(--ui);color:var(--apagado)}
 .seg{display:flex;background:#00000040;border-radius:12px;padding:3px}
 .seg button{width:48px;height:42px;display:grid;place-items:center;border-radius:9px;color:var(--apagado)}
+.seg button.txt{width:auto;padding:0 12px;font:700 16px var(--cond)}
 .seg button[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 .vol{display:flex;align-items:center;gap:8px;width:min(52vw,240px)}
 .vol output{width:34px;text-align:right;font:700 16px var(--cond);color:var(--apagado)}
@@ -345,7 +369,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 /* aviso breve: colección */
 #toast{position:fixed;left:50%;top:calc(10px + var(--sa-t));z-index:50;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:0 10px 24px #0009;font:700 16px var(--cond);transition:transform .3s}
-#toast.ver{transform:translate(-50%,0)}
+#toast{visibility:hidden;opacity:0}
+#toast.ver{transform:translate(-50%,0);visibility:visible;opacity:1}
 #toast .mini{--mw:30px}
 
 .quieto *,.quieto *::before,.quieto *::after{transition:none!important;animation:none!important}
@@ -367,7 +392,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="mazos" class="pantalla pano hide" aria-label="Elegí mazo">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><span class="total" id="mazosCuenta"></span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span></div>
   <div class="escena">
     <button class="ico" id="mazoAnt" aria-label="Mazo anterior"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
@@ -497,8 +522,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al jugar' },
     { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la mano jugada tiene una carta de cada palo' },
     { id: 'abuelo', nombre: 'El Abuelo', rareza: 'Poco común', precio: 6, desc: 'Cada punto de recuento vale +1 en vez de +0,5' },
+    { id: 'patron', nombre: 'El Patrón', rareza: 'Común', precio: 4, desc: '+15 fichas por cada figura jugada (sota, caballo o rey)' },
+    { id: 'caballerizo', nombre: 'El Caballerizo', rareza: 'Poco común', precio: 6, desc: '+4 mult por cada figura jugada' },
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
     { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
+    { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
     { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
   ];
 
@@ -631,12 +659,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (tiene(run, 'contable')) suma('mono', { id: 'contable', f: 3 * cartas.length });
     if (r.bonoDescarte) suma('mono', { id: 'descartadora', f: r.bonoDescarte });
     if (cartas.every(c => c.palo === cartas[0].palo)) { suma('bono', { txt: 'Mismo palo', f: BONO_PALO.fichas, m: BONO_PALO.mult }); detalle.push('Mismo palo'); }
+    const figuras = cartas.filter(c => c.valor >= 8).length;
+    if (figuras && tiene(run, 'patron')) suma('mono', { id: 'patron', f: 15 * figuras });
+    if (figuras && tiene(run, 'caballerizo')) suma('mono', { id: 'caballerizo', m: 4 * figuras });
     if (tiene(run, 'monaguillo')) { const n = cartas.filter(c => c.palo === 'copas').length; if (n) suma('mono', { id: 'monaguillo', m: 2 * n }); }
     if (tiene(run, 'manollena')) { const n = r.mano.length - cartas.length; if (n) suma('mono', { id: 'manollena', m: n }); }
     if (tipo === 'escoba' && tiene(run, 'barrendero')) suma('mono', { id: 'barrendero', m: 4 });
     if (run.glotonMult) suma('mono', { id: 'gloton', m: run.glotonMult });
     if (tiene(run, 'equilibrista') && new Set(cartas.map(c => c.palo)).size === 4) suma('mono', { id: 'equilibrista', x: 3 });
     if (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros')) suma('mono', { id: 'sietebello', x: 2 });
+    if (tipo === 'pareja' && tiene(run, 'dona')) suma('mono', { id: 'dona', x: 3 });
     const rec = recuento(run, r.capturadas.concat(cartas), r.escobas + (tipo === 'escoba' ? 1 : 0));
     const total = Math.round(fichas * mult * rec.mult);
     return { tipo, nombre: J.nombre, fichas, mult, recMult: rec.mult, total, detalle, pasos };
@@ -841,7 +873,7 @@ const SIMBOLO = {
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} };
 
-const AJ0 = { orientacion: 'auto', general: 80, musica: 40, efectos: 70, vibracion: true, rapida: false, movimiento: false };
+const AJ0 = { cartas: 'reales', orientacion: 'auto', general: 80, musica: 40, efectos: 70, vibracion: true, rapida: false, movimiento: false };
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
 
@@ -853,16 +885,46 @@ const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', va
 
 /* ---------- Cartas ---------- */
 // Cortes del marco según el palo, como en los naipes españoles: oros 0, copas 1, espadas 2, bastos 3.
-const CORTES = { oros: '84', copas: '38 8 38', espadas: '30 6 12 6 30', bastos: '24 6 9 6 9 6 24' };
+// La pinta: cortes en las líneas de arriba y abajo del marco, como en la baraja española.
+// Oros sin cortes, copas uno, espadas dos, bastos tres.
+const CORTES = { oros: 0, copas: 1, espadas: 2, bastos: 3 };
+function marco(palo) {
+  const k = CORTES[palo], x0 = 9, x1 = 91, hueco = 6, largo = (x1 - x0 - k * hueco) / (k + 1);
+  let d = '';
+  for (const y of [9, 136]) for (let i = 0; i <= k; i++) { const a = x0 + i * (largo + hueco); d += `M${a.toFixed(1)} ${y}H${(a + largo).toFixed(1)}`; }
+  return `<path class="marco" d="${d}M${x0} 9V136M${x1} 9V136"/>`;
+}
+const PIPS = {
+  1: [[50, 76]], 2: [[50, 44], [50, 108]], 3: [[50, 40], [50, 76], [50, 112]],
+  4: [[34, 44], [66, 44], [34, 108], [66, 108]], 5: [[34, 44], [66, 44], [50, 76], [34, 108], [66, 108]],
+  6: [[34, 40], [66, 40], [34, 76], [66, 76], [34, 112], [66, 112]],
+  7: [[34, 40], [66, 40], [50, 58], [34, 76], [66, 76], [34, 112], [66, 112]],
+};
+const pip = (palo, x, y, s) => `<svg x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" viewBox="0 0 48 48">${SIMBOLO[palo]}</svg>`;
+// Figuras provisorias (sota, caballo, rey): siluetas simples hasta que estén las ilustraciones.
+const FIG = {
+  8: '<circle cx="50" cy="58" r="9"/><path d="M33 122C33 92 40 72 50 72S67 92 67 122Z"/><path d="M41 50c2-6 16-6 18 0" />',
+  9: '<path d="M30 122l5-36c-3-16 5-34 22-38l7-9 3 11c8 6 11 17 6 24l-9-2c-5 10-3 30 2 50Z"/><circle cx="62" cy="58" r="1.8"/>',
+  10: '<circle cx="50" cy="60" r="9"/><path d="M33 122C33 94 40 74 50 74S67 94 67 122Z"/><path d="M39 49l2-11 5 6 4-8 4 8 5-6 2 11Z"/>',
+};
 const nombreCarta = c => Core.nombreCarta(c);
 function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
-  const img = arte(`${c.palo}-${String(c.valor).padStart(2, '0')}`);
   const at = tag === 'button' ? ` data-id="${c.id}" aria-pressed="${sel}"` : '';
   if (oculta) return `<${tag} class="carta oculta"${at} aria-label="Carta boca abajo"><span class="dorso"></span></${tag}>`;
-  const cuerpo = img ? '' : `<svg class="marco" viewBox="0 0 100 145" preserveAspectRatio="none" aria-hidden="true"><path d="M8 8H92M8 137H92" stroke-dasharray="${CORTES[c.palo]}" vector-effect="non-scaling-stroke"/><path d="M8 8V137M92 8V137" vector-effect="non-scaling-stroke"/></svg><span class="n" aria-hidden="true">${c.valor}</span><svg class="pinta" viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>`;
-  const mej = c.mejora ? `<span class="mej"></span>` : '';
+  const reales = aj.cartas !== 'simples';
+  const img = reales ? arte(`${c.palo}-${String(c.valor).padStart(2, '0')}`) : null;
+  let cuerpo = '';
+  if (!img && reales) {
+    const fig = FIG[c.valor];
+    const dentro = fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
+      : PIPS[c.valor].map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
+    cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="15" y="27">${c.valor}</text><text class="esq" x="15" y="27" transform="rotate(180 50 72.5)">${c.valor}</text></svg>`;
+  } else if (!img) {
+    cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}</svg><span class="n" aria-hidden="true">${c.valor}</span><svg class="pinta" viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>`;
+  }
+  const mej = c.mejora ? `<span class="mej" data-tip="mej:${c.mejora}" role="button" tabindex="-1" aria-label="Carta ${c.mejora}"></span>` : '';
   const lbl = nombreCarta(c) + (c.mejora ? `, ${c.mejora}` : '');
-  return `<${tag} class="carta ${c.palo} ${c.mejora || ''} ${img ? 'conarte' : ''}"${at} aria-label="${esc(lbl)}"${fondo(img)}>${cuerpo}${mej}</${tag}>`;
+  return `<${tag} class="carta ${c.palo} ${c.mejora || ''} ${img ? 'conarte' : ''} ${reales ? 'real' : 'simple'}"${at} aria-label="${esc(lbl)}"${fondo(img)}>${cuerpo}${mej}</${tag}>`;
 }
 const inicial = n => n.replace(/^(El|La|Los|Las|Mal de)\s+/, '').charAt(0);
 // Carta chica genérica. tipo: mono | mal | obj | prom | mazo | bloq | vacio
@@ -881,14 +943,16 @@ const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc
 const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
 const MAL = id => Core.MALDICIONES.find(m => m.id === id);
 
-/* ---------- Sonido: efectos y música hechos con Web Audio (se reemplazan por los definitivos) ---------- */
+/* ---------- Sonido: efectos y música hechos con Web Audio (provisorios, se reemplazan por los definitivos) ---------- */
 const Sonido = (() => {
-  let ctx = null, master, bus = {}, prox = 0, paso = 0, reloj = null;
+  let ctx = null, master, bus = {}, ruidoBuf = null, pista = 'menu', prox = 0, paso = 0, reloj = null;
   const init = () => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
     for (const k of ['musica', 'efectos']) { bus[k] = ctx.createGain(); bus[k].connect(master); }
+    ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     aplicar();
   };
   const aplicar = () => {
@@ -898,43 +962,80 @@ const Sonido = (() => {
     bus.efectos.gain.value = (aj.efectos / 100) ** 2;
     if (aj.musica > 0 && aj.general > 0) arrancar(); else parar();
   };
-  const nota = (f, t, dur, { tipo = 'triangle', vol = .2, bus: b = 'efectos', corte = 3200 } = {}) => {
+  const env = (g, t, vol, dur, ataque = .006) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  const nota = (f, t, dur, { tipo = 'triangle', vol = .2, bus: b = 'efectos', corte = 3200, ataque } = {}) => {
     if (!ctx) return;
     const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
-    o.type = tipo; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(corte, t); fl.frequency.exponentialRampToValueAtTime(300, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(fl); fl.connect(g); g.connect(bus[b]); o.start(t); o.stop(t + dur + .02);
+    o.type = tipo; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(corte, t); fl.frequency.exponentialRampToValueAtTime(Math.min(corte, 400), t + dur);
+    env(g, t, vol, dur, ataque);
+    o.connect(fl); fl.connect(g); g.connect(bus[b]); o.start(t); o.stop(t + dur + .03);
+  };
+  // Ráfaga de ruido filtrado: el roce y el golpe de los naipes.
+  const ruido = (t, dur, { vol = .2, f = 2500, q = 1, tipo = 'bandpass', f2 = null, b = 'efectos' } = {}) => {
+    if (!ctx) return;
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = ruidoBuf; s.playbackRate.value = .8 + Math.random() * .4;
+    fl.type = tipo; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, vol, dur, .003);
+    s.connect(fl); fl.connect(g); g.connect(bus[b]); s.start(t, Math.random() * .5); s.stop(t + dur + .03);
   };
   const ahora = () => ctx ? ctx.currentTime + .005 : 0;
   const hz = m => 440 * 2 ** ((m - 69) / 12);
+  const ESCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
   const fx = {
-    tocar: () => nota(1300, ahora(), .05, { tipo: 'square', vol: .04, corte: 2500 }),
-    elegir: (sube) => nota(sube ? 784 : 587, ahora(), .16, { vol: .16 }),
-    quince: () => { const t = ahora(); [72, 76, 79].forEach((m, i) => nota(hz(m), t + i * .05, .3, { vol: .12 })); },
-    error: () => nota(140, ahora(), .2, { tipo: 'sawtooth', vol: .08, corte: 700 }),
-    tic: i => nota(hz(67 + Math.min(i, 14)), ahora(), .12, { vol: .14 }),
-    golpe: () => { const t = ahora(); nota(hz(55), t, .25, { tipo: 'sine', vol: .3 }); nota(hz(79), t, .2, { vol: .1 }); },
+    tocar: () => ruido(ahora(), .03, { vol: .08, f: 3500, q: 2 }),
+    elegir: sube => { const t = ahora(); ruido(t, .05, { vol: .12, f: sube ? 3000 : 2200, q: 1.5 }); nota(sube ? 784 : 587, t, .12, { vol: .07 }); },
+    quince: () => { const t = ahora(); [72, 76, 79].forEach((m, i) => nota(hz(m), t + i * .05, .3, { vol: .1 })); },
+    error: () => nota(140, ahora(), .2, { tipo: 'sawtooth', vol: .07, corte: 700 }),
+    barajar: () => { const t = ahora(); for (let i = 0; i < 22; i++) ruido(t + i * .028 + Math.random() * .01, .03, { vol: .1 + Math.random() * .06, f: 2400 + Math.random() * 2200, q: 1.2 }); ruido(t + .66, .09, { vol: .3, f: 900, tipo: 'lowpass' }); nota(110, t + .66, .12, { tipo: 'sine', vol: .15 }); },
+    robar: (n = 1, desde = 0) => { const t = ahora() + desde; for (let i = 0; i < n; i++) { ruido(t + i * .07, .07, { vol: .14, f: 4000, f2: 1600, q: .8 }); ruido(t + i * .07 + .06, .025, { vol: .1, f: 1800, q: 2 }); } },
+    descartar: () => { const t = ahora(); ruido(t, .22, { vol: .2, f: 5000, f2: 700, q: .7 }); ruido(t + .18, .05, { vol: .12, f: 1000, tipo: 'lowpass' }); },
+    jugar: () => { const t = ahora(); ruido(t, .07, { vol: .45, f: 1400, tipo: 'lowpass' }); nota(95, t, .16, { tipo: 'sine', vol: .25 }); },
+    // Cada suma de la cuenta: sube de tono y de fuerza a medida que avanza; "k" es la intensidad de la jugada (0 a 1+).
+    tic: (i, k = .3) => { const t = ahora(), m = 62 + ESCALA[Math.min(i, ESCALA.length - 1)], v = .06 + Math.min(.16, k * .1) + Math.min(i, 12) * .006;
+      nota(hz(m), t, .14, { vol: v, corte: 2000 + k * 3000 }); if (k > .6) nota(hz(m + 12), t, .1, { tipo: 'sine', vol: v * .4 }); if (k > 1.2) ruido(t, .05, { vol: v * .6, f: 6000, q: .5 }); },
+    // Golpe final de la cuenta: pocos puntos suenan chico; muchos, un acorde lleno con brillo.
+    total: k => { const t = ahora(), notas = [57, 64, 69, 73, 76, 81].slice(0, 2 + Math.min(4, Math.floor(k * 3)));
+      nota(hz(45), t, .35, { tipo: 'sine', vol: .18 + Math.min(.2, k * .1) });
+      notas.forEach((m, i) => nota(hz(m), t + i * .025, .5 + k * .3, { vol: .05 + Math.min(.08, k * .04), corte: 1800 + k * 2500 }));
+      if (k > .8) ruido(t, .6 + Math.min(.8, k * .3), { vol: Math.min(.18, .05 * k), f: 7000, f2: 3000, q: .4 }); },
     moneda: () => { const t = ahora(); nota(1760, t, .12, { tipo: 'sine', vol: .12 }); nota(2349, t + .07, .25, { tipo: 'sine', vol: .1 }); },
     ganar: () => { const t = ahora(); [69, 73, 76, 81].forEach((m, i) => nota(hz(m), t + i * .09, .45, { vol: .15 })); },
     perder: () => { const t = ahora(); [64, 60, 57, 52].forEach((m, i) => nota(hz(m), t + i * .14, .5, { vol: .13, corte: 1500 })); },
-    descartar: () => { const t = ahora(); nota(500, t, .08, { tipo: 'square', vol: .03, corte: 1800 }); nota(380, t + .06, .08, { tipo: 'square', vol: .03, corte: 1800 }); },
   };
-  // Milonga lenta en La menor: bajo en 3-3-2 y arpegio de guitarra.
-  const ACORDES = [[57, 60, 64], [57, 60, 64], [52, 56, 62], [52, 56, 62], [50, 57, 65], [50, 57, 65], [52, 56, 62], [57, 60, 64]];
-  const BAJO = [45, 45, 40, 40, 38, 38, 40, 45];
+
+  /* Tres músicas generadas: vals criollo para los menús, milonga para la partida y tango tenso para el Jefe. */
+  const M = (m, t, d, o) => nota(hz(m), t, d, Object.assign({ bus: 'musica' }, o));
+  const PISTAS = {
+    menu: { bpm: 84, sub: 3, compases: 8, // vals en Re mayor, 3/4, un paso por negra
+      fn: (c, p, t, d) => { const ac = [[50, 54, 57], [45, 49, 52, 55], [50, 54, 57], [43, 47, 50], [50, 54, 57], [45, 49, 52, 55], [43, 47, 50], [45, 49, 52, 55]][c];
+        if (p === 0) M(ac[0] - 12, t, d * 2.5, { vol: .2, corte: 800 });
+        else ac.slice(1).forEach((m, i) => M(m + 12, t + i * .012, d * .9, { vol: .045, corte: 2200 }));
+        if (p === 0 && c % 2 === 0) M([74, 73, 74, 71, 78, 76, 74, 73][c], t, d * 3, { tipo: 'sine', vol: .05 }); } },
+    juego: { bpm: 92, sub: 8, compases: 8, // milonga en La menor, 3-3-2
+      fn: (c, p, t, d) => { const ac = [[57, 60, 64], [57, 60, 64], [52, 56, 62], [52, 56, 62], [50, 57, 65], [50, 57, 65], [52, 56, 62], [57, 60, 64]][c], b = [45, 45, 40, 40, 38, 38, 40, 45][c];
+        if (p === 0 || p === 3 || p === 6) M(b + ({ 0: 0, 3: 7, 6: 12 })[p], t, d * 2.4, { vol: .22, corte: 900 });
+        else M(ac[(p + c) % 3] + 12, t, d * 1.6, { vol: .055, corte: 2400 }); } },
+    jefe: { bpm: 118, sub: 8, compases: 4, // tango marcato en Mi menor, bajo cromático y disonancia
+      fn: (c, p, t, d) => { const b = [40, 39, 38, 37][c];
+        if (p % 2 === 0) M(b, t, d * .8, { tipo: 'sawtooth', vol: .1, corte: 600 });
+        if (p === 0 || p === 4) { [64, 67, 70].forEach(m => M(m - (c === 3 ? 1 : 0), t, d * .5, { tipo: 'square', vol: .025, corte: 1400 })); }
+        if (p === 7) M(76 - c, t, d * .9, { tipo: 'sawtooth', vol: .03, corte: 2000 });
+        if (p === 0 && c === 0) M(52, t, d * 16, { tipo: 'sawtooth', vol: .02, corte: 500, ataque: .4 }); } },
+  };
   const tick = () => {
-    const ocho = 60 / 92 / 2;
+    const P = PISTAS[pista], d = 60 / P.bpm / (P.sub === 3 ? 1 : 2);
     while (prox < ctx.currentTime + .25) {
-      const compas = Math.floor(paso / 8) % 8, p = paso % 8, ac = ACORDES[compas];
-      if (p === 0 || p === 3 || p === 6) nota(hz(BAJO[compas] + ({ 0: 0, 3: 7, 6: 12 })[p]), prox, .5, { bus: 'musica', vol: .22, corte: 900 });
-      if (p !== 0 && p !== 3) nota(hz(ac[(p + compas) % 3] + 12), prox, .35, { bus: 'musica', vol: .06, corte: 2400 });
-      prox += ocho; paso++;
+      const c = Math.floor(paso / P.sub) % P.compases, p = paso % P.sub;
+      P.fn(c, p, prox, d);
+      prox += d; paso++;
     }
   };
   const arrancar = () => { if (!ctx || reloj) return; prox = ctx.currentTime + .1; reloj = setInterval(tick, 90); };
   const parar = () => { clearInterval(reloj); reloj = null; };
+  const musica = p => { if (p === pista) return; pista = p; paso = 0; if (ctx) prox = Math.max(prox, ctx.currentTime + .15); };
   document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
-  return { init, aplicar, fx: new Proxy(fx, { get: (o, k) => (...a) => { if (ctx && aj.efectos > 0) o[k](...a); } }) };
+  return { init, aplicar, musica, fx: new Proxy(fx, { get: (o, k) => (...a) => { if (ctx && aj.efectos > 0) o[k](...a); } }) };
 })();
 const vibrar = ms => { if (aj.vibracion && navigator.vibrate) navigator.vibrate(ms); };
 addEventListener('pointerdown', () => Sonido.init(), { capture: true });
@@ -965,6 +1066,7 @@ function ir(id, { atras = false } = {}) {
   if (!atras && pantalla !== id) volverA.push(pantalla);
   $$('.pantalla').forEach(p => p.classList.toggle('hide', p.id !== id));
   pantalla = id;
+  if (!['juego', 'tienda'].includes(id)) Sonido.musica('menu');
   const al = { ayuda: pintarAyuda, ajustes: pintarAjustes, coleccion: pintarColeccion, mazos: pintarMazos }[id];
   if (al) al();
   const f = $(id).querySelector('.btn.main, h1, button'); if (f && !TACTIL.matches) f.focus({ preventScroll: true });
@@ -1036,8 +1138,14 @@ function contenidoTip(k, el) {
   const cab = (nombre, sub, desc) => `<b>${esc(nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${desc ? `<p>${esc(desc)}</p>` : ''}`;
   switch (tipo) {
     case 'mono': { const m = Core.MONOS.find(x => x.id === arg); return cab(m.nombre, 'Mono · ' + m.rareza, m.desc + (m.id === 'gloton' && run ? ` (ahora +${run.glotonMult})` : '')); }
+    case 'mej': return cab('Carta ' + arg, 'Mejora', { dorada: 'Da 2 monedas al jugarla.', marcada: '+4 mult al jugarla.', bordada: '+30 fichas al jugarla.' }[arg]);
+    case 'jug': {
+      if (arg === 'palo') return cab('Mismo palo', '', `Todas las cartas del mismo palo: +${Core.BONO_PALO.fichas} fichas y +${Core.BONO_PALO.mult} mult.`);
+      const J = Core.JUGADAS[arg], l = run.niveles[arg] - 1;
+      return cab(J.nombre, `${J.cartas} cartas · Nivel ${l + 1}`, `${J.fichas + J.upF * l} fichas × ${J.mult + J.upM * l} mult. Cada Refrán suma +${J.upF} fichas y +${J.upM} mult.`);
+    }
     case 'mal': { const m = MAL(arg); return cab(m.nombre, 'Maldición', m.desc); }
-    case 'jefe': { const m = MAL(arg); return cab(m.nombre, 'Jefe de la plaza', m.desc + '. Te deja esta Maldición en la tercera ronda.'); }
+    case 'jefe': { const m = MAL(arg); return cab(m.nombre, 'Jefe', m.desc); }
     case 'prom': { const p = run.promesaActual.p; return cab(p.nombre, 'Si saltás la ronda', p.desc); }
     case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Tanteo, Envite y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
@@ -1059,7 +1167,7 @@ function contenidoTip(k, el) {
     }
     case 'col': {
       const [t2, id] = arg.split('.');
-      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.nombre, '', m.desc) : cab('???', '', `Ganá una partida con el ${Core.MAZOS[i - 1].nombre.toLowerCase()}.`); }
+      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.nombre, '', m.desc) : cab('???', '', ''); }
       if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', 'Aparece cuando un Jefe te la deja.');
     }
@@ -1083,10 +1191,9 @@ let run = null, sel = new Set(), ofertas = [], tiradas = 0, ocupado = false, rap
 
 function pintarMazos() {
   const libres = desbloqueados(), m = Core.MAZOS[mazoVista], ok = libres.includes(m.id), a = arte('mazo-' + m.id);
-  $('mazosCuenta').textContent = `${libres.length}/${Core.MAZOS.length}`;
   $('carrusel').innerHTML = `<div class="mazo-grande"><span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>${ok ? '' : `<span class="candado">${ico('candado')}</span>`}</div>
     <div class="mazo-nom">${ok ? esc(m.nombre.replace('Mazo ', '').replace(/^./, c => c.toUpperCase())) : '???'}</div>
-    <div class="mazo-ef ${ok ? '' : 'bloq'}">${ok ? esc(MAZO_CORTO[m.id]) : 'Ganá con el ' + esc(Core.MAZOS[mazoVista - 1].nombre.replace('Mazo ', ''))}</div>
+    <div class="mazo-ef ${ok ? '' : 'bloq'}">${ok ? esc(MAZO_CORTO[m.id]) : ''}</div>
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
   $('empezar').disabled = !ok;
@@ -1126,6 +1233,7 @@ function rondasHTML(ronda) {
 
 function previaRonda() {
   ir('juego', { atras: true });
+  Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego');
   const jefe = MAL(Core.caciqueDePlaza(run, run.plaza));
   const obj = Core.objetivo(run.plaza, run.ronda, run.factor);
   const esJefe = run.ronda === 2, clave = run.plaza + '-' + run.ronda;
@@ -1143,7 +1251,7 @@ function previaRonda() {
   $('go').onclick = () => {
     cerrarHoja(); Core.empezarRonda(run); sel = new Set();
     run.maldiciones.forEach(id => coleccionar('maldiciones', id));
-    Sonido.fx.quince(); pintar();
+    Sonido.fx.barajar(); Sonido.fx.robar(run.r.mano.length, .8); pintar();
   };
   if (prom) $('saltar').onclick = () => {
     Core.cumplirPromesa(run, prom); if (prom.id === 'mono') coleccionar('monos', prom.mono.id);
@@ -1219,6 +1327,7 @@ function vista() {
 
 /* ---------- Acciones ---------- */
 $('mano').addEventListener('click', e => {
+  if (e.target.closest('[data-tip]')) return;
   const b = e.target.closest('.carta'); if (!b || ocupado) return;
   const id = +b.dataset.id, antes = run.r.mano.filter(c => sel.has(c.id));
   sel.has(id) ? sel.delete(id) : sel.add(id);
@@ -1235,16 +1344,18 @@ $('btnCap').onclick = async () => {
   if (res.error) return;
   ocupado = true; rapido = aj.rapida; puntosVista = antes; sel = new Set(); cerrarTip();
   $('btnCap').disabled = true; $('btnDes').disabled = true;
-  vibrar(15); pintarSinVista();
+  vibrar(15); Sonido.fx.jugar(); pintarSinVista();
   await animarCaptura(cartas, res.p, antes, r.puntos);
-  ocupado = false; puntosVista = null; pintar(); finRonda();
+  ocupado = false; puntosVista = null; pintar();
+  if (r.estado === 'jugando') Sonido.fx.robar(cartas.length);
+  finRonda();
 };
 function pintarSinVista() { const o = ocupado; ocupado = true; pintar(); ocupado = o; }
 $('btnDes').onclick = () => {
   if (ocupado) return;
-  const r = run.r, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
+  const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
   if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; return; }
-  Sonido.fx.descartar(); vibrar(10); sel = new Set(); pintar(); finRonda();
+  Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set(); pintar(); finRonda();
 };
 $('juego').addEventListener('pointerdown', e => { if (ocupado && !e.target.closest('#pausa')) rapido = true; });
 $('pausa').onclick = () => { Sonido.fx.tocar(); menuPausa(); };
@@ -1273,22 +1384,22 @@ async function animarCaptura(cartas, p, antes, despues) {
   zona.innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
   $('jugada').textContent = p.nombre; $('aviso').textContent = '';
   let f = p.pasos[0].f, m = p.pasos[0].m, i = 0;
+  const k = Math.max(.1, Math.log2(1 + 4 * p.total / run.r.objetivo));
   cF.textContent = f; cM.textContent = m; cR.classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
-  Sonido.fx.golpe();
   await esperar(360);
   for (const paso of p.pasos.slice(1)) {
     let el = null;
     if (paso.k === 'carta') el = zona.children[cartas.findIndex(c => c.id === paso.id)];
     else if (paso.k === 'mono') el = document.querySelector(`#monos [data-mono="${paso.id}"]`);
     else { $('aviso').textContent = paso.txt; el = $('aviso'); }
-    golpe(el); Sonido.fx.tic(i++);
+    golpe(el); Sonido.fx.tic(i++, k);
     if (paso.f) { f += paso.f; flotar(el, '+' + paso.f, 'f'); cF.textContent = f; golpe(cF); }
     if (paso.m) { m += paso.m; flotar(el, '+' + paso.m, 'm'); cM.textContent = m; golpe(cM); }
     if (paso.x) { m *= paso.x; flotar(el, '×' + paso.x, 'x'); cM.textContent = m; golpe(cM); }
     await esperar(paso.k === 'carta' ? 200 : 360);
   }
-  if (p.recMult > 1) { cR.textContent = '×' + fmt(p.recMult); cR.classList.remove('hide'); golpe(cR); golpe($('rec')); Sonido.fx.tic(i++); await esperar(360); }
-  cT.textContent = '= ' + num(p.total); cT.classList.remove('hide'); golpe(cT); Sonido.fx.golpe();
+  if (p.recMult > 1) { cR.textContent = '×' + fmt(p.recMult); cR.classList.remove('hide'); golpe(cR); golpe($('rec')); Sonido.fx.tic(i++, k); await esperar(360); }
+  cT.textContent = '= ' + num(p.total); cT.classList.remove('hide'); golpe(cT); Sonido.fx.total(k);
   vivo(`${p.nombre}: ${num(p.total)} puntos`);
   await esperar(520);
   const t0 = performance.now(), dur = rapido || quieto() ? 1 : 480;
@@ -1317,11 +1428,14 @@ $('hoja').addEventListener('keydown', e => {
 
 function menuPausa() {
   if (!run || !run.r || ocupado) return;
-  const filas = Object.entries(Core.JUGADAS).map(([k, J]) => {
+  const PALOS4 = ['oros', 'copas', 'espadas', 'bastos'];
+  const manito = (n, palo, mas) => { const w = 18, h = 26, paso = 12, W = w + paso * (n - 1) + (mas ? 12 : 0);
+    return `<svg class="manito" viewBox="0 0 ${W} ${h + 2}" width="${W * 1.25}" height="${(h + 2) * 1.25}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<g transform="translate(${i * paso} 1)"><rect width="${w}" height="${h}" rx="2.5" fill="#fffaf0" stroke="#6b5a45" stroke-width="1"/><svg x="3" y="7" width="12" height="12" viewBox="0 0 48 48">${SIMBOLO[palo || PALOS4[i % 4]]}</svg></g>`).join('')}${mas ? `<text x="${W - 5}" y="18" font-size="14" font-weight="700" fill="#6b5a45" text-anchor="middle">+</text>` : ''}</svg>`; };
+  const filas = Object.entries(Core.JUGADAS).map(([k, J], i) => {
     const l = run.niveles[k] - 1;
-    return `<tr><td>${J.nombre} <span style="color:var(--tinta2)">${J.cartas}</span></td><td>Nv ${l + 1}</td><td><span class="f">${J.fichas + J.upF * l}</span> × <span class="m">${J.mult + J.upM * l}</span></td></tr>`;
-  }).join('') + `<tr><td>Mismo palo</td><td></td><td><span class="f">+${Core.BONO_PALO.fichas}</span> · <span class="m">+${Core.BONO_PALO.mult}</span></td></tr>`;
-  hoja(`<h2>Pausa</h2><table class="tabla" aria-label="Jugadas">${filas}</table>
+    return `<button class="jug" data-tip="jug:${k}" aria-label="${J.nombre}, ${J.cartas} cartas, nivel ${l + 1}">${manito(i + 2, null, k === 'escoba')}<span class="nv">${l ? 'Nv ' + (l + 1) : ''}</span><span><b class="f">${J.fichas + J.upF * l}</b> × <b class="m">${J.mult + J.upM * l}</b></span></button>`;
+  }).join('') + `<button class="jug" data-tip="jug:palo" aria-label="Mismo palo">${manito(3, 'copas')}<span class="nv"></span><span><b class="f">+${Core.BONO_PALO.fichas}</b> · <b class="m">+${Core.BONO_PALO.mult}</b></span></button>`;
+  hoja(`<h2>Pausa</h2><div class="jugadas" role="list" aria-label="Jugadas">${filas}</div>
     <div class="lista"><button class="btn main" id="pSeguir">Seguir</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><button class="btn" id="pSalir">${ico('casa')}Salir</button></div>`, 'Pausa');
   $('pSeguir').onclick = cerrarHoja;
   $('pAjustes').onclick = () => { cerrarHoja(); ir('ajustes'); };
@@ -1375,7 +1489,7 @@ function finRonda() {
 }
 
 /* ---------- Tienda ---------- */
-function abrirTienda() { ofertas = Core.tienda(run); tiradas = 0; ir('tienda', { atras: true }); pintarTienda(); }
+function abrirTienda() { ofertas = Core.tienda(run); tiradas = 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); }
 function pintarTienda() {
   const costo = 2 + tiradas;
   $('tPlata').innerHTML = plata(run.plata);
@@ -1436,6 +1550,7 @@ function pintarAjustes() {
   const llave = (k, l, sub = '') => `<div class="fila"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><button class="llave" role="switch" aria-checked="${!!aj[k]}" data-k="${k}" aria-label="${l}"></button></div>`;
   const fs = document.fullscreenEnabled;
   $('ajustesLista').innerHTML = `
+    <div class="fila"><span>Cartas</span><div class="seg" role="group"><button class="txt" data-k="cartas" data-v="reales" aria-pressed="${aj.cartas === 'reales'}">Reales</button><button class="txt" data-k="cartas" data-v="simples" aria-pressed="${aj.cartas === 'simples'}">Simples</button></div></div>
     <div class="fila"><span>Orientación</span>${seg('orientacion', [['auto', 'auto', 'Automática'], ['vertical', 'vertical', 'Vertical'], ['apaisado', 'apaisado', 'Apaisado']])}</div>
     ${vol('general', 'Volumen')}${vol('musica', 'Música')}${vol('efectos', 'Efectos')}
     ${navigator.vibrate ? llave('vibracion', 'Vibración') : ''}

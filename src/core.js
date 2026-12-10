@@ -27,8 +27,11 @@
     { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al jugar' },
     { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la mano jugada tiene una carta de cada palo' },
     { id: 'abuelo', nombre: 'El Abuelo', rareza: 'Poco común', precio: 6, desc: 'Cada punto de recuento vale +1 en vez de +0,5' },
+    { id: 'patron', nombre: 'El Patrón', rareza: 'Común', precio: 4, desc: '+15 fichas por cada figura jugada (sota, caballo o rey)' },
+    { id: 'caballerizo', nombre: 'El Caballerizo', rareza: 'Poco común', precio: 6, desc: '+4 mult por cada figura jugada' },
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
     { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
+    { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
     { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
   ];
 
@@ -161,12 +164,16 @@
     if (tiene(run, 'contable')) suma('mono', { id: 'contable', f: 3 * cartas.length });
     if (r.bonoDescarte) suma('mono', { id: 'descartadora', f: r.bonoDescarte });
     if (cartas.every(c => c.palo === cartas[0].palo)) { suma('bono', { txt: 'Mismo palo', f: BONO_PALO.fichas, m: BONO_PALO.mult }); detalle.push('Mismo palo'); }
+    const figuras = cartas.filter(c => c.valor >= 8).length;
+    if (figuras && tiene(run, 'patron')) suma('mono', { id: 'patron', f: 15 * figuras });
+    if (figuras && tiene(run, 'caballerizo')) suma('mono', { id: 'caballerizo', m: 4 * figuras });
     if (tiene(run, 'monaguillo')) { const n = cartas.filter(c => c.palo === 'copas').length; if (n) suma('mono', { id: 'monaguillo', m: 2 * n }); }
     if (tiene(run, 'manollena')) { const n = r.mano.length - cartas.length; if (n) suma('mono', { id: 'manollena', m: n }); }
     if (tipo === 'escoba' && tiene(run, 'barrendero')) suma('mono', { id: 'barrendero', m: 4 });
     if (run.glotonMult) suma('mono', { id: 'gloton', m: run.glotonMult });
     if (tiene(run, 'equilibrista') && new Set(cartas.map(c => c.palo)).size === 4) suma('mono', { id: 'equilibrista', x: 3 });
     if (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros')) suma('mono', { id: 'sietebello', x: 2 });
+    if (tipo === 'pareja' && tiene(run, 'dona')) suma('mono', { id: 'dona', x: 3 });
     const rec = recuento(run, r.capturadas.concat(cartas), r.escobas + (tipo === 'escoba' ? 1 : 0));
     const total = Math.round(fichas * mult * rec.mult);
     return { tipo, nombre: J.nombre, fichas, mult, recMult: rec.mult, total, detalle, pasos };

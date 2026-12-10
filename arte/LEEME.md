@@ -7,7 +7,7 @@ Nombres que reconoce (podés dejar las subcarpetas que arma Figma al exportar):
 
 | Archivo | Reemplaza |
 |---|---|
-| `Carta/Oros/07.svg` o `oros-07.svg` | El 7 de oros (palos: oros, copas, espadas, bastos; valores 01 a 10) |
+| `Carta/Oros/07.svg` o `oros-07.svg` | El 7 de oros en el diseño "Reales" (palos: oros, copas, espadas, bastos; valores 01 a 10). El diseño "Simples" siempre se dibuja solo |
 | `Mazo=Rojo.svg` (también Azul, Verde, Negro) | El dorso de ese mazo |
 | `Mono/El Barrendero.svg` | La carta de ese Mono |
 | `Maldicion/El Cura.svg` | La carta de esa Maldición |
