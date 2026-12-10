@@ -6,7 +6,9 @@ Roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de
 
 ## Para quien prueba (QA)
 
-- Funciona en el navegador de PC y de celular, vertical o apaisado.
+- Pensado primero para el celular, vertical o apaisado. Todo entra en una pantalla, sin scroll. En PC también anda (teclas: 1-9 eligen cartas, Enter juega, D descarta, Esc pausa).
+- Monos, Maldiciones y objetos se leen tocándolos; tocar de nuevo o afuera cierra el detalle.
+- La Colección y la Configuración se guardan en el navegador. `#todos` al final de la dirección desbloquea todos los mazos.
 - Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué plaza y ronda estabas, y qué hiciste justo antes.
 - Tocá la pantalla durante la cuenta de una captura para adelantarla.
 
