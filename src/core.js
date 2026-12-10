@@ -11,6 +11,18 @@
     escoba:   { nombre: 'Escoba',   cartas: '5+', fichas: 50, mult: 5, upF: 25, upM: 2 },
   };
   const BONO_PALO = { fichas: 10, mult: 1 };
+  // Mazo negro: la tabla al revés, menos cartas paga más.
+  const INVERTIDAS = {
+    pareja:   { fichas: 20, mult: 3, upF: 20, upM: 2 },
+    terna:    { fichas: 15, mult: 2, upF: 15, upM: 1 },
+    cuaterna: { fichas: 10, mult: 1, upF: 10, upM: 1 },
+    escoba:   { fichas: 5,  mult: 1, upF: 10, upM: 1 },
+  };
+  // Base de una jugada en esta partida, con sus niveles.
+  function base(run, tipo) {
+    const J = JUGADAS[tipo], B = run && run.invertido ? INVERTIDAS[tipo] : J, lvl = run ? run.niveles[tipo] - 1 : 0;
+    return { fichas: B.fichas + B.upF * lvl, mult: B.mult + B.upM * lvl, upF: B.upF, upM: B.upM, lvl };
+  }
 
   // Objetivo base de la ronda de Tanteo por plaza. Envite x1,5 y Jefe x2.
   const BASES = [300, 700, 1600, 3600, 8000, 18000];
@@ -47,14 +59,16 @@
     { id: 'inflacion', nombre: 'La Inflación', desc: 'Las manos tienen que sumar 20 en vez de 15' },
   ];
 
-  function rng(seed) { // mulberry32
+  function rng(seed) { // mulberry32; estado() permite guardar la partida y seguirla igual
     let a = seed >>> 0;
-    return function () {
+    const f = function () {
       a |= 0; a = (a + 0x6D2B79F5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    f.estado = () => a >>> 0;
+    return f;
   }
   function shuffle(arr, rand) {
     const a = arr.slice();
@@ -74,7 +88,8 @@
     { id: 'rojo', nombre: 'Mazo rojo', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
     { id: 'azul', nombre: 'Mazo azul', desc: '+1 Descarte por ronda', color: '#1f4f8f', descartes: 1 },
     { id: 'verde', nombre: 'Mazo verde', desc: '+1 carta en la mano', color: '#2f6b35', mano: 1 },
-    { id: 'negro', nombre: 'Mazo negro', desc: 'Cada ronda pide 20% más puntos', color: '#1b1b1b', factor: 1.2 },
+    { id: 'amarillo', nombre: 'Mazo amarillo', desc: 'Ganás la mitad de monedas al cobrar cada ronda', color: '#c99a1c', mitad: true },
+    { id: 'negro', nombre: 'Mazo negro', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
   ];
 
   function nuevaPartida(seed, mazoId) {
@@ -84,7 +99,7 @@
       rand, plaza: 1, ronda: 0, plata: 4, baraja: barajaInicial(),
       monos: [], huecos: 5, maldiciones: [], niveles: { pareja: 1, terna: 1, cuaterna: 1, escoba: 1 },
       vales: { capturas: 0, descartes: mazo.descartes || 0, mano: mazo.mano || 0 }, glotonMult: 0, caciques: [],
-      mazo: mazo.id, factor: mazo.factor || 1,
+      mazo: mazo.id, factor: mazo.factor || 1, mitad: !!mazo.mitad, invertido: !!mazo.invertido,
     };
   }
 
@@ -127,8 +142,8 @@
   function recuento(run, cartas, escobas) {
     const mojada = maldito(run, 'mojada');
     const sietes = cartas.filter(c => c.valor === 7).length + (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
-    const familia = PALOS.some(p => [8, 9, 10].every(v => cartas.some(c => c.palo === p && c.valor === v)));
-    const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, familia };
+    const figuras = cartas.filter(c => c.valor >= 8).length;
+    const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, figuras: figuras >= 3 };
     const n = Object.values(puntos).filter(Boolean).length;
     return { puntos, n, mult: 1 + n * (tiene(run, 'abuelo') ? 1 : 0.5) };
   }
@@ -155,8 +170,8 @@
   // Calcula el puntaje de una captura sin aplicarla. "pasos" detalla la cuenta para animarla.
   function puntuar(run, r, cartas) {
     const tipo = tipoJugada(cartas.length);
-    const J = JUGADAS[tipo], lvl = run.niveles[tipo] - 1;
-    let fichas = J.fichas + J.upF * lvl, mult = J.mult + J.upM * lvl;
+    const J = JUGADAS[tipo], b = base(run, tipo), lvl = b.lvl;
+    let fichas = b.fichas, mult = b.mult;
     const detalle = [], pasos = [{ k: 'jugada', txt: `${J.nombre}${lvl ? ' nivel ' + (lvl + 1) : ''}`, f: fichas, m: mult }];
     const suma = (k, extra) => { pasos.push({ k, ...extra }); if (extra.f) fichas += extra.f; if (extra.m) mult += extra.m; if (extra.x) mult *= extra.x; };
     for (const c of cartas) {
@@ -256,7 +271,8 @@
       { txt: `Manos sin jugar (${r.capturas} x 1)`, n: r.capturas },
       { txt: 'Interés: 1 por cada 5 ahorradas, hasta 5', n: Math.min(5, Math.floor(run.plata / 5)) },
     ];
-    const premio = partes.reduce((a, p) => a + p.n, 0);
+    let premio = partes.reduce((a, p) => a + p.n, 0);
+    if (run.mitad) { const m = Math.ceil(premio / 2); partes.push({ txt: 'Mazo amarillo: la mitad', n: m - premio }); premio = m; }
     run.plata += premio;
     return { premio, partes };
   }
@@ -276,7 +292,7 @@
       { id: 'bolsa', nombre: 'Bolsa de monedas', desc: 'Ganás 8 monedas' },
     ];
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
-    pool.push({ id: 'refran', jugada: jug, nombre: 'Refrán regalado', desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${JUGADAS[jug].upF} fichas, +${JUGADAS[jug].upM} mult)` });
+    pool.push({ id: 'refran', jugada: jug, nombre: 'Refrán regalado', desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${base(run, jug).upF} fichas, +${base(run, jug).upM} mult)` });
     const libres = MONOS.filter(m => !tiene(run, m.id) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
     if (libres.length && run.monos.length < run.huecos) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: `Mono de regalo: ${m.nombre}`, desc: m.desc }); }
     if (run.maldiciones.length) pool.push({ id: 'limpieza', nombre: 'Estampa de limpieza', desc: 'Quita tu Maldición más vieja' });
@@ -297,7 +313,7 @@
     const libres = MONOS.filter(c => !tiene(run, c.id));
     shuffle(libres, run.rand).slice(0, 2).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
-    pool.push({ tipo: 'refran', item: { id: jug, nombre: `Refrán: ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${JUGADAS[jug].upF} fichas, +${JUGADAS[jug].upM} mult)` }, precio: 3 });
+    pool.push({ tipo: 'refran', item: { id: jug, nombre: `Refrán: ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre} (+${base(run, jug).upF} fichas, +${base(run, jug).upM} mult)` }, precio: 3 });
     pool.push({ tipo: 'limpieza', item: { id: 'limpieza', nombre: 'Estampa de limpieza', desc: 'Quita una Maldición a elección' }, precio: 4 });
     const mej = shuffle(['dorada', 'marcada', 'bordada'], run.rand)[0];
     const descMej = { dorada: 'da 2 monedas al jugarla', marcada: '+4 mult al jugarla', bordada: '+30 fichas al jugarla' };
@@ -337,6 +353,24 @@
     return { ok: true, plata: precioVenta(m) };
   }
 
-  const api = { jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  // Guardar y retomar: las cartas se guardan una vez (con mejoras) y las pilas como ids.
+  function serializar(run) {
+    const { rand, r, monos, baraja, ...resto } = run;
+    const ids = a => a.map(c => c.id);
+    return {
+      v: 1, rand: rand.estado(), baraja, monos: monos.map(m => m.id), run: resto,
+      r: r ? { ...r, mazo: ids(r.mazo), mano: ids(r.mano), capturadas: ids(r.capturadas), ocultas: [...r.ocultas] } : null,
+    };
+  }
+  function restaurar(o) {
+    if (!o || o.v !== 1) return null;
+    const porId = new Map(o.baraja.map(c => [c.id, c]));
+    const cartas = a => a.map(id => porId.get(id)).filter(Boolean);
+    const run = { ...o.run, rand: rng(o.rand), baraja: o.baraja, monos: o.monos.map(id => MONOS.find(m => m.id === id)).filter(Boolean) };
+    if (o.r) run.r = { ...o.r, mazo: cartas(o.r.mazo), mano: cartas(o.r.mano), capturadas: cartas(o.r.capturadas), ocultas: new Set(o.r.ocultas) };
+    return run;
+  }
+
+  const api = { serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
