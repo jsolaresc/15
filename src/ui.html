@@ -174,8 +174,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .maldic .mini+.mini{margin-left:calc(var(--mw) * -.45)}
 .rec{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 6px;border-radius:10px;min-height:36px}
 .rec span{position:relative;overflow:hidden;display:grid;place-items:center;width:30px;height:28px;border-radius:7px;background:#00000040;color:#ffffffa6;font:700 14px/1 var(--num)}
-.rec span::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--ocre)}
+.rec span::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--p,0%);background:var(--ocre);opacity:.55;transition:height .35s;z-index:0}
+.rec span>*{position:relative;z-index:1}
 .rec span.si::after{display:none}
+.rec span .t{position:relative;z-index:1}
 .metas{display:grid;gap:6px;margin-top:2px}
 .meta{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px}
 .meta .ic{display:grid;place-items:center;width:28px;height:26px;border-radius:6px;background:#0000001a;font:400 14px var(--num)}
@@ -282,6 +284,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .par{display:flex;gap:18px;justify-content:center;align-items:flex-start}
 .par>div{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 14px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
 .par .mini{--mw:74px}
+.mini .mas1{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font:400 44cqw/1 var(--num);color:inherit}
+.mini .cuantas{position:absolute;bottom:8%;left:0;right:0;text-align:center;font:700 20cqw/1 var(--cond);opacity:.75}
+.oferta.rebaja .precio{color:#7fd08a}
+.rec span .t{font-style:normal;display:grid;place-items:center}
 .guardada{align-items:flex-start!important;text-transform:none!important;font:700 18px var(--cond)!important;color:var(--tinta)!important;gap:4px!important;justify-content:center;align-self:center}
 .guardada b{font:400 28px/1 var(--num)}
 .monos-g{display:flex;gap:4px}.monos-g .mini{--mw:28px}
@@ -533,7 +539,7 @@ const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWith('-' + k)); return hit ? ARTE[hit] : null; };
 const fondo = u => u ? ` style="background-image:url('${u}')"` : '';
 const MONEDA = arte('moneda') ? `<img class="moneda" src="${arte('moneda')}" alt="">`
-  : '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#e3a83a" stroke="#7a5208" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#7a5208" stroke-width="1.2"/></svg>';
+  : '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cfd4d8" stroke="#5f666c" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#5f666c" stroke-width="1.2"/><path d="M5.2 6.4a6 6 0 0 1 3.4-2.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/></svg>';
 const plata = n => `${MONEDA}${n}`;
 
 /*ARTE*/
@@ -549,8 +555,8 @@ let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}))
 /* ---------- Textos cortos ---------- */
 const MAZO_CORTO = { rojo: 'Normal', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
-const BLOQUEA = { inflacion: 'Tiene que sumar 20', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin plata' };
-const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas' };
+const BLOQUEA = { inflacion: 'Tiene que sumar 20', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
+const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
 
 /* ---------- Cartas ---------- */
 // Cortes del marco según el palo, como en los naipes españoles: oros 0, copas 1, espadas 2, bastos 3.
@@ -605,8 +611,10 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '' } = {}
   if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}><span class="banda r-${RAREZA[x.rareza]}"></span><span class="ini">${esc(inicial(x.nombre))}</span></${tag}>`; }
   if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}><span class="ini">${esc(inicial(x.nombre))}</span><svg class="ojo" viewBox="0 0 24 24"><use href="#i-ojo"/></svg></${tag}>`; }
   if (tipo === 'mazo') { const a = arte('mazo-' + x.id); return `<${tag} class="mini dorso ${a ? 'img' : ''}"${t}${l} style="--dorso:${x.color};--dorso-img:url('${a || ''}')" ${extra}></${tag}>`; }
-  const a = arte((tipo === 'prom' ? 'promesa-' : 'objeto-') + x.id);
-  return `<${tag} class="mini ${tipo} ${a ? 'conarte' : ''}"${t}${l}${fondo(a)} ${extra}>${ico(OBJ_ICO[x.id] || 'estampa')}</${tag}>`;
+  const a = arte((tipo === 'prom' ? 'premio-' : 'objeto-') + x.id);
+  // Subir una jugada no tiene nombre: la carta dice +1 y cuántas cartas lleva la jugada.
+  const cuerpo = x.id === 'refran' && x.jugada ? `<span class="mas1">+1</span><span class="cuantas">${Core.JUGADAS[x.jugada].cartas}</span>` : ico(OBJ_ICO[x.id] || 'estampa');
+  return `<${tag} class="mini ${tipo} ${a ? 'conarte' : ''}"${t}${l}${fondo(a)} ${extra}>${cuerpo}</${tag}>`;
 }
 const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc}`;
 const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
@@ -815,13 +823,14 @@ function contenidoTip(k, el) {
     case 'jug': {
       if (arg === 'palo') return cab('Mismo palo', '', `Todas las cartas del mismo palo: +${Core.BONO_PALO.fichas} fichas y +${Core.BONO_PALO.mult} mult.`);
       const J = Core.JUGADAS[arg], b = Core.base(run, arg);
-      return cab(J.nombre, `${J.cartas} cartas · Nivel ${b.lvl + 1}`, `${b.fichas} fichas × ${b.mult} mult. Cada Refrán suma +${b.upF} fichas y +${b.upM} mult.`);
+      return cab(J.nombre, `${J.cartas} cartas · Nivel ${b.lvl + 1}`, `${b.fichas} fichas × ${b.mult} mult. Cada +1 suma +${b.upF} fichas y +${b.upM} mult.`);
     }
     case 'mal': { const m = MAL(arg); return cab(m.nombre, 'Maldición', m.desc); }
     case 'jefe': { const m = MAL(arg); return cab(m.nombre, 'Jefe', m.desc); }
     case 'saltar': { const p = run.promesaActual.p;
-      return `<div class="tip-prom">${mini('prom', { id: p.id === 'mono' ? 'mono' : p.id }, { label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc)}</div></div><div class="acc"><button class="btn main" data-acc="saltar">Saltar y cobrar</button></div>`; }
-    case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Tanteo, Envite y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
+      if (!p) return '';
+      return `<div class="tip-prom">${mini('prom', { id: p.id, jugada: p.jugada }, { label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc)}</div></div><div class="acc"><button class="btn main" data-acc="saltar">Saltar y cobrar</button></div>`; }
+    case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Ronda 1, Ronda 2 y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
       const { rec, metas } = progresoRec();
@@ -829,14 +838,14 @@ function contenidoTip(k, el) {
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
-      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Refrán', limpieza: 'Estampa de limpieza', estampa: 'Estampa', vale: 'Vale' }[o.tipo];
+      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', limpieza: 'Quita una Maldición', estampa: 'Mejora una carta', vale: 'Mejora fija' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
       let acc = '';
       if (o.vendida) acc = '';
       else if (run.plata < o.precio) acc = `<div class="acc"><button class="btn" disabled>Te falta ${plata(o.precio - run.plata)}</button></div>`;
       else if (o.tipo === 'mono' && run.monos.length >= run.huecos) acc = `<div class="acc"><button class="btn" disabled>Sin lugar (${run.monos.length}/${run.huecos})</button></div>`;
       else if (o.tipo === 'limpieza') acc = run.maldiciones.length ? `<div class="elegir">${run.maldiciones.map(id => mini('mal', MAL(id), { label: 'Quitar ' + MAL(id).nombre, extra: `data-acc="limpiar:${arg}:${id}"` })).join('')}</div>` : `<div class="acc"><button class="btn" disabled>Sin Maldiciones</button></div>`;
       else acc = `<div class="acc"><button class="btn main" data-acc="comprar:${arg}">Comprar · ${plata(o.precio)}</button></div>`;
-      return cab(it.nombre.replace(/^Refrán: /, 'Refrán · '), sub, it.desc) + acc;
+      return cab(it.nombre, sub, it.desc) + acc;
     }
     case 'col': {
       const [t2, id] = arg.split('.');
@@ -851,7 +860,7 @@ function accionTip(a, btn) {
   const [k, i, extra] = a.split(':');
   if (k === 'saltar') {
     const p = run.promesaActual.p; cerrarTip();
-    Core.cumplirPromesa(run, p); if (p.id === 'mono') coleccionar('monos', p.mono.id);
+    Core.cumplirPromesa(run, p); if (p.mono) coleccionar('monos', p.mono.id);
     Sonido.fx.moneda(); vivo(`Saltaste: ${p.nombre}`); Core.avanzar(run); previaRonda();
     return;
   }
@@ -1028,11 +1037,11 @@ function pintar() {
   $('maldiciones').innerHTML = run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) })).join('');
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const { metas } = progresoRec();
-  $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%">${ICO_REC[m.k]}</span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
+  $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%"><i class="t">${ICO_REC[m.k]}</i></span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
   $('rec').setAttribute('aria-label', `Recuento por ${fmt(rec.mult)}`);
   vista();
 }
-function pintarPlata() { $('plata').innerHTML = plata(run.plata); $('plata').setAttribute('aria-label', `Plata: ${run.plata}`); }
+function pintarPlata() { $('plata').innerHTML = plata(run.plata); $('plata').setAttribute('aria-label', `Monedas: ${run.plata}`); }
 function pintarPuntos() {
   const r = run.r, pv = puntosVista ?? r.puntos;
   $('pts').textContent = num(pv); $('obj').textContent = num(r.objetivo);
@@ -1043,7 +1052,7 @@ const ARCO = 2 * Math.PI * 52;
 function vista() {
   if (ocupado) return;
   const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
-  const s = Core.suma(cartas), an = $('anillo');
+  const s = Core.sumaVista(run, cartas), an = $('anillo');
   $('zona').innerHTML = ''; $('centro').classList.remove('jugando');
   $('cT').classList.add('hide'); $('cR').classList.add('hide');
   const meta = Core.meta(run);
@@ -1232,10 +1241,10 @@ function finRonda() {
       $('otra').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
       return;
     }
-    const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Interés']];
+    const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Interés'], ['bolsa', 'Mazo amarillo']];
     hoja(`<div class="sub">Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
-      <div class="cobro">${cobro.partes.map((p, i) => p.n ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>+${plata(p.n)}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
+      <div class="cobro">${cobro.partes.map((p, i) => p.n ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
     $('aTienda').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
     (async () => {
@@ -1267,9 +1276,9 @@ function pintarTienda() {
   $('tPlata').innerHTML = plata(run.plata);
   $('tMonos').textContent = `${run.monos.length}/${run.huecos}`;
   $('ofertas').innerHTML = ofertas.map((o, i) => {
-    const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} de plata. ${o.item.desc}` })
-      : mini('obj', { id: o.tipo }, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} de plata. ${o.item.desc}` });
-    return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''}">${x}<span class="precio">${plata(o.precio)}</span></div>`;
+    const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}` })
+      : mini('obj', { id: o.tipo, jugada: o.tipo === 'refran' ? o.item.id : null }, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}` });
+    return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''}">${x}<span class="precio">${plata(o.precio)}</span></div>`;
   }).join('');
   let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
@@ -1291,7 +1300,7 @@ const C = (palo, valor) => ({ id: -1, palo, valor });
 const PASOS = [
   { ilus: () => `${naipe(C('copas', 7), { tag: 'span' })}<span class="op">+</span>${naipe(C('bastos', 8), { tag: 'span' })}<span class="op">=</span><span class="res">15</span>`, txt: 'Elegí cartas que sumen 15' },
   { ilus: () => `${naipe(C('oros', 8), { tag: 'span' })}${naipe(C('copas', 9), { tag: 'span' })}${naipe(C('espadas', 10), { tag: 'span' })}`, txt: 'Sota 8, caballo 9, rey 10' },
-  { ilus: () => `<div class="chips"><span>2 cartas</span><span class="calc"><span class="f">10</span><span class="x">×</span><span class="m">1</span></span><span>3</span><span class="calc"><span class="f">20</span><span class="x">×</span><span class="m">2</span></span><span>4</span><span class="calc"><span class="f">35</span><span class="x">×</span><span class="m">3</span></span><span>5+</span><span class="calc"><span class="f">50</span><span class="x">×</span><span class="m">5</span></span></div>`, txt: 'Más cartas, más puntos' },
+  { ilus: () => `<div class="chips">${Object.values(Core.JUGADAS).map((J, i) => `<span>${i ? J.cartas : J.cartas + ' cartas'}</span><span class="calc"><span class="f">${J.fichas}</span><span class="x">×</span><span class="m">${J.mult}</span></span>`).join('')}</div>`, txt: 'Más cartas, más puntos' },
   { ilus: () => `<div class="meta"><div class="pts">240 <small style="font:700 18px var(--cond);color:var(--apagado)">/ 300</small></div><div class="barrita"><i style="width:80%"></i></div><div style="display:flex;gap:10px;justify-content:center"><span class="btn main" style="pointer-events:none">Jugar mano <i class="badge">1</i></span></div></div>`, txt: 'Llegá al objetivo antes de quedarte sin manos' },
   { ilus: () => `<span class="btn" style="pointer-events:none">${ico('descartar')}Descartar <i class="badge">3</i></span>`, txt: 'Cambiá hasta 3 cartas' },
   { ilus: () => `${mini('mono', Core.MONOS[0], { tag: 'span' })}${mini('mal', Core.MALDICIONES[0], { tag: 'span' })}`, txt: 'Comprá Monos. Cuidate de las Maldiciones' },
