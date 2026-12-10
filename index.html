@@ -48,8 +48,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* marco fileteado (piezas de branding/marco, se arma a cualquier proporción) */
 .filete{position:absolute;z-index:0;pointer-events:none;inset:calc(3px + var(--sa-t)) calc(3px + var(--sa-r)) calc(3px + var(--sa-b)) calc(3px + var(--sa-l));--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
 .filete i{display:block;background:0 0/100% 100% no-repeat}
-/* trazo oscuro finito y sombra leve: el filete se lee igual sobre el negro y sobre el verde */
-.filete{filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 1px 2px #000b)}
+/* trazo oscuro de 1px, sin sombra: solo separa el filete del verde */
+.filete{filter:drop-shadow(1px 0 0 #0008) drop-shadow(-1px 0 0 #0008) drop-shadow(0 1px 0 #0008) drop-shadow(0 -1px 0 #0008)}
 .filete .tl{background-image:var(--m-tl)}.filete .tr{background-image:var(--m-tr)}.filete .bl{background-image:var(--m-bl)}.filete .br{background-image:var(--m-br)}
 .filete .t,.filete .b{display:flex}.filete .l,.filete .r{display:flex;flex-direction:column}
 .filete .t i,.filete .b i,.filete .l i,.filete .r i{flex:1}
