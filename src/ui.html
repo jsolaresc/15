@@ -783,7 +783,9 @@ function contenidoTip(k, el) {
   const r = run && run.r;
   const cab = (nombre, sub, desc) => `<b>${esc(nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${desc ? `<p>${esc(desc)}</p>` : ''}`;
   switch (tipo) {
-    case 'mono': { const m = Core.MONOS.find(x => x.id === arg); return cab(m.nombre, 'Mono · ' + m.rareza, m.desc + (m.id === 'gloton' && run ? ` (ahora +${run.glotonMult})` : '')); }
+    case 'mono': { const m = Core.MONOS.find(x => x.id === arg), propio = run && run.monos.some(x => x.id === arg);
+      const vende = propio && !ocupado ? `<div class="acc"><button class="btn" data-acc="vender:${arg}">Vender · ${plata(Core.precioVenta(m))}</button></div>` : '';
+      return cab(m.nombre, 'Mono · ' + m.rareza, m.desc + (m.id === 'gloton' && run ? ` (ahora +${run.glotonMult})` : '')) + vende; }
     case 'mej': return cab('Carta ' + arg, 'Mejora', { dorada: 'Da 2 monedas al jugarla.', marcada: '+4 mult al jugarla.', bordada: '+30 fichas al jugarla.' }[arg]);
     case 'jug': {
       if (arg === 'palo') return cab('Mismo palo', '', `Todas las cartas del mismo palo: +${Core.BONO_PALO.fichas} fichas y +${Core.BONO_PALO.mult} mult.`);
@@ -822,6 +824,14 @@ function contenidoTip(k, el) {
 }
 function accionTip(a, btn) {
   const [k, i, extra] = a.split(':');
+  if (k === 'vender') {
+    if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Vender por ${plata(Core.precioVenta(Core.MONOS.find(x => x.id === i)))}?`; return; }
+    const m = Core.MONOS.find(x => x.id === i), res = Core.vender(run, i);
+    if (res.error) return;
+    Sonido.fx.moneda(); vibrar(12); vivo(`Vendiste ${m.nombre}`); cerrarTip();
+    if (pantalla === 'tienda') pintarTienda(); else { pintar(); }
+    return;
+  }
   if (k === 'comprar' || k === 'limpiar') {
     const o = ofertas[+i], res = Core.comprar(run, o, extra);
     if (res.error) { Sonido.fx.error(); return; }

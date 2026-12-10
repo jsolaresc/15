@@ -311,6 +311,17 @@
     return { ok: true };
   }
 
-  const api = { meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  // Vender un Mono: devuelve la mitad de su precio (mínimo 1) y libera el hueco.
+  const precioVenta = m => Math.max(1, Math.floor(m.precio / 2));
+  function vender(run, id) {
+    const m = run.monos.find(x => x.id === id);
+    if (!m) return { error: 'No tenés ese Mono' };
+    run.monos = run.monos.filter(x => x.id !== id);
+    if (id === 'gloton') run.glotonMult = 0;
+    run.plata += precioVenta(m);
+    return { ok: true, plata: precioVenta(m) };
+  }
+
+  const api = { vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
