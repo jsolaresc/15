@@ -211,7 +211,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .calc .tot{min-width:0;color:var(--ocre);font-size:28px;padding:0 0 0 4px}
 .aviso{font:700 16px var(--cond);letter-spacing:.03em;color:#ffb1a6;min-height:18px}
 .zona{position:absolute;inset:0 0 auto;height:44cqh;display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none}
-.zona .carta{height:100%;max-height:150px;width:auto}
+.zona{gap:0}
+.zona .carta{--w:min(calc((100cqw - 12px) / (var(--n,2) * .78 + .22)),calc(44cqh * .69),110px);width:var(--w)}
+.zona .carta+.carta{margin-left:min(6px,calc((100cqw - 12px - var(--n,2) * var(--w)) / (var(--n,2) - 1)))}
 .jugando .anillo{display:none}
 .mano{grid-area:mano;display:flex;justify-content:center;align-items:flex-end;gap:0;container-type:size;min-height:0;padding-top:16px}
 .mano .carta{--w:min(calc(100cqw / (var(--n) * .64 + .36)),calc((100cqh - 16px) * .69),170px);width:var(--w)}
@@ -1041,7 +1043,7 @@ $('btnCap').onclick = async () => {
     // A ciegas y no valía: se muestran las cartas, no suman y se pierde la Mano.
     ocupado = true; sel = new Set(); cerrarTip(); $('btnCap').disabled = true; $('btnDes').disabled = true;
     Sonido.fx.jugar(); pintarSinVista();
-    $('centro').classList.add('jugando'); $('zona').innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
+    $('centro').classList.add('jugando'); $('zona').style.setProperty('--n', cartas.length); $('zona').innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
     $('jugada').textContent = 'Suma ' + res.suma; $('aviso').textContent = 'No vale'; $('calc').classList.add('hide');
     Sonido.fx.error(); vibrar(40); vivo(`Suma ${res.suma}, no vale`);
     await esperar(1100);
@@ -1088,7 +1090,7 @@ function golpe(el, cls = 'pop') { if (!el) return; el.classList.remove('pop', 't
 async function animarCaptura(cartas, p, antes, despues) {
   const zona = $('zona'), cF = $('cF'), cM = $('cM'), cR = $('cR'), cT = $('cT');
   $('centro').classList.add('jugando');
-  zona.innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
+  zona.style.setProperty('--n', cartas.length); zona.innerHTML = cartas.map(c => naipe(c, { tag: 'span' })).join('');
   $('jugada').textContent = p.nombre; $('aviso').textContent = '';
   let f = p.pasos[0].f, m = p.pasos[0].m, i = 0;
   const k = Math.max(.1, Math.log2(1 + 4 * p.total / run.r.objetivo));
