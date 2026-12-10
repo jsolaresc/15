@@ -199,7 +199,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .marcador .pts small{font:700 16px var(--cond);color:var(--apagado)}
 .barrita{height:6px;border-radius:3px;background:#00000055;overflow:hidden}
 .barrita i{display:block;height:100%;width:0;background:var(--ocre);transition:width .35s}
-.plata{font:400 24px/1 var(--num);color:var(--ocre);white-space:nowrap;display:flex;align-items:center}
+.plata{font:400 24px/1 var(--num);color:var(--papel);white-space:nowrap;display:flex;align-items:center}
 .izq{grid-area:izq;display:flex;flex-direction:column;gap:6px;min-height:0}
 .extras{display:flex;align-items:center;gap:10px;--mw:clamp(36px,11.5vw,52px)}
 .slots{display:flex;gap:5px;align-items:center}
@@ -252,6 +252,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .zona .carta{--w:min(calc((100cqw - 12px) / (var(--n,2) * .78 + .22)),calc(44cqh * .69),110px);width:var(--w)}
 .zona .carta+.carta{margin-left:min(6px,calc((100cqw - 12px - var(--n,2) * var(--w)) / (var(--n,2) - 1)))}
 .jugando .anillo{display:none}
+/* al jugar, las cartas entran en el flujo: el nombre y la cuenta quedan debajo, con aire */
+.jugando .zona{position:relative;inset:auto;flex:none;width:100%;margin-bottom:12px}
 .mano{grid-area:mano;display:flex;justify-content:center;align-items:flex-end;gap:0;container-type:size;min-height:0;padding-top:16px}
 .mano .carta{--w:min(calc(100cqw / (var(--n) * .64 + .36)),calc((100cqh - 16px) * .69),170px);width:var(--w)}
 .mano .carta+.carta{margin-left:min(5px,calc((100cqw - var(--n) * var(--w)) / (var(--n) - 1)))}
@@ -363,7 +365,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
 .ofertas{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3cqw,18px);justify-items:center;align-content:center;--mw:min(26cqw,calc((100cqh - 120px) / 2 * .69 - 10px),110px)}
 .oferta{display:flex;flex-direction:column;align-items:center;gap:6px}
-.precio{font:400 18px/1 var(--num);color:var(--ocre);display:flex;align-items:center}
+.precio{font:400 18px/1 var(--num);color:var(--papel);display:flex;align-items:center}
 .oferta.vendida .mini{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
 .oferta.caro .precio{color:#ffffff59}
