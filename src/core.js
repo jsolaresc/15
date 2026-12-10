@@ -44,6 +44,7 @@
     { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de tu mano están boca abajo hasta que las uses' },
     { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
     { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar' },
+    { id: 'inflacion', nombre: 'La Inflación', desc: 'Las manos tienen que sumar 20 en vez de 15' },
   ];
 
   function rng(seed) { // mulberry32
@@ -133,7 +134,9 @@
   }
 
   const tipoJugada = n => n <= 2 ? 'pareja' : n === 3 ? 'terna' : n === 4 ? 'cuaterna' : 'escoba';
-  const sumaValida = (run, s) => s === 15 || (tiene(run, 'margen') && (s === 14 || s === 16));
+  // Cuánto tiene que sumar una mano: 15, o 20 con La Inflación.
+  const meta = run => maldito(run, 'inflacion') ? 20 : 15;
+  const sumaValida = (run, s) => s === meta(run) || (tiene(run, 'margen') && Math.abs(s - meta(run)) === 1);
   const suma = cartas => cartas.reduce((a, c) => a + c.valor, 0);
 
   // Valida una captura de cartas de la mano. Devuelve motivo de error o null.
@@ -141,7 +144,7 @@
     if (cartas.length < 2) return 'Elegí al menos dos cartas';
     if (r.capturas <= 0) return 'No te quedan manos';
     const s = suma(cartas);
-    if (!sumaValida(run, s)) return `Suma ${s}, tiene que ser 15`;
+    if (!sumaValida(run, s)) return `Suma ${s}, tiene que ser ${meta(run)}`;
     if (maldito(run, 'sacristan') && cartas.length === 2) return 'El Sacristán prohíbe las Parejas';
     if (maldito(run, 'alguacil') && cartas.length >= 5) return 'El Alguacil prohíbe las Escobas';
     if (maldito(run, 'mojada') && cartas.some(c => c.valor === 7)) return 'Carta Mojada: los sietes no se pueden jugar';
@@ -308,6 +311,6 @@
     return { ok: true };
   }
 
-  const api = { MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

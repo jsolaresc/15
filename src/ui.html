@@ -526,7 +526,7 @@ let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}))
 /* ---------- Textos cortos ---------- */
 const MAZO_CORTO = { rojo: 'Normal', azul: '+1 Descarte', verde: '+1 carta en la mano', negro: 'Objetivos +20%' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
-const BLOQUEA = { sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin plata' };
+const BLOQUEA = { inflacion: 'Tiene que sumar 20', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin plata' };
 const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas' };
 
 /* ---------- Cartas ---------- */
@@ -947,11 +947,12 @@ function vista() {
   const s = Core.suma(cartas), an = $('anillo');
   $('zona').innerHTML = ''; $('centro').classList.remove('jugando');
   $('cT').classList.add('hide'); $('cR').classList.add('hide');
-  $('arco').setAttribute('stroke-dasharray', `${Math.min(1, s / 15) * ARCO} 400`);
-  $('suma').textContent = cartas.length ? s : 15;
+  const meta = Core.meta(run);
+  $('arco').setAttribute('stroke-dasharray', `${Math.min(1, s / meta) * ARCO} 400`);
+  $('suma').textContent = cartas.length ? s : meta;
   $('suma').classList.toggle('vacio', !cartas.length);
-  $('sobra').textContent = s > 15 ? '+' + (s - 15) : '';
-  an.classList.toggle('pasado', s > 15);
+  $('sobra').textContent = s > meta ? '+' + (s - meta) : '';
+  an.classList.toggle('pasado', s > meta);
   const err = cartas.length >= 2 ? Core.errorCaptura(run, r, cartas) : 'pocas';
   an.classList.toggle('ok', !err);
   $('btnCap').disabled = !!err;
