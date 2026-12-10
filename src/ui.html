@@ -20,7 +20,7 @@
   color-scheme:dark;
   --pano:#145238;--pano2:#0c3a28;--borde:#071f16;--madera:#20150d;
   --papel:#f3ead6;--papel2:#e6d9bc;--tinta:#22180f;--tinta2:#6b5a45;
-  --ocre:#e3a83a;--ocre2:#9a6a12;--rojo:#b8322a;--rojo2:#7c1c16;
+  --ocre:#e3a83a;--dorado1:#f1cf7f;--dorado2:#d29a3f;--ocre2:#9a6a12;--rojo:#b8322a;--rojo2:#7c1c16;
   --fichas:#2f63a6;--mult:#c23a2c;
   --oros:#916404;--copas:#b8322a;--espadas:#2b5c95;--bastos:#3b7330;
   --claro:#e9efe9;--apagado:#adcabc;
@@ -47,6 +47,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* marco fileteado (piezas de branding/marco, se arma a cualquier proporción) */
 .filete{position:absolute;z-index:0;pointer-events:none;inset:calc(3px + var(--sa-t)) calc(3px + var(--sa-r)) calc(3px + var(--sa-b)) calc(3px + var(--sa-l));--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
 .filete i{display:block;background:0 0/100% 100% no-repeat}
+/* trazo oscuro finito y sombra leve: el filete se lee igual sobre el negro y sobre el verde */
+.filete{filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 1px 2px #000b)}
 .filete .tl{background-image:var(--m-tl)}.filete .tr{background-image:var(--m-tr)}.filete .bl{background-image:var(--m-bl)}.filete .br{background-image:var(--m-br)}
 .filete .t,.filete .b{display:flex}.filete .l,.filete .r{display:flex;flex-direction:column}
 .filete .t i,.filete .b i,.filete .l i,.filete .r i{flex:1}
@@ -55,29 +57,28 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .filete .t .o{background-image:var(--m-t-orn)}.filete .b .o{background-image:var(--m-b-orn)}.filete .l .o{background-image:var(--m-l-orn)}.filete .r .o{background-image:var(--m-r-orn)}
 @media (min-width:700px) and (min-height:700px){.filete{--s:.55}}
 @media (max-height:600px){.filete{--s:.3}}
-#mazos>:not(.filete),#ayuda>:not(.filete),#ajustes>:not(.filete),#coleccion>:not(.filete){position:relative;z-index:1}
-#mazos,#ayuda,#ajustes,#coleccion{padding:calc(22px + var(--sa-t)) calc(26px + var(--sa-r)) calc(30px + var(--sa-b)) calc(26px + var(--sa-l))}
+#mazos>:not(.filete),#ayuda>:not(.filete),#ajustes>:not(.filete),#coleccion>:not(.filete),#tienda>:not(.filete){position:relative;z-index:1}
+#mazos,#ayuda,#ajustes,#coleccion,#tienda{padding:calc(22px + var(--sa-t)) calc(26px + var(--sa-r)) calc(30px + var(--sa-b)) calc(26px + var(--sa-l))}
 .oscuro{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#0a0a0a 0%,#0b0d0c 34%,#0d2e21 72%,var(--pano) 100%)}
 .cabeza h1{margin:0;font:400 26px/1 var(--num);flex:1}
 .cabeza .total{font:700 18px var(--cond);color:var(--ocre)}
 
-/* botones: una sola familia de color. Sobre fondo oscuro: principal marfil, secundario translúcido.
-   Sobre papel (hojas y tooltips) se invierte: principal tinta, secundario contorno. */
+/* botones: jerarquía única en toda la app. Principal = dorado del logo (uno por pantalla u hoja).
+   Secundario = neutro: translúcido sobre fondo oscuro, contorno de tinta sobre papel. */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;font:700 18px/1 var(--cond);letter-spacing:.02em;background:#ffffff14;color:var(--papel);box-shadow:inset 0 0 0 1.5px #f3ead640;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .08s,background .12s}
 .btn:active:not(:disabled){transform:translateY(2px);background:#ffffff22}
-.btn.main{background:var(--papel);color:var(--tinta);box-shadow:0 3px 0 var(--papel2),0 8px 18px #0007}
-.btn.main:active:not(:disabled){box-shadow:0 1px 0 var(--papel2);background:var(--papel)}
-.btn.peligro{background:var(--rojo);color:#fff;box-shadow:0 3px 0 var(--rojo2),0 6px 10px #0006}
+.btn.main{background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;box-shadow:inset 0 1px 0 #fff6,inset 0 0 0 1px #8a5a1a66,0 6px 16px #0006}
+.btn.main:active:not(:disabled){filter:brightness(.94)}
+.btn.peligro{background:var(--rojo);color:#fff;box-shadow:0 6px 16px #0006}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .papel .btn,#tip .btn{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px #22180f55;-webkit-backdrop-filter:none;backdrop-filter:none}
 .papel .btn:active:not(:disabled),#tip .btn:active:not(:disabled){background:#22180f12}
-.papel .btn.main,#tip .btn.main{background:var(--tinta);color:var(--papel);box-shadow:0 3px 0 #000,0 6px 12px #0004}
-.papel .btn.peligro,#tip .btn.peligro{background:var(--rojo);color:#fff;box-shadow:0 3px 0 var(--rojo2)}
+.papel .btn.main,#tip .btn.main{background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;box-shadow:inset 0 1px 0 #fff6,inset 0 0 0 1px #8a5a1a88,0 4px 10px #0003}
+.papel .btn.peligro,#tip .btn.peligro{background:var(--rojo);color:#fff;box-shadow:none}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--claro);flex:none}
 .ico:active{background:#ffffff14}
 .badge{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--tinta);color:var(--papel);font:700 16px/1 var(--cond)}
-.btn.main .badge{background:var(--tinta);color:var(--papel)}
-.papel .btn.main .badge,#tip .btn.main .badge{background:var(--papel);color:var(--tinta)}
+.btn.main .badge{background:#2a1704;color:var(--dorado1)}
 
 /* ---------- inicio ---------- */
 #inicio{align-items:center;justify-content:center;gap:clamp(12px,3dvh,28px)}
@@ -115,9 +116,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .puntos i.on{background:var(--papel)}
 .pie{display:flex;justify-content:center;gap:12px;flex:none;padding-top:8px}
 .pie .btn{min-width:200px}
+.pie-pasos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:min(100%,360px);margin:0 auto}
+.pie-pasos .btn{min-width:0}
+#ayuda,#carrusel{touch-action:pan-y}
 /* el botón queda por encima del adorno central del marco */
 .pie-marco{padding:14px 0 calc(64px * var(--s-marco,1))}
-#mazos,#ayuda{--s-marco:1}@media (max-height:600px){#mazos,#ayuda{--s-marco:.6}}
+#mazos,#ayuda,#tienda{--s-marco:1}@media (max-height:600px){#mazos,#ayuda,#tienda{--s-marco:.6}}
 @media (orientation:landscape) and (max-height:600px){
   .mazo-grande{height:min(54cqh,300px)}
   .mazo-ef{font-size:22px}
@@ -505,17 +509,17 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   </div>
 </section>
 
-<section id="tienda" class="pantalla pano hide" aria-label="Tienda">
+<section id="tienda" class="pantalla oscuro hide" aria-label="Tienda">
   <div class="cabeza"><button class="ico" id="tPausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><use href="#i-pausa"/></svg></button><h1>Tienda</h1><div class="estado"><span class="cuenta" id="tMonos"></span><span class="plata" id="tPlata"></span></div></div>
   <div class="mostrador"><div class="ofertas" id="ofertas"></div><div class="tuyos" id="tuyos" data-lado="abajo"></div></div>
-  <div class="pie"><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Seguir</button></div>
+  <div class="pie pie-marco"><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Seguir</button></div>
 </section>
 
 <section id="ayuda" class="pantalla oscuro hide" aria-label="Cómo jugar" aria-roledescription="carrusel">
   <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><span class="total" id="pasoN"></span></div>
   <div class="paso" id="paso" aria-live="polite"></div>
   <div class="puntos" id="pasoPuntos" style="padding:6px 0 12px"></div>
-  <div class="pie pie-marco"><button class="btn" id="pasoAnt" style="min-width:120px">Atrás</button><button class="btn main" id="pasoSig" style="min-width:160px">Siguiente</button></div>
+  <div class="pie pie-marco pie-pasos"><button class="btn" id="pasoAnt">Anterior</button><button class="btn main" id="pasoSig">Siguiente</button></div>
 </section>
 
 <section id="ajustes" class="pantalla oscuro hide" aria-label="Configuración">
@@ -596,7 +600,7 @@ const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
 
 /* ---------- Textos cortos ---------- */
-const MAZO_CORTO = { rojo: 'Normal', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
+const MAZO_CORTO = { rojo: 'Clásico', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
 const BLOQUEA = { inflacion: 'Tiene que sumar 20', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
 const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
@@ -1051,7 +1055,8 @@ function hojaContinuar(s) {
 
 function deslizar(el, fn) {
   let x0 = null;
-  el.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  el.addEventListener('pointerdown', e => { x0 = e.target.closest('button') ? null : e.clientX; });
+  el.addEventListener('pointercancel', () => { x0 = null; });
   el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) fn(dx < 0 ? 1 : -1); });
 }
 
@@ -1462,7 +1467,7 @@ function pintarAyuda() {
   $('paso').innerHTML = `<div class="ilus" aria-hidden="true">${p.ilus()}</div><p>${esc(p.txt)}</p>`;
   $('pasoN').textContent = `${pasoI + 1}/${PASOS.length}`;
   $('pasoPuntos').innerHTML = PASOS.map((_, i) => `<i class="${i === pasoI ? 'on' : ''}"></i>`).join('');
-  $('pasoAnt').style.visibility = pasoI ? '' : 'hidden';
+  $('pasoAnt').classList.toggle('hide', !pasoI);
   $('pasoSig').textContent = pasoI === PASOS.length - 1 ? 'Jugar' : 'Siguiente';
   $('paso').setAttribute('aria-label', `Paso ${pasoI + 1} de ${PASOS.length}`);
 }
@@ -1473,7 +1478,7 @@ const moverPaso = d => {
 };
 $('pasoAnt').onclick = () => moverPaso(-1);
 $('pasoSig').onclick = () => moverPaso(1);
-deslizar($('paso'), moverPaso);
+deslizar($('ayuda'), moverPaso);
 
 /* ---------- Configuración ---------- */
 function pintarAjustes() {
@@ -1542,7 +1547,7 @@ function pintarAbanico() {
   $('abanico').innerHTML = cs.map(([palo, valor, r]) => naipe({ id: -1, palo, valor }, { tag: 'span' }).replace('<span class="carta', `<span style="--r:${r}deg" class="carta`)).join('');
 }
 /* marco fileteado en los menús */
-document.querySelectorAll('#mazos,#ayuda,#ajustes,#coleccion').forEach(sec => sec.insertAdjacentHTML('afterbegin', '<div class="filete" aria-hidden="true"><i class="tl"></i><div class="t"><i></i><i class="o"></i><i></i></div><i class="tr"></i><div class="l"><i></i><i class="o"></i><i></i></div><span></span><div class="r"><i></i><i class="o"></i><i></i></div><i class="bl"></i><div class="b"><i></i><i class="o"></i><i></i></div><i class="br"></i></div>'));
+document.querySelectorAll('#mazos,#ayuda,#ajustes,#coleccion,#tienda').forEach(sec => sec.insertAdjacentHTML('afterbegin', '<div class="filete" aria-hidden="true"><i class="tl"></i><div class="t"><i></i><i class="o"></i><i></i></div><i class="tr"></i><div class="l"><i></i><i class="o"></i><i></i></div><span></span><div class="r"><i></i><i class="o"></i><i></i></div><i class="bl"></i><div class="b"><i></i><i class="o"></i><i></i></div><i class="br"></i></div>'));
 pintarAbanico();
 aplicarMovimiento(); aplicarOrientacion();
 QUIETO.addEventListener?.('change', aplicarMovimiento);
