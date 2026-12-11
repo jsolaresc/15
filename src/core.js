@@ -62,6 +62,13 @@
     { id: 'buscavidas', nombre: 'El Buscavidas', rareza: 'Poco común', precio: 6, desc: '+2 mult para siempre cada vez que vendés un Mono', escala: true, logro: 'compra5' },
     { id: 'bandoneonista', nombre: 'El Bandoneonista', rareza: 'Raro', precio: 8, desc: '+10 mult si todas las cartas de la mano son del mismo palo', logro: 'escoba7' },
     { id: 'abuela', nombre: 'La Abuela', rareza: 'Legendario', precio: 10, desc: 'Las cartas que te quedan en la mano suman su número como fichas', logro: 'nivel7' },
+    { id: 'elmono', nombre: 'Mono', rareza: 'Legendario', precio: 15, desc: 'x4 mult en todas las manos' },
+    { id: 'seissiete', nombre: '67', rareza: 'Poco común', precio: 6, desc: 'Un 6 y un 7 juntos suman 15 (o lo que pida la mano)' },
+    // Brainrot: cada carta de su palo multiplica. Se desbloquean jugando muchas cartas de ese palo.
+    { id: 'tungtung', nombre: 'Tung Tung Sahur', rareza: 'Raro', precio: 9, fam: { palo: 'bastos', t: 'xc', v: 1.5 }, logro: 'palo:bastos:60' },
+    { id: 'balerinna', nombre: 'Balerinna Cappucinna', rareza: 'Raro', precio: 9, fam: { palo: 'copas', t: 'xc', v: 1.5 }, logro: 'palo:copas:60' },
+    { id: 'tralalelo', nombre: 'Tralalelo Tralalá', rareza: 'Raro', precio: 9, fam: { palo: 'espadas', t: 'xc', v: 1.5 }, logro: 'palo:espadas:60' },
+    { id: 'bombardino', nombre: 'Bombardino Cocodrilo', rareza: 'Raro', precio: 9, fam: { palo: 'oros', t: 'xc', v: 1.5 }, logro: 'palo:oros:60' },
     // Familias por palo y por jugada: +fichas, +mult y ×mult. Los de jugada se desbloquean jugándola muchas veces.
     { id: 'cajero', nombre: 'El Cajero', rareza: 'Común', precio: 4, fam: { palo: 'oros', t: 'f', v: 12 } },
     { id: 'cantinero', nombre: 'El Cantinero', rareza: 'Común', precio: 4, fam: { palo: 'copas', t: 'f', v: 12 } },
@@ -99,9 +106,11 @@
   const NOMJ = { pareja: 'Pareja', terna: 'Terna', cuaterna: 'Cuaterna', escoba: 'Escoba' };
   MONOS.forEach(m => {
     const f = m.fam; if (!f) return;
-    if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} jugado` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} jugado` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
+    if (f.t === 'xc') m.desc = `x${String(f.v).replace('.', ',')} mult por cada ${SING[f.palo]} jugado`;
+    else if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} jugado` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} jugado` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
     else m.desc = (f.t === 'f' ? `+${f.v} fichas` : f.t === 'm' ? `+${f.v} mult` : `x${f.v} mult`) + ` si la mano es ${f.jugada === 'escoba' ? 'una Escoba' : 'una ' + NOMJ[f.jugada]}`;
-    if (m.logro) { const [, j, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} ${j === 'escoba' ? 'Escobas' : NOMJ[j] + 's'} (en todas tus partidas)`; }
+    if (m.logro && m.logro.startsWith('palo:')) { const [, pl, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} cartas de ${pl} (en todas tus partidas)`; }
+    else if (m.logro) { const [, j, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} ${j === 'escoba' ? 'Escobas' : NOMJ[j] + 's'} (en todas tus partidas)`; }
   });
 
   const MALDICIONES = [
@@ -243,8 +252,11 @@
     let res = new Set([suma(cartas.filter(c => !c.comodin))]);
     // Comodín: vale cualquier número del 1 al 10.
     cartas.filter(c => c.comodin).forEach(() => { const n = new Set(); res.forEach(t => { for (let v = 1; v <= 10; v++) n.add(t + v); }); res = n; });
+    // El 67: un 6 y un 7 solos suman lo que pida la mano (15, o 10 con La Devaluación).
+    const seis7 = run && activo(run, 'seissiete') && cartas.length === 2 && cartas.some(c => c.valor === 6) && cartas.some(c => c.valor === 7);
+    if (seis7) res.add(meta(run));
     if (!run || !activo(run, 'corte')) return [...res];
-    const figs = cartas.filter(c => !c.comodin && esFigura(run, c)).map(c => c.valor - 5), out = new Set();
+    const figs = cartas.filter(c => !c.comodin && esFigura(run, c)).map(c => c.valor - 5), out = new Set(res);
     res.forEach(s => { for (let m = 0; m < (1 << figs.length); m++) { let t = s; figs.forEach((d, i) => { if (m & (1 << i)) t -= d; }); out.add(t); } });
     return [...out];
   }
@@ -308,11 +320,12 @@
         case 'pibe': { const u = cartas.find(c => c.valor === 1); if (u) add({ m: 3, en: u.id }); break; }
         case 'rematador': if (r.capturas === 1) add({ x: 3 }); break;
         case 'coleccionista': { const n = run.baraja.filter(c => c.mejora).length; if (n) add({ m: n }); break; }
+        case 'elmono': add({ x: 4, todas: true }); break;
         case 'bandoneonista': if (mismoPalo) add({ m: 10, todas: true }); break;
         default: {
           const f = (MONOS.find(x => x.id === e.id) || {}).fam; if (!f) break;
           const k = f.t === 'f' ? 'f' : f.t === 'm' ? 'm' : 'x';
-          if (f.palo) { const cs = cartas.filter(c => c.palo === f.palo); if (f.t === 'x') { if (cs.length >= 2) add({ x: f.v, todas: true }); } else cs.forEach(c => add({ [k]: f.v, en: c.id })); }
+          if (f.palo) { const cs = cartas.filter(c => c.palo === f.palo); if (f.t === 'xc') cs.forEach(c => add({ x: f.v, en: c.id })); else if (f.t === 'x') { if (cs.length >= 2) add({ x: f.v, todas: true }); } else cs.forEach(c => add({ [k]: f.v, en: c.id })); }
           else if (f.jugada === tipo) add({ [k]: f.v });
         }
       }
@@ -481,7 +494,8 @@
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
     // Con un Imán, los Monos de ese palo o jugada pesan 4 veces más.
-    const peso = c => atrae(run, afin(c)) ? 4 : 1;
+    // Los Legendarios salen menos (40%).
+    const peso = c => (atrae(run, afin(c)) ? 4 : 1) * (c.rareza === 'Legendario' ? .4 : 1);
     for (let k = 0; k < 3 && libres.length; k++) {
       const tot = libres.reduce((t, c) => t + peso(c), 0); let x = run.rand() * tot, i = 0;
       while (i < libres.length - 1 && (x -= peso(libres[i])) >= 0) i++;
