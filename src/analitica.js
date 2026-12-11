@@ -9,7 +9,7 @@ const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
-  if (params.has('yo')) guardar('quien', 'Joaquín (interno)');
+  if (params.has('yo') || params.has('prueba')) guardar('quien', 'Joaquín (interno)');
   const al = () => Math.random().toString(36).slice(2, 10);
   let jugador = cargar('jugador', null); if (!jugador) { jugador = al(); guardar('jugador', jugador); }
   const sesion = al();

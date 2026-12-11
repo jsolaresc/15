@@ -32,7 +32,7 @@
   const PREMIO_RONDA = [3, 4, 5];
 
   const MONOS = [
-    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Común', precio: 4, desc: '+4 mult en cada Escoba' },
+    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Poco común', precio: 6, desc: '+12 mult en cada Escoba' },
     { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
     { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
     { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
@@ -295,7 +295,7 @@
         case 'monaguillo': cartas.filter(c => c.palo === 'copas').forEach(c => add({ m: 3, en: c.id })); break;
         case 'manollena': resto.forEach(c => add({ m: 1, en: c.id, enMano: true })); break;
         case 'abuela': resto.forEach(c => add({ f: c.valor, en: c.id, enMano: true })); break;
-        case 'barrendero': if (tipo === 'escoba') add({ m: 4 }); break;
+        case 'barrendero': if (tipo === 'escoba') add({ m: 12 }); break;
         case 'gloton': if (run.glotonMult) add({ m: run.glotonMult }); break;
         case 'buscavidas': if (run.buscavidasMult) add({ m: run.buscavidasMult }); break;
         case 'equilibrista': if (new Set(cartas.map(c => c.palo)).size === 4) add({ x: 3, todas: true }); break;
@@ -340,6 +340,7 @@
     r.capturas--; r.bonoDescarte = 0; r.puntos += p.total;
     if (p.tipo === 'escoba') r.escobas++;
     run.usos = run.usos || {}; run.usos[p.tipo] = (run.usos[p.tipo] || 0) + 1;
+    run.usosPalo = run.usosPalo || {}; cartas.forEach(c => { run.usosPalo[c.palo] = (run.usosPalo[c.palo] || 0) + 1; });
     if (maldito(run, 'prestamista')) run.plata -= 1;
     run.plata += monedasDeCartas(run, cartas);
     if (p.tipo === 'escoba') run.glotonMult += veces(run, 'gloton');
@@ -479,14 +480,21 @@
   function tienda(run) {
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
-    shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
-    const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
+    // Con un Imán, los Monos de ese palo o jugada pesan 4 veces más.
+    const peso = c => atrae(run, afin(c)) ? 4 : 1;
+    for (let k = 0; k < 3 && libres.length; k++) {
+      const tot = libres.reduce((t, c) => t + peso(c), 0); let x = run.rand() * tot, i = 0;
+      while (i < libres.length - 1 && (x -= peso(libres[i])) >= 0) i++;
+      const c = libres.splice(i, 1)[0]; pool.push({ tipo: 'mono', item: c, precio: c.precio });
+    }
+    const imJ = (run.imanes || []).filter(m => m.jugada), imP = (run.imanes || []).filter(m => m.palo);
+    const jug = imJ.length && run.rand() < .7 ? imJ[Math.floor(run.rand() * imJ.length)].jugada : shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
     // Una carta: o mejora una de tu baraja, o se suma una nueva (siempre mejorada).
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
     if (run.rand() < .5) pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
     else {
-      const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
+      const palo = imP.length && run.rand() < .7 ? imP[Math.floor(run.rand() * imP.length)].palo : PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
       pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mej }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mej}: ${MEJORAS[mej]}` }, precio: 4 });
     }
     // Una mejora permanente al azar: de la partida (vale) o del mazo.
@@ -497,6 +505,12 @@
     if (run.descuento) { pool.forEach(o => { o.precio = Math.max(1, Math.ceil(o.precio / 2)); o.rebaja = true; }); run.descuento = false; }
     return pool;
   }
+
+  // Imanes: palo o jugada que un Mono favorece, y si alguno de tus imanes lo atrae.
+  const AFIN = { monaguillo: { palo: 'copas' }, usurero: { palo: 'oros' }, sietebello: { palo: 'oros' }, changarin: { jugada: 'pareja' }, dona: { jugada: 'pareja' }, mezquino: { jugada: 'pareja' }, barrendero: { jugada: 'escoba' }, gloton: { jugada: 'escoba' } };
+  const afin = m => m.fam || AFIN[m.id] || null;
+  const atrae = (run, f) => !!f && (run.imanes || []).some(i => (i.palo && i.palo === f.palo) || (i.jugada && i.jugada === f.jugada));
+  const SINGJ = { pareja: 'Parejas', terna: 'Ternas', cuaterna: 'Cuaternas', escoba: 'Escobas' };
 
   // ---------- Mejoras permanentes ----------
   const VALES = { capturas: '+1 Mano por ronda', descartes: '+1 Descarte por ronda', mano: '+1 carta en la mano', huecos: '+1 lugar para Monos', lugaresCons: '+1 lugar para consumibles' };
@@ -512,7 +526,12 @@
     const masUsada = (Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0] || ['terna'])[0];
     out.push({ tipo: 'favorita', item: { id: masUsada, nombre: `+2 ${JUGADAS[masUsada].nombre}`, desc: `Tu mano más jugada (${JUGADAS[masUsada].nombre}) sube dos rangos` }, precio: 6 });
     out.push({ tipo: 'apuesta', item: { id: 'apuesta', nombre: '+1 Descarte, −1 Mano', desc: '+1 Descarte y −1 Mano por ronda, para el resto de la partida' }, precio: 4 });
-    const pf = PALOS[Math.floor(run.rand() * PALOS.length)];
+    const imP = (run.imanes || []).filter(m => m.palo);
+    const pf = imP.length && run.rand() < .7 ? imP[0].palo : PALOS[Math.floor(run.rand() * PALOS.length)];
+    // Imán: lo que más jugás (palo o jugada) aparece más seguido en la tienda.
+    const masPalo = (Object.entries(run.usosPalo || {}).sort((a, b) => b[1] - a[1])[0] || [PALOS[Math.floor(run.rand() * 4)]])[0];
+    const im = run.rand() < .5 ? { palo: masPalo } : { jugada: masUsada };
+    if (!atrae(run, im)) out.push({ tipo: 'iman', item: { id: 'iman', ...im, nombre: im.palo ? `Imán de ${im.palo}` : `Imán de ${SINGJ[im.jugada]}`, desc: `Tu ${im.palo ? 'palo' : 'mano'} más jugado: los Monos y mejoras de ${im.palo || SINGJ[im.jugada]} salen mucho más seguido en la tienda` }, precio: 5 });
     if (run.rand() < 0.5) out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: pf, nombre: `${cap(pf)} +5 fichas`, desc: `Las cartas de ${pf} dan +5 fichas al jugarlas` }, precio: 6 });
     else out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: null, nombre: 'Un palo +5 fichas', desc: 'Elegí un palo: sus cartas dan +5 fichas al jugarlas' }, precio: 9 });
     out.push({ tipo: 'interes', item: { id: 'interes', nombre: 'Más ahorro', desc: `El interés llega hasta ${(run.interesMax || 5) + 1} monedas` }, precio: 7 });
@@ -649,6 +668,7 @@
       oferta.item.nombre = `${cap(pal)} +5 fichas`;
       run.paloFichas = run.paloFichas || {}; run.paloFichas[pal] = (run.paloFichas[pal] || 0) + 5;
     }
+    else if (oferta.tipo === 'iman') { run.imanes = run.imanes || []; run.imanes.push(oferta.item.palo ? { palo: oferta.item.palo } : { jugada: oferta.item.jugada }); }
     else if (oferta.tipo === 'interes') run.interesMax = (run.interesMax || 5) + 1;
     else if (oferta.tipo === 'primera') run.primeraX2 = true;
     else if (oferta.tipo === 'consumible') {
@@ -657,7 +677,7 @@
       run.consumibles.push({ ...oferta.item, precio: oferta.precio });
     }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
-    if (['vale', 'palo', 'impares', 'pares', 'niveles', 'favorita', 'apuesta', 'palofichas', 'interes', 'primera'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' || oferta.tipo === 'favorita' ? 'refran' : oferta.tipo, oferta.item.nombre);
+    if (['vale', 'palo', 'impares', 'pares', 'niveles', 'favorita', 'apuesta', 'palofichas', 'interes', 'primera', 'iman'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' || oferta.tipo === 'favorita' ? 'refran' : oferta.tipo, oferta.item.nombre);
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };

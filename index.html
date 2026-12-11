@@ -167,6 +167,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini .fam-t{position:absolute;right:8%;bottom:5%;font:800 34cqw/1 var(--ui);color:var(--mult)}.mini .fam-t.f{color:var(--fichas)}
 .nuevo-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ocre);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px #e3a83a40}
 .elegir.palos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.elegir.palos .btn{min-height:52px;padding:6px}.elegir.palos svg{width:30px;height:30px}
+.prueba-tag{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ocre);text-align:center;margin-top:-6px}
 .mini.recien{box-shadow:0 0 0 3px var(--ocre),0 0 14px #e3a83a88}
 .carta.comodin{box-shadow:inset 0 0 0 3px #9b55b8,0 3px 0 #0004}
 .carta.comodin::before{content:'★';position:absolute;right:6%;top:4%;z-index:2;font:700 18px/1 var(--ui);color:#9b55b8}
@@ -651,7 +652,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 6.5V19a2 2 0 0 0 2 2h9"/></symbol>
   <symbol id="i-descartar" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12.3-4.6M19 12a7 7 0 0 1-12.3 4.6"/><path d="M18 3.5v4.2h-4.2M6 20.5v-4.2h4.2"/></symbol>
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-padrino" viewBox="0 0 24 24"><path d="M4 12h11M12 8l4 4-4 4"/><text x="19" y="9" text-anchor="middle" font-size="9" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">×2</text></symbol><symbol id="i-imitador" viewBox="0 0 24 24"><rect x="3.5" y="5" width="10" height="13" rx="2"/><rect x="10.5" y="7" width="10" height="13" rx="2" stroke-dasharray="2 2"/></symbol><symbol id="i-tahur" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-cajon" viewBox="0 0 24 24"><path d="M4 8h16v11H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></symbol><symbol id="i-uno" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1</text></symbol><symbol id="i-toldo" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5z"/><path d="M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0"/><path d="M5 11v9h14v-9"/></symbol><symbol id="i-martillo" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5 4 17l3 3 8.5-8.5"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></symbol><symbol id="i-busca" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-bandoneon" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/><path d="M8 7l2 10 2-10 2 10 2-10"/></symbol><symbol id="i-ovillo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 5 10 11M9 4.8c3 3 6 8 6 14M4.5 13c4-1 9 0 13 3"/></symbol><symbol id="i-antifaz" viewBox="0 0 24 24"><path d="M3 10c2-2 5-2 9 0 4-2 7-2 9 0 0 4-2 6-5 6-2 0-3-2-4-2s-2 2-4 2c-3 0-5-2-5-6z"/><circle cx="8" cy="11.5" r="1.2"/><circle cx="16" cy="11.5" r="1.2"/></symbol><symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol><symbol id="i-acta" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11l6 6M15 11l-6 6"/></symbol><symbol id="i-monedax" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol><symbol id="i-velo" viewBox="0 0 24 24"><path d="M12 4c-5 0-7 4-7 8v8h14v-8c0-4-2-8-7-8z"/><path d="M9 13h6"/></symbol><symbol id="i-cuatro" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">4</text></symbol><symbol id="i-barco" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 15V4l6 8h-6"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="13" rx="2"/><path d="M5 16V5a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-fuego" viewBox="0 0 24 24"><path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-11 3 2 7 6 7 11 0 3-2 6-5 6z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.5S12 15 12 15s2.5 2 2.5 3.5S13.5 21 12 21z"/></symbol><symbol id="i-manomas" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="15" rx="2"/><path d="M18 9v8M14 13h8"/></symbol><symbol id="i-primera" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1º</text></symbol><symbol id="i-jefe" viewBox="0 0 24 24"><path d="M12 4.5v10" stroke-width="3.2"/><path d="M12 19.6v.2" stroke-width="3.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2" stroke-width="2.4"/></symbol><symbol id="i-galera" viewBox="0 0 24 24"><path d="M7.5 14.5V6.5C7.5 5 9.5 4 12 4s4.5 1 4.5 2.5v8"/><path d="M3 16c0-1.2 4-2 9-2s9 .8 9 2-4 3-9 3-9-1.8-9-3z"/><path d="M7.5 11.5h9"/></symbol>
+  <symbol id="i-padrino" viewBox="0 0 24 24"><path d="M4 12h11M12 8l4 4-4 4"/><text x="19" y="9" text-anchor="middle" font-size="9" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">×2</text></symbol><symbol id="i-imitador" viewBox="0 0 24 24"><rect x="3.5" y="5" width="10" height="13" rx="2"/><rect x="10.5" y="7" width="10" height="13" rx="2" stroke-dasharray="2 2"/></symbol><symbol id="i-tahur" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-cajon" viewBox="0 0 24 24"><path d="M4 8h16v11H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></symbol><symbol id="i-uno" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1</text></symbol><symbol id="i-toldo" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5z"/><path d="M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0"/><path d="M5 11v9h14v-9"/></symbol><symbol id="i-martillo" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5 4 17l3 3 8.5-8.5"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></symbol><symbol id="i-busca" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-bandoneon" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/><path d="M8 7l2 10 2-10 2 10 2-10"/></symbol><symbol id="i-ovillo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 5 10 11M9 4.8c3 3 6 8 6 14M4.5 13c4-1 9 0 13 3"/></symbol><symbol id="i-antifaz" viewBox="0 0 24 24"><path d="M3 10c2-2 5-2 9 0 4-2 7-2 9 0 0 4-2 6-5 6-2 0-3-2-4-2s-2 2-4 2c-3 0-5-2-5-6z"/><circle cx="8" cy="11.5" r="1.2"/><circle cx="16" cy="11.5" r="1.2"/></symbol><symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol><symbol id="i-acta" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11l6 6M15 11l-6 6"/></symbol><symbol id="i-monedax" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol><symbol id="i-velo" viewBox="0 0 24 24"><path d="M12 4c-5 0-7 4-7 8v8h14v-8c0-4-2-8-7-8z"/><path d="M9 13h6"/></symbol><symbol id="i-cuatro" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">4</text></symbol><symbol id="i-barco" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 15V4l6 8h-6"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="13" rx="2"/><path d="M5 16V5a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-fuego" viewBox="0 0 24 24"><path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-11 3 2 7 6 7 11 0 3-2 6-5 6z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.5S12 15 12 15s2.5 2 2.5 3.5S13.5 21 12 21z"/></symbol><symbol id="i-manomas" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="15" rx="2"/><path d="M18 9v8M14 13h8"/></symbol><symbol id="i-primera" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1º</text></symbol><symbol id="i-iman" viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></symbol>
+  <symbol id="i-jefe" viewBox="0 0 24 24"><path d="M12 4.5v10" stroke-width="3.2"/><path d="M12 19.6v.2" stroke-width="3.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2" stroke-width="2.4"/></symbol><symbol id="i-galera" viewBox="0 0 24 24"><path d="M7.5 14.5V6.5C7.5 5 9.5 4 12 4s4.5 1 4.5 2.5v8"/><path d="M3 16c0-1.2 4-2 9-2s9 .8 9 2-4 3-9 3-9-1.8-9-3z"/><path d="M7.5 11.5h9"/></symbol>
   <symbol id="i-escoba" viewBox="0 0 24 24"><path d="M17 3l-4.6 8.6"/><path d="M9.2 10.4l5.6 2.9-2.3 7.7c-3.4-.4-6.6-2.2-7.9-4.9z"/><path d="M8 17l2.5-4M11 19l2-5"/></symbol>
   <symbol id="i-corona" viewBox="0 0 24 24"><path d="M4 19h16M5 16 4 7l5 4 3-6 3 6 5-4-1 9z"/></symbol>
   <symbol id="i-vertical" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
@@ -705,7 +707,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   const PREMIO_RONDA = [3, 4, 5];
 
   const MONOS = [
-    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Común', precio: 4, desc: '+4 mult en cada Escoba' },
+    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Poco común', precio: 6, desc: '+12 mult en cada Escoba' },
     { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
     { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
     { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
@@ -968,7 +970,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
         case 'monaguillo': cartas.filter(c => c.palo === 'copas').forEach(c => add({ m: 3, en: c.id })); break;
         case 'manollena': resto.forEach(c => add({ m: 1, en: c.id, enMano: true })); break;
         case 'abuela': resto.forEach(c => add({ f: c.valor, en: c.id, enMano: true })); break;
-        case 'barrendero': if (tipo === 'escoba') add({ m: 4 }); break;
+        case 'barrendero': if (tipo === 'escoba') add({ m: 12 }); break;
         case 'gloton': if (run.glotonMult) add({ m: run.glotonMult }); break;
         case 'buscavidas': if (run.buscavidasMult) add({ m: run.buscavidasMult }); break;
         case 'equilibrista': if (new Set(cartas.map(c => c.palo)).size === 4) add({ x: 3, todas: true }); break;
@@ -1013,6 +1015,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     r.capturas--; r.bonoDescarte = 0; r.puntos += p.total;
     if (p.tipo === 'escoba') r.escobas++;
     run.usos = run.usos || {}; run.usos[p.tipo] = (run.usos[p.tipo] || 0) + 1;
+    run.usosPalo = run.usosPalo || {}; cartas.forEach(c => { run.usosPalo[c.palo] = (run.usosPalo[c.palo] || 0) + 1; });
     if (maldito(run, 'prestamista')) run.plata -= 1;
     run.plata += monedasDeCartas(run, cartas);
     if (p.tipo === 'escoba') run.glotonMult += veces(run, 'gloton');
@@ -1152,14 +1155,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   function tienda(run) {
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
-    shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
-    const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
+    // Con un Imán, los Monos de ese palo o jugada pesan 4 veces más.
+    const peso = c => atrae(run, afin(c)) ? 4 : 1;
+    for (let k = 0; k < 3 && libres.length; k++) {
+      const tot = libres.reduce((t, c) => t + peso(c), 0); let x = run.rand() * tot, i = 0;
+      while (i < libres.length - 1 && (x -= peso(libres[i])) >= 0) i++;
+      const c = libres.splice(i, 1)[0]; pool.push({ tipo: 'mono', item: c, precio: c.precio });
+    }
+    const imJ = (run.imanes || []).filter(m => m.jugada), imP = (run.imanes || []).filter(m => m.palo);
+    const jug = imJ.length && run.rand() < .7 ? imJ[Math.floor(run.rand() * imJ.length)].jugada : shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
     // Una carta: o mejora una de tu baraja, o se suma una nueva (siempre mejorada).
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
     if (run.rand() < .5) pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
     else {
-      const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
+      const palo = imP.length && run.rand() < .7 ? imP[Math.floor(run.rand() * imP.length)].palo : PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
       pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mej }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mej}: ${MEJORAS[mej]}` }, precio: 4 });
     }
     // Una mejora permanente al azar: de la partida (vale) o del mazo.
@@ -1170,6 +1180,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (run.descuento) { pool.forEach(o => { o.precio = Math.max(1, Math.ceil(o.precio / 2)); o.rebaja = true; }); run.descuento = false; }
     return pool;
   }
+
+  // Imanes: palo o jugada que un Mono favorece, y si alguno de tus imanes lo atrae.
+  const AFIN = { monaguillo: { palo: 'copas' }, usurero: { palo: 'oros' }, sietebello: { palo: 'oros' }, changarin: { jugada: 'pareja' }, dona: { jugada: 'pareja' }, mezquino: { jugada: 'pareja' }, barrendero: { jugada: 'escoba' }, gloton: { jugada: 'escoba' } };
+  const afin = m => m.fam || AFIN[m.id] || null;
+  const atrae = (run, f) => !!f && (run.imanes || []).some(i => (i.palo && i.palo === f.palo) || (i.jugada && i.jugada === f.jugada));
+  const SINGJ = { pareja: 'Parejas', terna: 'Ternas', cuaterna: 'Cuaternas', escoba: 'Escobas' };
 
   // ---------- Mejoras permanentes ----------
   const VALES = { capturas: '+1 Mano por ronda', descartes: '+1 Descarte por ronda', mano: '+1 carta en la mano', huecos: '+1 lugar para Monos', lugaresCons: '+1 lugar para consumibles' };
@@ -1185,7 +1201,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     const masUsada = (Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0] || ['terna'])[0];
     out.push({ tipo: 'favorita', item: { id: masUsada, nombre: `+2 ${JUGADAS[masUsada].nombre}`, desc: `Tu mano más jugada (${JUGADAS[masUsada].nombre}) sube dos rangos` }, precio: 6 });
     out.push({ tipo: 'apuesta', item: { id: 'apuesta', nombre: '+1 Descarte, −1 Mano', desc: '+1 Descarte y −1 Mano por ronda, para el resto de la partida' }, precio: 4 });
-    const pf = PALOS[Math.floor(run.rand() * PALOS.length)];
+    const imP = (run.imanes || []).filter(m => m.palo);
+    const pf = imP.length && run.rand() < .7 ? imP[0].palo : PALOS[Math.floor(run.rand() * PALOS.length)];
+    // Imán: lo que más jugás (palo o jugada) aparece más seguido en la tienda.
+    const masPalo = (Object.entries(run.usosPalo || {}).sort((a, b) => b[1] - a[1])[0] || [PALOS[Math.floor(run.rand() * 4)]])[0];
+    const im = run.rand() < .5 ? { palo: masPalo } : { jugada: masUsada };
+    if (!atrae(run, im)) out.push({ tipo: 'iman', item: { id: 'iman', ...im, nombre: im.palo ? `Imán de ${im.palo}` : `Imán de ${SINGJ[im.jugada]}`, desc: `Tu ${im.palo ? 'palo' : 'mano'} más jugado: los Monos y mejoras de ${im.palo || SINGJ[im.jugada]} salen mucho más seguido en la tienda` }, precio: 5 });
     if (run.rand() < 0.5) out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: pf, nombre: `${cap(pf)} +5 fichas`, desc: `Las cartas de ${pf} dan +5 fichas al jugarlas` }, precio: 6 });
     else out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: null, nombre: 'Un palo +5 fichas', desc: 'Elegí un palo: sus cartas dan +5 fichas al jugarlas' }, precio: 9 });
     out.push({ tipo: 'interes', item: { id: 'interes', nombre: 'Más ahorro', desc: `El interés llega hasta ${(run.interesMax || 5) + 1} monedas` }, precio: 7 });
@@ -1322,6 +1343,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       oferta.item.nombre = `${cap(pal)} +5 fichas`;
       run.paloFichas = run.paloFichas || {}; run.paloFichas[pal] = (run.paloFichas[pal] || 0) + 5;
     }
+    else if (oferta.tipo === 'iman') { run.imanes = run.imanes || []; run.imanes.push(oferta.item.palo ? { palo: oferta.item.palo } : { jugada: oferta.item.jugada }); }
     else if (oferta.tipo === 'interes') run.interesMax = (run.interesMax || 5) + 1;
     else if (oferta.tipo === 'primera') run.primeraX2 = true;
     else if (oferta.tipo === 'consumible') {
@@ -1330,7 +1352,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       run.consumibles.push({ ...oferta.item, precio: oferta.precio });
     }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
-    if (['vale', 'palo', 'impares', 'pares', 'niveles', 'favorita', 'apuesta', 'palofichas', 'interes', 'primera'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' || oferta.tipo === 'favorita' ? 'refran' : oferta.tipo, oferta.item.nombre);
+    if (['vale', 'palo', 'impares', 'pares', 'niveles', 'favorita', 'apuesta', 'palofichas', 'interes', 'primera', 'iman'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' || oferta.tipo === 'favorita' ? 'refran' : oferta.tipo, oferta.item.nombre);
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };
@@ -1470,7 +1492,10 @@ function anotarMano(cartas, p) {
   guardarStats();
 }
 // Logros: desbloquean Monos y Maldiciones nuevos.
+// Versión de prueba (?prueba): todo desbloqueado, sin guardar desbloqueos ni contar en las métricas.
+const PRUEBA = new URLSearchParams(location.search).has('prueba') || location.hash === '#todos';
 function logroOk(k) {
+  if (PRUEBA) return true;
   const gp = stats.ganadasPor || {};
   return { 'gana-rojo': !!gp.rojo, 'gana-verde': !!gp.verde, compra5: Object.values(stats.monos || {}).some(n => n >= 5), escoba7: !!stats.escoba7,
     nivel7: (stats.plazaMax || 0) >= 7, limpia5: (stats.limpiadas || 0) >= 5, gana1: (stats.ganadas || 0) >= 1 }[k] ?? true;
@@ -1484,6 +1509,7 @@ function marcarNuevos() {
   const d = b.querySelector('.nuevo-dot'); if (nuevos.length && !d) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot" aria-label="Nuevo desbloqueo"></span>'); else if (!nuevos.length && d) d.remove();
 }
 function revisarLogros() {
+  if (PRUEBA) return;
   const libres = [...Core.MONOS, ...Core.MALDICIONES].filter(x => x.logro && logroOk(x.logro));
   if (!yaLibres) { yaLibres = new Set(cargar('libres', libres.map(x => x.id))); }
   libres.filter(x => !yaLibres.has(x.id)).forEach((x, i) => setTimeout(() => { Sonido.fx.brillo(); toast((Core.MONOS.includes(x) ? mini('mono', x, { tag: 'span' }) : mini('mal', x, { tag: 'span' })) + `<span>Desbloqueaste: ${esc(x.nombre)}</span>`); }, i * 1800));
@@ -1500,7 +1526,7 @@ const BLOQUEA = { viuda: 'Sin reyes', comisario: 'Máximo 4 cartas', inflacion: 
 // Íconos de Monos y Maldiciones (en vez de la inicial).
 const ICO_MONO = { padrino: 'padrino', imitador: 'imitador', tahur: 'tahur', changarin: 'cajon', mezquino: 'candado', pibe: 'uno', tendera: 'toldo', rematador: 'martillo', coleccionista: 'lupa', buscavidas: 'busca', bandoneonista: 'bandoneon', abuela: 'ovillo', barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
 const ICO_MAL = { ladron: 'antifaz', tormenta: 'rayo', fiscal: 'acta', avaro: 'monedax', viuda: 'velo', comisario: 'cuatro', contrabandista: 'barco', cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
-const OBJ_ICO = { 'c-duplicar': 'copiar', 'c-quemar': 'fuego', 'c-mano': 'manomas', 'c-cambiomono': 'cambio', 'c-comodin': 'estrella', apuesta: 'balanza', palofichas: 'sube', interes: 'bolsa', primera: 'primera', 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-menos1': 'menos1', pares: 'corona', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
+const OBJ_ICO = { 'c-duplicar': 'copiar', 'c-quemar': 'fuego', 'c-mano': 'manomas', 'c-cambiomono': 'cambio', 'c-comodin': 'estrella', apuesta: 'balanza', palofichas: 'sube', iman: 'iman', interes: 'bolsa', primera: 'primera', 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-menos1': 'menos1', pares: 'corona', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
 
 /* ---------- Cartas ---------- */
 // Cortes del marco según el palo, como en los naipes españoles: oros 0, copas 1, espadas 2, bastos 3.
@@ -1829,11 +1855,12 @@ function volver() { const p = volverA.pop() || 'inicio'; ir(p, { atras: true });
 $$('[data-volver]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); volver(); });
 $$('[data-ir]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); ir(b.dataset.ir); });
 marcarNuevos();
+if (PRUEBA) document.getElementById('logo').insertAdjacentHTML('afterend', '<div class="prueba-tag">Versión de prueba · todo desbloqueado</div>');
 const vivo = t => { $('vivo').textContent = ''; setTimeout(() => $('vivo').textContent = t, 30); };
 
 /* ---------- Colección y desbloqueos ---------- */
 function desbloqueados() {
-  if (location.hash === '#todos') return Core.MAZOS.map(m => m.id);
+  if (PRUEBA) return Core.MAZOS.map(m => m.id);
   const v = cargar('mazos', []); return ['rojo', ...v.filter(x => x !== 'rojo')];
 }
 function desbloquearSiguiente(id) {
@@ -1944,7 +1971,7 @@ function contenidoTip(k, el) {
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
-      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', niveles: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', palo: 'Mejora del mazo', impares: 'Mejora del mazo', pares: 'Mejora del mazo', favorita: 'Sube una jugada', apuesta: 'Mejora fija', palofichas: 'Mejora del mazo', interes: 'Mejora fija', primera: 'Mejora fija', carta: 'Carta para tu baraja', consumible: 'Consumible · se usa una vez' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
+      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', niveles: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', palo: 'Mejora del mazo', impares: 'Mejora del mazo', pares: 'Mejora del mazo', favorita: 'Sube una jugada', apuesta: 'Mejora fija', palofichas: 'Mejora del mazo', iman: 'Mejora fija', interes: 'Mejora fija', primera: 'Mejora fija', carta: 'Carta para tu baraja', consumible: 'Consumible · se usa una vez' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
       let acc = '';
       if (o.vendida) acc = '';
       else if (run.plata < o.precio) acc = `<div class="acc"><button class="btn" disabled>Te falta ${plata(o.precio - run.plata)}</button></div>`;
@@ -2858,8 +2885,8 @@ function pintarColeccion() {
   if (pestana === 'datos') { $('vitrina').innerHTML = datosHTML(); return; }
   let items = '', cols = innerWidth > innerHeight ? 6 : 4;
   if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
-  if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
-  if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
+  if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
+  if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) || PRUEBA ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
   const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
   if (n > 30) cols = innerWidth > innerHeight ? 10 : 6;
   const filas = Math.ceil(n / cols);
@@ -2913,12 +2940,12 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 21:30' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 21:42' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
-  if (params.has('yo')) guardar('quien', 'Joaquín (interno)');
+  if (params.has('yo') || params.has('prueba')) guardar('quien', 'Joaquín (interno)');
   const al = () => Math.random().toString(36).slice(2, 10);
   let jugador = cargar('jugador', null); if (!jugador) { jugador = al(); guardar('jugador', jugador); }
   const sesion = al();
