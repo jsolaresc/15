@@ -34,7 +34,7 @@
   const MONOS = [
     { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Común', precio: 4, desc: '+4 mult en cada Escoba' },
     { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
-    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +2 mult' },
+    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
     { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
     { id: 'descartadora', nombre: 'La Descartadora', rareza: 'Poco común', precio: 6, desc: '+1 Descarte por ronda; cada Descarte da +10 fichas a la próxima mano' },
     { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al jugar' },
@@ -62,6 +62,27 @@
     { id: 'buscavidas', nombre: 'El Buscavidas', rareza: 'Poco común', precio: 6, desc: '+2 mult para siempre cada vez que vendés un Mono', escala: true, logro: 'compra5' },
     { id: 'bandoneonista', nombre: 'El Bandoneonista', rareza: 'Raro', precio: 8, desc: '+10 mult si todas las cartas de la mano son del mismo palo', logro: 'escoba7' },
     { id: 'abuela', nombre: 'La Abuela', rareza: 'Legendario', precio: 10, desc: 'Las cartas que te quedan en la mano suman su número como fichas', logro: 'nivel7' },
+    // Familias por palo y por jugada: +fichas, +mult y ×mult. Los de jugada se desbloquean jugándola muchas veces.
+    { id: 'cajero', nombre: 'El Cajero', rareza: 'Común', precio: 4, fam: { palo: 'oros', t: 'f', v: 12 } },
+    { id: 'cantinero', nombre: 'El Cantinero', rareza: 'Común', precio: 4, fam: { palo: 'copas', t: 'f', v: 12 } },
+    { id: 'herrero', nombre: 'El Herrero', rareza: 'Común', precio: 4, fam: { palo: 'espadas', t: 'f', v: 12 } },
+    { id: 'lenador', nombre: 'El Leñador', rareza: 'Común', precio: 4, fam: { palo: 'bastos', t: 'f', v: 12 } },
+    { id: 'joyero', nombre: 'El Joyero', rareza: 'Poco común', precio: 5, fam: { palo: 'oros', t: 'm', v: 3 } },
+    { id: 'guapo', nombre: 'El Guapo', rareza: 'Poco común', precio: 5, fam: { palo: 'espadas', t: 'm', v: 3 } },
+    { id: 'pastor', nombre: 'El Pastor', rareza: 'Poco común', precio: 5, fam: { palo: 'bastos', t: 'm', v: 3 } },
+    { id: 'banquero', nombre: 'El Banquero', rareza: 'Raro', precio: 8, fam: { palo: 'oros', t: 'x', v: 2 } },
+    { id: 'bodeguero', nombre: 'El Bodeguero', rareza: 'Raro', precio: 8, fam: { palo: 'copas', t: 'x', v: 2 } },
+    { id: 'compadrito', nombre: 'El Compadrito', rareza: 'Raro', precio: 8, fam: { palo: 'espadas', t: 'x', v: 2 } },
+    { id: 'gaucho', nombre: 'El Gaucho', rareza: 'Raro', precio: 8, fam: { palo: 'bastos', t: 'x', v: 2 } },
+    { id: 'comadre', nombre: 'La Comadre', rareza: 'Común', precio: 4, fam: { jugada: 'terna', t: 'f', v: 40 } },
+    { id: 'cuatrero', nombre: 'El Cuatrero', rareza: 'Común', precio: 4, fam: { jugada: 'cuaterna', t: 'f', v: 50 } },
+    { id: 'escobero', nombre: 'El Escobero', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
+    { id: 'novios', nombre: 'Los Novios', rareza: 'Poco común', precio: 6, fam: { jugada: 'pareja', t: 'm', v: 6 }, logro: 'jug:pareja:15' },
+    { id: 'payador', nombre: 'El Payador', rareza: 'Poco común', precio: 6, fam: { jugada: 'terna', t: 'm', v: 8 }, logro: 'jug:terna:15' },
+    { id: 'murga', nombre: 'La Murga', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
+    { id: 'milonga', nombre: 'La Milonga', rareza: 'Raro', precio: 8, fam: { jugada: 'terna', t: 'x', v: 3 }, logro: 'jug:terna:30' },
+    { id: 'cuarteto', nombre: 'El Cuarteto', rareza: 'Raro', precio: 8, fam: { jugada: 'cuaterna', t: 'x', v: 3 }, logro: 'jug:cuaterna:20' },
+    { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 2 }, logro: 'jug:escoba:10' },
   ];
   // Cómo se desbloquea cada Mono o Maldición bloqueado (la interfaz lleva la cuenta).
   const LOGROS = {
@@ -73,6 +94,15 @@
     limpia5: 'Quitá 5 Maldiciones',
     gana1: 'Aparece después de tu primera partida ganada',
   };
+
+  const SING = { oros: 'oro', copas: 'copa', espadas: 'espada', bastos: 'basto' };
+  const NOMJ = { pareja: 'Pareja', terna: 'Terna', cuaterna: 'Cuaterna', escoba: 'Escoba' };
+  MONOS.forEach(m => {
+    const f = m.fam; if (!f) return;
+    if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} jugado` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} jugado` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
+    else m.desc = (f.t === 'f' ? `+${f.v} fichas` : f.t === 'm' ? `+${f.v} mult` : `x${f.v} mult`) + ` si la mano es ${f.jugada === 'escoba' ? 'una Escoba' : 'una ' + NOMJ[f.jugada]}`;
+    if (m.logro) { const [, j, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} ${j === 'escoba' ? 'Escobas' : NOMJ[j] + 's'} (en todas tus partidas)`; }
+  });
 
   const MALDICIONES = [
     { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
@@ -262,7 +292,7 @@
         case 'contable': add({ f: 3 * cartas.length }); break;
         case 'patron': figs.forEach(c => add({ f: 15, en: c.id })); break;
         case 'caballerizo': figs.forEach(c => add({ m: 4, en: c.id })); break;
-        case 'monaguillo': cartas.filter(c => c.palo === 'copas').forEach(c => add({ m: 2, en: c.id })); break;
+        case 'monaguillo': cartas.filter(c => c.palo === 'copas').forEach(c => add({ m: 3, en: c.id })); break;
         case 'manollena': resto.forEach(c => add({ m: 1, en: c.id, enMano: true })); break;
         case 'abuela': resto.forEach(c => add({ f: c.valor, en: c.id, enMano: true })); break;
         case 'barrendero': if (tipo === 'escoba') add({ m: 4 }); break;
@@ -279,6 +309,12 @@
         case 'rematador': if (r.capturas === 1) add({ x: 3 }); break;
         case 'coleccionista': { const n = run.baraja.filter(c => c.mejora).length; if (n) add({ m: n }); break; }
         case 'bandoneonista': if (mismoPalo) add({ m: 10, todas: true }); break;
+        default: {
+          const f = (MONOS.find(x => x.id === e.id) || {}).fam; if (!f) break;
+          const k = f.t === 'f' ? 'f' : f.t === 'm' ? 'm' : 'x';
+          if (f.palo) { const cs = cartas.filter(c => c.palo === f.palo); if (f.t === 'x') { if (cs.length >= 2) add({ x: f.v, todas: true }); } else cs.forEach(c => add({ [k]: f.v, en: c.id })); }
+          else if (f.jugada === tipo) add({ [k]: f.v });
+        }
       }
     }
     const rec = recuento(run, r.capturadas.concat(cartas), r.escobas + (tipo === 'escoba' ? 1 : 0));
@@ -477,7 +513,8 @@
     out.push({ tipo: 'favorita', item: { id: masUsada, nombre: `+2 ${JUGADAS[masUsada].nombre}`, desc: `Tu mano más jugada (${JUGADAS[masUsada].nombre}) sube dos rangos` }, precio: 6 });
     out.push({ tipo: 'apuesta', item: { id: 'apuesta', nombre: '+1 Descarte, −1 Mano', desc: '+1 Descarte y −1 Mano por ronda, para el resto de la partida' }, precio: 4 });
     const pf = PALOS[Math.floor(run.rand() * PALOS.length)];
-    out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: pf, nombre: `${cap(pf)} +5 fichas`, desc: `Las cartas de ${pf} dan +5 fichas al jugarlas` }, precio: 6 });
+    if (run.rand() < 0.5) out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: pf, nombre: `${cap(pf)} +5 fichas`, desc: `Las cartas de ${pf} dan +5 fichas al jugarlas` }, precio: 6 });
+    else out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: null, nombre: 'Un palo +5 fichas', desc: 'Elegí un palo: sus cartas dan +5 fichas al jugarlas' }, precio: 9 });
     out.push({ tipo: 'interes', item: { id: 'interes', nombre: 'Más ahorro', desc: `El interés llega hasta ${(run.interesMax || 5) + 1} monedas` }, precio: 7 });
     if (!run.primeraX2) out.push({ tipo: 'primera', item: { id: 'primera', nombre: 'Primera Mano x2', desc: 'La primera Mano de cada ronda da x2 mult' }, precio: 8 });
     return out;
@@ -607,7 +644,11 @@
     else if (oferta.tipo === 'niveles') run.niveles[oferta.item.id] += 3;
     else if (oferta.tipo === 'favorita') run.niveles[oferta.item.id] += 2;
     else if (oferta.tipo === 'apuesta') { run.vales.descartes++; run.vales.capturas--; }
-    else if (oferta.tipo === 'palofichas') { run.paloFichas = run.paloFichas || {}; run.paloFichas[oferta.item.palo] = (run.paloFichas[oferta.item.palo] || 0) + 5; }
+    else if (oferta.tipo === 'palofichas') {
+      const pal = oferta.item.palo || extra; if (!PALOS.includes(pal)) return { error: 'Elegí un palo' };
+      oferta.item.nombre = `${cap(pal)} +5 fichas`;
+      run.paloFichas = run.paloFichas || {}; run.paloFichas[pal] = (run.paloFichas[pal] || 0) + 5;
+    }
     else if (oferta.tipo === 'interes') run.interesMax = (run.interesMax || 5) + 1;
     else if (oferta.tipo === 'primera') run.primeraX2 = true;
     else if (oferta.tipo === 'consumible') {
