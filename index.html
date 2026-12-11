@@ -364,8 +364,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .par{display:flex;gap:18px;justify-content:center;align-items:flex-start}
 .par>div{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 14px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
 .par .mini{--mw:74px}
-.jefe-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:#0000000f;font:700 14px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
-.jefe-chip .mini{--mw:26px;box-shadow:none}
+.jefe-chip{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:10px;background:#0000000f;font:700 14px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
+.jefe-chip .mini{--mw:22px;box-shadow:none;border-radius:4px}
+.rondas svg{margin-inline:-5px}.papel .rondas svg{margin-inline:-6px}
 .jefe-chip.ahora{background:#e05a4a22;color:#9b2d20}
 .jefe-chip[aria-expanded=true]{box-shadow:0 0 0 2px var(--ocre)}
 #saltar svg{width:20px;height:20px}
@@ -1915,7 +1916,7 @@ function previaRonda() {
     <button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
     <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${num(obj)}</div>
-    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">${ico('info')}Saltar</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Plaza ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
+    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Plaza ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); Core.empezarRonda(run); sel = new Set();
     run.maldiciones.forEach(id => coleccionar('maldiciones', id));
@@ -2606,7 +2607,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 06:09' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 06:21' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
