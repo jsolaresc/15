@@ -119,6 +119,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pie-pasos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:min(100%,360px);margin:0 auto}
 .pie-pasos .btn{min-width:0}
 #ayuda,#carrusel{touch-action:pan-y}
+#ayTuto{min-height:40px;font-size:16px;padding:0 14px;margin-right:10px}
 /* el botón queda por encima del adorno central del marco */
 .pie-marco{padding:14px 0 calc(64px * var(--s-marco,1))}
 #mazos,#ayuda,#tienda{--s-marco:1}@media (max-height:600px){#mazos,#ayuda,#tienda{--s-marco:.6}}
@@ -160,7 +161,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini.mono .banda{position:absolute;inset:0 0 auto;height:14%}
 .mini.mono .ini{color:var(--tinta)}
 .mini.mal{background:#3b0f0c;color:#ffb3a5;box-shadow:inset 0 0 0 2px #e05a4a66,0 2px 0 #0005}
-.mini.mal .ojo{position:absolute;left:50%;bottom:9%;width:44%;transform:translateX(-50%);stroke:#e05a4a;fill:none;stroke-width:2.4}
+.mini .glifo{position:absolute;left:50%;top:55%;width:60%;height:auto;transform:translate(-50%,-50%);stroke-width:1.7}
+.mini.mal .glifo{top:50%;color:#ff9c8c}
+.mini.cons{background:#22170a;color:var(--dorado1);box-shadow:inset 0 0 0 1.5px var(--dorado2),0 2px 0 #0005;border-radius:50%/34%}
+.mini.cons svg.i{position:absolute;left:50%;top:50%;width:56%;height:auto;transform:translate(-50%,-50%);stroke-width:1.8}
+.mini.vacio.cons{border-radius:50%/34%}
 .mini.obj{background:var(--papel2);color:var(--tinta)}
 .mini.obj svg.i{position:absolute;left:50%;top:50%;width:56%;height:auto;transform:translate(-50%,-50%);stroke-width:1.7}
 .mini.prom{background:var(--ocre);color:#2a1a02}
@@ -210,6 +215,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .cuenta.lleno{color:var(--ocre)}
 .maldic{margin-left:auto;display:flex;align-items:center}
 .maldic .mini+.mini{margin-left:calc(var(--mw) * -.45)}
+.fila-rec{display:flex;align-items:center;gap:8px}
+.consum{margin-left:auto;--mw:clamp(30px,9vw,42px)}
 .rec{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 6px;border-radius:10px;min-height:36px}
 .rec span{position:relative;overflow:hidden;display:grid;place-items:center;width:30px;height:28px;border-radius:7px;background:#00000040;color:#ffffffa6;font:700 14px/1 var(--num)}
 .rec span::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--p,0%);background:var(--ocre);opacity:.55;transition:height .35s;z-index:0}
@@ -277,8 +284,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ordenar button:not([aria-pressed=true]) svg{opacity:.75;filter:grayscale(1) brightness(1.6)}
 
 /* tutorial: oscurece todo menos lo que explica */
-#foco{position:fixed;z-index:15;pointer-events:none;border-radius:16px;box-shadow:0 0 0 200vmax #000000b8,0 0 0 2px var(--dorado1);transition:left .3s,top .3s,width .3s,height .3s}
-.guia{position:fixed;z-index:16;left:50%;transform:translateX(-50%);width:min(92vw,400px);padding:14px 14px 12px;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:0 14px 40px #000c;font:600 17px/1.3 var(--ui);transition:top .3s}
+#foco{position:fixed;z-index:21;pointer-events:none;border-radius:16px;box-shadow:0 0 0 200vmax #000000b8,0 0 0 2px var(--dorado1);transition:left .3s,top .3s,width .3s,height .3s}
+.guia{position:fixed;z-index:22;left:50%;transform:translateX(-50%);width:min(92vw,400px);padding:14px 14px 12px;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:0 14px 40px #000c;font:600 17px/1.3 var(--ui);transition:top .3s}
 .guia p{margin:0 0 10px}
 .guia-b{display:flex;align-items:center;gap:10px}
 .guia .saltar{flex:1;text-align:left;font:700 13px var(--cond);color:var(--tinta2);text-decoration:underline;min-height:40px}
@@ -396,7 +403,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ofertas .estante.monos{padding-bottom:clamp(12px,3cqh,24px);border-bottom:1px solid #f3ead61f}
 .oferta .carta{width:var(--mw)}
 .oferta .carta .mej{pointer-events:none}
-.oferta{display:flex;flex-direction:column;align-items:center;gap:6px}
+.oferta{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
+/* oferta destacada: brillo que recorre la carta y cartelito arriba */
+.oferta.destacado>.mini,.oferta.destacado>.carta{box-shadow:0 0 0 2px var(--dorado1),0 0 18px #f1cf7f88;animation:latido 2.2s ease-in-out infinite}
+.oferta.destacado>.mini::after,.oferta.destacado>.carta::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 62%) -150% 0/250% 100% no-repeat;animation:reluce 2.2s ease-in-out infinite}
+@keyframes reluce{60%,100%{background-position:150% 0}}
+@keyframes latido{50%{box-shadow:0 0 0 2px var(--dorado1),0 0 26px #f1cf7fbb}}
+.chip-dest{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;font:700 11px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 2px 6px #0007}
 .precio{font:400 18px/1 var(--num);color:var(--papel);display:flex;align-items:center}
 .oferta.vendida .mini,.oferta.vendida .carta{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
@@ -522,7 +535,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <div class="slots" id="monos"></div><span class="cuenta" id="cMonos">0/5</span>
       <div class="maldic" id="maldiciones"></div>
     </div>
-    <button class="rec" id="rec" data-tip="rec"></button>
+    <div class="fila-rec"><button class="rec" id="rec" data-tip="rec"></button><div class="slots consum" id="consum" aria-label="Consumibles"></div></div>
   </div>
   <div class="centro" id="centro">
     <div class="zona" id="zona"></div>
@@ -550,7 +563,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="ayuda" class="pantalla oscuro hide" aria-label="Cómo jugar" aria-roledescription="carrusel">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><span class="total" id="pasoN"></span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="btn" id="ayTuto">Jugar tutorial</button><span class="total" id="pasoN"></span></div>
   <div class="paso" id="paso" aria-live="polite"></div>
   <div class="puntos" id="pasoPuntos" style="padding:6px 0 12px"></div>
   <div class="pie pie-marco pie-pasos"><button class="btn" id="pasoAnt">Anterior</button><button class="btn main" id="pasoSig">Siguiente</button></div>
@@ -601,6 +614,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-sube" viewBox="0 0 24 24"><path d="M4 18l6-6 4 4 6-7"/><path d="M15 9h5v5"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-sonido" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-contable" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16"/><circle cx="8" cy="9.5" r="1.5"/><circle cx="13" cy="9.5" r="1.5"/><circle cx="10" cy="14.5" r="1.5"/><circle cx="16" cy="14.5" r="1.5"/></symbol><symbol id="i-copa" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z"/><path d="M12 12v6M8 20h8"/></symbol><symbol id="i-abanico-c" viewBox="0 0 24 24"><rect x="10" y="4" width="7" height="11" rx="1.2" transform="rotate(16 12 16)"/><rect x="7" y="4" width="7" height="11" rx="1.2" transform="rotate(-16 12 16)"/><path d="M6 20c3 1.5 9 1.5 12 0"/></symbol><symbol id="i-balanza" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-3 6h6zM19 7l-3 6h6z"/></symbol><symbol id="i-anteojos" viewBox="0 0 24 24"><circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13 2.5 8M20.5 13l1-5"/></symbol><symbol id="i-herradura" viewBox="0 0 24 24"><path d="M7 20v-8a5 5 0 0 1 10 0v8"/><path d="M5 20h4M15 20h4"/></symbol><symbol id="i-cubiertos" viewBox="0 0 24 24"><path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18"/><path d="M18 21V3c-2.2 1-3.5 4-3.5 8H18"/></symbol><symbol id="i-siete" viewBox="0 0 24 24"><path d="M6 5h9l-5 15"/><path d="M19 3v5M16.5 5.5h5"/></symbol><symbol id="i-abanico" viewBox="0 0 24 24"><path d="M12 20 4 9a10 10 0 0 1 16 0z"/><path d="M12 20 9 5.5M12 20l3-14.5"/></symbol><symbol id="i-corte" viewBox="0 0 24 24"><path d="M6 8 5 3l3.5 2.5L12 2l3.5 3.5L19 3l-1 5z"/><text x="12" y="21.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">5</text></symbol><symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M12 8v6M9.5 11h5"/></symbol><symbol id="i-margen" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">±1</text></symbol><symbol id="i-cruz" viewBox="0 0 24 24"><path d="M12 3v18M6.5 8.5h11"/></symbol><symbol id="i-reto" viewBox="0 0 24 24"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path d="M12 8v3M12 13.2v.3"/></symbol><symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z"/></symbol><symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4M12 3v2"/></symbol><symbol id="i-deuda" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M10 7.5v5M18 13v8M15 18l3 3 3-3"/></symbol><symbol id="i-nube" viewBox="0 0 24 24"><path d="M6.5 13a4 4 0 0 1 .8-7.9 5 5 0 0 1 9.4 1.1A3.5 3.5 0 0 1 17 13z"/><path d="M4 17h16M7 21h10"/></symbol><symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol><symbol id="i-veinte" viewBox="0 0 24 24"><text x="10" y="18" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">20</text><path d="M19 10V3M16.5 5.5 19 3l2.5 2.5"/></symbol><symbol id="i-pincel" viewBox="0 0 24 24"><path d="M14 4l6 6-7.5 7.5-6-6z"/><path d="M6.5 11.5 4 19l7.5-2.5"/></symbol><symbol id="i-mas1" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="13" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">+1</text></symbol><symbol id="i-cambio" viewBox="0 0 24 24"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></symbol><symbol id="i-cambio-jefe" viewBox="0 0 24 24"><path d="M5 15h14M7 15V7.5C7 6 8 5 9.5 5h5C16 5 17 6 17 7.5V15"/><path d="M4 19h16"/><path d="M14 10.5h-4l1.3-1.3M10 12h4l-1.3 1.3"/></symbol>
   <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 
@@ -639,7 +653,10 @@ let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}))
 const MAZO_CORTO = { rojo: 'Clásico', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
 const BLOQUEA = { inflacion: 'Tiene que sumar 20', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
-const OBJ_ICO = { refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
+// Íconos de Monos y Maldiciones (en vez de la inicial).
+const ICO_MONO = { barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
+const ICO_MAL = { cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
+const OBJ_ICO = { 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
 
 /* ---------- Cartas ---------- */
 // Cortes del marco según el palo, como en los naipes españoles: oros 0, copas 1, espadas 2, bastos 3.
@@ -694,12 +711,12 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '' } = {}
   const l = label ? ` aria-label="${esc(label)}"` : '';
   if (tipo === 'vacio') return `<span class="mini vacio" aria-hidden="true"></span>`;
   if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">?</span></${tag}>`;
-  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}><span class="banda r-${RAREZA[x.rareza]}"></span><span class="ini">${esc(inicial(x.nombre))}</span></${tag}>`; }
-  if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}><span class="ini">${esc(inicial(x.nombre))}</span><svg class="ojo" viewBox="0 0 24 24"><use href="#i-ojo"/></svg></${tag}>`; }
+  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}><span class="banda r-${RAREZA[x.rareza]}"></span>${a ? '' : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
+  if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}>${a ? '' : ICO_MAL[x.id] ? ico(ICO_MAL[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mazo') { const a = arte('mazo-' + x.id); return `<${tag} class="mini dorso ${a ? 'img' : ''}"${t}${l} style="--dorso:${x.color};--dorso-img:url('${a || ''}')" ${extra}></${tag}>`; }
   const a = arte((tipo === 'prom' ? 'premio-' : 'objeto-') + x.id);
   // Subir una jugada no tiene nombre: la carta dice +1 y cuántas cartas lleva la jugada.
-  const cuerpo = x.id === 'refran' && x.jugada ? `<span class="mas1">+1</span><span class="cuantas">${Core.JUGADAS[x.jugada].cartas}</span>` : ico(OBJ_ICO[x.id] || 'estampa');
+  const cuerpo = x.id === 'refran' && x.jugada ? `<span class="mas1">+${x.n || 1}</span><span class="cuantas">${Core.JUGADAS[x.jugada].cartas}</span>` : ico(OBJ_ICO[x.id] || 'estampa');
   return `<${tag} class="mini ${tipo} ${a ? 'conarte' : ''}"${t}${l}${fondo(a)} ${extra}>${cuerpo}</${tag}>`;
 }
 const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc}`;
@@ -768,6 +785,8 @@ const Sonido = (() => {
       nota(hz(45), t, .35, { tipo: 'sine', vol: .18 + Math.min(.2, k * .1) });
       notas.forEach((m, i) => nota(hz(m), t + i * .025, .5 + k * .3, { vol: .05 + Math.min(.08, k * .04), corte: 1800 + k * 2500 }));
       if (k > .8) ruido(t, .6 + Math.min(.8, k * .3), { vol: Math.min(.18, .05 * k), f: 7000, f2: 3000, q: .4 }); },
+    // Brillo: campanitas agudas que suben, para lo raro o recomendado.
+    brillo: () => { const t = ahora(); [88, 92, 95, 100, 104].forEach((m, i) => nota(hz(m), t + i * .045, .35, { tipo: 'sine', vol: .06 })); ruido(t + .05, .35, { vol: .04, f: 9000, f2: 6000, q: .6 }); },
     moneda: () => { const t = ahora(); nota(1760, t, .12, { tipo: 'sine', vol: .12 }); nota(2349, t + .07, .25, { tipo: 'sine', vol: .1 }); },
     ganar: () => { const t = ahora(); [69, 73, 76, 81].forEach((m, i) => nota(hz(m), t + i * .09, .45, { vol: .15 })); },
     perder: () => { const t = ahora(); [64, 60, 57, 52].forEach((m, i) => nota(hz(m), t + i * .14, .5, { vol: .13, corte: 1500 })); },
@@ -943,6 +962,12 @@ function contenidoTip(k, el) {
       const J = Core.JUGADAS[arg], b = Core.base(run, arg);
       return cab(J.nombre, `${J.cartas} cartas · Nivel ${b.lvl + 1}`, `${b.fichas} fichas × ${b.mult} mult. Cada +1 suma +${b.upF} fichas y +${b.upM} mult.`);
     }
+    case 'cons': {
+      const it = (run.consumibles || [])[+arg]; if (!it) return '';
+      const cartas = pantalla === 'juego' && run.r ? run.r.mano.filter(c => sel.has(c.id)) : [];
+      const traba = Core.trabaConsumible(run, it, cartas);
+      return cab(it.nombre, 'Consumible · se usa una vez', it.desc) + `<div class="acc"><button class="btn ${traba ? '' : 'main'}" ${traba ? 'disabled' : `data-acc="usar:${arg}"`}>${traba ? esc(traba) : 'Usar'}</button></div>`;
+    }
     case 'mal': {
       const m = MAL(arg); let acc = '';
       if (pantalla === 'tienda' && run && run.limpieza && run.maldiciones.includes(arg)) {
@@ -956,7 +981,7 @@ function contenidoTip(k, el) {
     case 'jefe': { const m = MAL(arg); return cab(m.nombre, 'Jefe', m.desc); }
     case 'saltar': { const p = run.promesaActual.p;
       if (!p) return '';
-      return `<div class="tip-prom">${mini('prom', { id: p.id, jugada: p.jugada }, { label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc)}</div></div><div class="acc"><button class="btn main" data-acc="saltar">Saltar y cobrar</button></div>`; }
+      return `<div class="tip-prom">${premioMini(p, { tag: 'span', label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc + '. No jugás esta ronda.')}</div></div><div class="acc"><button class="btn main" data-acc="saltar">Saltar y cobrar</button></div>`; }
     case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Ronda 1, Ronda 2 y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
@@ -965,10 +990,11 @@ function contenidoTip(k, el) {
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
-      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', carta: 'Carta para tu baraja' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
+      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', niveles: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', palo: 'Mejora del mazo', impares: 'Mejora del mazo', carta: 'Carta para tu baraja', consumible: 'Consumible · se usa una vez' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
       let acc = '';
       if (o.vendida) acc = '';
       else if (run.plata < o.precio) acc = `<div class="acc"><button class="btn" disabled>Te falta ${plata(o.precio - run.plata)}</button></div>`;
+      else if (o.tipo === 'consumible' && (run.consumibles || []).length >= Core.LUGARES_CONSUMIBLE) acc = `<div class="acc"><button class="btn" disabled>Sin lugar (${Core.LUGARES_CONSUMIBLE}/${Core.LUGARES_CONSUMIBLE})</button></div>`;
       else if (o.tipo === 'mono' && run.monos.length >= run.huecos) acc = `<div class="acc"><button class="btn" disabled>Sin lugar (${run.monos.length}/${run.huecos})</button></div>`;
       else if (o.tipo === 'limpieza') acc = run.maldiciones.length ? `<div class="elegir">${run.maldiciones.map(id => mini('mal', MAL(id), { label: 'Quitar ' + MAL(id).nombre, extra: `data-acc="limpiar:${arg}:${id}"` })).join('')}</div>` : `<div class="acc"><button class="btn" disabled>Sin Maldiciones</button></div>`;
       else acc = `<div class="acc"><button class="btn main" data-acc="comprar:${arg}">Comprar · ${plata(o.precio)}</button></div>`;
@@ -999,6 +1025,14 @@ function accionTip(a, btn) {
     if (pantalla === 'tienda') pintarTienda(); else { pintar(); }
     return;
   }
+  if (k === 'usar') {
+    const cartas = pantalla === 'juego' && run.r ? run.r.mano.filter(c => sel.has(c.id)) : [];
+    const it = run.consumibles[+i], res = Core.usarConsumible(run, +i, cartas);
+    if (res.error) { Sonido.fx.error(); return; }
+    Sonido.fx.brillo(); vibrar(12); vivo(`Usaste ${it.nombre}`); cerrarTip();
+    if (pantalla === 'tienda') pintarTienda(); else pintar();
+    return;
+  }
   if (k === 'limpiar') {
     // Segundo toque para confirmar: así no se quita una Maldición sin querer.
     if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Quitarla por ${plata(run.limpieza.precio)}?`; return; }
@@ -1014,6 +1048,7 @@ function accionTip(a, btn) {
     if (o.tipo === 'mono') coleccionar('monos', o.item.id);
     vivo(`Compraste ${o.item.nombre}`);
     cerrarTip(); pintarTienda();
+    if (guia && guia.tienda && guia.paso === 't_ofertas') guiaPaso('t_tuyos');
   }
 }
 
@@ -1022,7 +1057,7 @@ const ICO_REC = { sietes: '7', cartas: '15', escobas: ico('escoba'), figuras: ic
 function progresoRec() {
   const r = run.r, cs = r.capturadas;
   const sietes = cs.filter(c => c.valor === 7).length + (Core.tiene(run, 'sietebello') && cs.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
-  const figuras = cs.filter(c => c.valor >= 8).length;
+  const figuras = cs.filter(c => Core.esFigura(run, c)).length;
   const rec = Core.recuento(run, cs, r.escobas);
   return { rec, metas: [
     { k: 'sietes', n: sietes, de: 3, txt: 'Sietes' },
@@ -1123,6 +1158,8 @@ function rondasHTML(ronda) {
   return [0, 1, 2].map(i => i < 2 ? `<i class="${i < ronda ? 'hecha' : i === ronda ? 'ahora' : ''}"></i>` : `<svg class="i ${ronda === 2 ? 'ahora' : ''}" viewBox="0 0 24 24"><use href="#i-galera"/></svg>`).join('');
 }
 
+// El premio por saltar, con su propia carta: si es un Mono, ese Mono.
+function premioMini(p, opts) { return p.mono ? mini('mono', p.mono, opts) : mini('prom', { id: p.id, jugada: p.jugada }, opts); }
 function previaRonda() {
   ir('juego', { atras: true });
   Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego');
@@ -1138,6 +1175,7 @@ function previaRonda() {
     <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${num(obj)}</div>
     <div class="par">
       <div>${mini('mal', jefe, { tip: 'jefe:' + jefe.id, label: `Jefe: ${jefe.nombre}. ${jefe.desc}` })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></div>
+      ${prom ? `<div id="premio">${premioMini(prom, { tip: 'saltar', label: `Premio por saltar: ${prom.nombre}` })}<span>Si saltás</span></div>` : ''}
     </div>
     <div class="botones">${prom ? '<button class="btn sec" id="saltar" data-tip="saltar" aria-haspopup="dialog">Saltar</button>' : ''}<button class="btn main" id="go">Jugar</button></div>`, `Plaza ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
@@ -1146,6 +1184,7 @@ function previaRonda() {
     Sonido.fx.barajar(); Sonido.fx.robar(run.r.mano.length, .8); pintar();
     if (run.plaza === 1 && run.ronda === 0) guiaEmpezar();
   };
+  if (prom && !aj.tutoSaltar && (run.plaza > 1 || run.ronda > 0)) { guia = { paso: 'saltar', previa: true }; guiaPintar(); }
 }
 
 // Orden de la mano: por número, por palo o a mano (arrastrando).
@@ -1217,25 +1256,28 @@ const GUIA = {
   intro: { txt: 'Sumá puntos hasta llegar al objetivo de la ronda.', foco: ['.marcador'], sig: 'Siguiente' },
   elegir: { txt: 'Tocá las cartas que se mueven: suman 15.', foco: ['#mano'] },
   jugar: { txt: '¡Suman 15! Ahora tocá Jugar mano.', foco: ['#btnCap'] },
-  descartar: { txt: 'Si una carta no te sirve, elegila y Descartá. Más cartas jugadas, más puntos.', foco: ['#btnDes'], sig: 'Siguiente' },
+  descartar: { txt: 'Ahora descartá: elegí la carta que se mueve y tocá Descartar. Cambia por otra del mazo.', foco: ['#mano', '#btnDes'] },
   meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos: el número en Jugar mano te dice cuántas quedan. ¡Suerte!', foco: ['.marcador'], sig: 'Jugar' },
-  t_ofertas: { txt: 'Con las monedas comprás Monos y mejoras. Tocá una para ver qué hace.', foco: ['#ofertas'], sig: 'Siguiente' },
-  t_tuyos: { txt: 'Acá están tus Monos. Si un Jefe te deja una Maldición, tocala acá para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
-  t_seguir: { txt: 'Renová las ofertas o seguí a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
+  t_ofertas: { txt: 'Comprá algo para mejorar: tocá una oferta y después Comprar. La que brilla es la que más te conviene.', foco: ['#ofertas'] },
+  t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, tocala acá para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
+  t_seguir: { txt: 'Barajar cambia las ofertas por monedas. Seguir te lleva a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
+  saltar: { txt: 'Podés Saltar esta ronda: no la jugás y te llevás este premio. Tocalo para verlo. Al Jefe no se lo puede saltar.', foco: ['#premio', '#saltar'], sig: 'Entendido' },
 };
-const SIG_GUIA = { intro: 'elegir', descartar: 'meta', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null };
+const SIG_GUIA = { intro: 'elegir', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
 function guiaEmpezar() { if (aj.tutorial || !run || !run.r) return; guia = { paso: 'intro' }; guiaPintar(); }
 function guiaTienda() { if (aj.tutoTienda) return; guia = { paso: 't_ofertas', tienda: true }; guiaPintar(); }
 function guiaTerminar() {
-  if (guia && guia.tienda) aj.tutoTienda = true; else aj.tutorial = true;
+  if (guia && guia.tienda) aj.tutoTienda = true; else if (guia && guia.previa) aj.tutoSaltar = true; else aj.tutorial = true;
   guia = null; guardarAj(); guiaPintar();
 }
 function guiaPaso(p) { if (!guia) return; guia.paso = p; guiaPintar(); }
 function guiaPintar() {
   $$('.pista').forEach(el => el.classList.remove('pista'));
-  const ver = guia && run && (guia.tienda ? pantalla === 'tienda' : pantalla === 'juego' && run.r) && guia.paso !== 'cuenta';
+  const hojaAbierta = !$('hoja').classList.contains('hide');
+  const ver = guia && run && guia.paso !== 'cuenta' && (guia.previa ? hojaAbierta && !!$('premio') : !hojaAbierta && (guia.tienda ? pantalla === 'tienda' : pantalla === 'juego' && run.r));
+  if (guia && guia.tienda) $('seguir').disabled = guia.paso === 't_ofertas' && puedeComprar();
   if (!ver) { $('guia').classList.add('hide'); $('foco').classList.add('hide'); return; }
-  if (!guia.tienda) {
+  if (!guia.tienda && !guia.previa) {
     const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
     if (guia.paso === 'elegir' || guia.paso === 'jugar') guia.paso = cartas.length >= 2 && !Core.errorCaptura(run, r, cartas) ? 'jugar' : 'elegir';
     if (guia.paso === 'elegir') {
@@ -1248,13 +1290,24 @@ function guiaPintar() {
       guia.sug.filter(id => !sel.has(id)).forEach(id => { const el = document.querySelector(`#mano .carta[data-id="${id}"]`); if (el) el.classList.add('pista'); });
     }
     if (guia.paso === 'jugar') $('btnCap').classList.add('pista');
+    if (guia.paso === 'descartar') {
+      if (!(r.descartes > 0 && r.mazo.length > 0)) { guia.paso = 'meta'; }
+      else if (!sel.size) {
+        // La carta sugerida para descartar: la que aparece en menos sumas de 15.
+        const ops = Core.opciones(run, r), cuenta = id => ops.filter(o => o.some(c => c.id === id)).length;
+        const peor = r.mano.filter(c => !r.ocultas.has(c.id)).sort((a, b) => cuenta(a.id) - cuenta(b.id) || b.valor - a.valor)[0];
+        const el = peor && document.querySelector(`#mano .carta[data-id="${peor.id}"]`); if (el) el.classList.add('pista');
+      } else $('btnDes').classList.add('pista');
+    }
   }
+  if (guia.tienda && guia.paso === 't_ofertas' && !puedeComprar()) guia.paso = 't_tuyos';
   const G = GUIA[guia.paso];
   $('guiaTxt').textContent = G.txt;
   $('guiaSig').classList.toggle('hide', !G.sig); $('guiaSig').textContent = G.sig || '';
   $('guia').classList.remove('hide'); $('foco').classList.remove('hide');
   requestAnimationFrame(guiaUbicar);
 }
+const puedeComprar = () => ofertas.some(o => !o.vendida && o.precio <= run.plata && !(o.tipo === 'mono' && run.monos.length >= run.huecos));
 // Ubica el hueco iluminado sobre lo que se explica y el cartel arriba o abajo, donde haya lugar.
 function guiaUbicar() {
   if (!guia || $('foco').classList.contains('hide')) return;
@@ -1269,11 +1322,11 @@ function guiaUbicar() {
 }
 addEventListener('resize', () => requestAnimationFrame(guiaUbicar));
 $('guiaSig').onclick = e => {
-  e.stopPropagation(); Sonido.fx.tocar();
+  e.stopPropagation(); Sonido.fx.tocar(); cerrarTip();
   const sig = SIG_GUIA[guia.paso];
   if (sig) guiaPaso(sig); else guiaTerminar();
 };
-$('guiaSaltar').onclick = e => { e.stopPropagation(); Sonido.fx.tocar(); aj.tutoTienda = true; guiaTerminar(); aj.tutorial = true; guardarAj(); };
+$('guiaSaltar').onclick = e => { e.stopPropagation(); Sonido.fx.tocar(); guiaTerminar(); aj.tutorial = aj.tutoTienda = aj.tutoSaltar = true; guardarAj(); if (pantalla === 'tienda') $('seguir').disabled = false; };
 
 function pintarVacio() { $('mano').innerHTML = ''; $('monos').innerHTML = ''; $('maldiciones').innerHTML = ''; $('rec').innerHTML = ''; }
 
@@ -1301,12 +1354,19 @@ function pintar() {
   $('cMonos').textContent = `${run.monos.length}/${run.huecos}`;
   $('cMonos').classList.toggle('lleno', run.monos.length >= run.huecos);
   $('cMonos').setAttribute('aria-label', `Monos ${run.monos.length} de ${run.huecos}`);
+  $('consum').innerHTML = consumiblesHTML();
   $('maldiciones').innerHTML = run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) })).join('');
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const { metas } = progresoRec();
   $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%"><i class="t">${ICO_REC[m.k]}</i></span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
   $('rec').setAttribute('aria-label', `Recuento por ${fmt(rec.mult)}`);
   vista(); if (!ocupado) guiaPintar();
+}
+function consumiblesHTML() {
+  const cs = run.consumibles || [];
+  let h = cs.map((it, i) => mini('cons', { id: 'c-' + it.id }, { tip: 'cons:' + i, label: `${it.nombre}: ${it.desc}` })).join('');
+  for (let i = cs.length; i < Core.LUGARES_CONSUMIBLE; i++) h += '<span class="mini vacio cons" aria-hidden="true"></span>';
+  return h;
 }
 function pintarPlata() { $('plata').innerHTML = plata(run.plata); $('plata').setAttribute('aria-label', `Monedas: ${run.plata}`); }
 function pintarPuntos() {
@@ -1498,10 +1558,11 @@ let focoAntes = null;
 function hoja(html, etiqueta) {
   cerrarTip(); focoAntes = document.activeElement;
   $('papel').innerHTML = html; $('hoja').classList.remove('hide');
+  if (typeof guiaPintar === 'function') setTimeout(guiaPintar, 0);
   $('hoja').setAttribute('aria-label', etiqueta || '');
   const f = $('papel').querySelector('.btn.main'); if (f) f.focus({ preventScroll: true });
 }
-function cerrarHoja() { $('hoja').classList.add('hide'); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
+function cerrarHoja() { $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
 $('hoja').addEventListener('click', e => { if (e.target === $('hoja') && $('pSeguir')) cerrarHoja(); });
 $('hoja').addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('pSeguir')) { cerrarHoja(); return; }
@@ -1578,7 +1639,8 @@ function finRonda() {
 }
 
 /* ---------- Tienda ---------- */
-function abrirTienda() { ofertas = Core.entrarTienda(run); tiradas = 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); guiaTienda(); }
+function abrirTienda() { ofertas = Core.entrarTienda(run); tiradas = 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); guiaTienda();
+  if (ofertas.some(o => o.destacado)) setTimeout(() => Sonido.fx.brillo(), 350); }
 function verBaraja() {
   if (!run) return;
   const r = pantalla === 'juego' && run.r ? run.r : null, enMazo = r ? new Set(r.mazo.map(c => c.id)) : null;
@@ -1606,23 +1668,27 @@ function pintarTienda() {
     const label = `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}`;
     const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label })
       : o.tipo === 'carta' ? naipe({ id: -1, ...o.item.carta }, { tag: 'span' }).replace('<span class="carta', `<span role="button" tabindex="0" data-tip="tienda:${i}" aria-label="${esc(label)}" class="carta`).replace(/ data-tip="mej:[a-z]+"/, '')
-      : mini('obj', { id: o.tipo, jugada: o.tipo === 'refran' ? o.item.id : null }, { tip: 'tienda:' + i, label });
-    return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''}">${x}<span class="precio">${plata(o.precio)}</span></div>`;
+      : o.tipo === 'consumible' ? mini('cons', { id: 'c-' + o.item.id }, { tip: 'tienda:' + i, label })
+      : mini('obj', { id: o.tipo === 'niveles' ? 'refran' : o.tipo, jugada: o.tipo === 'refran' || o.tipo === 'niveles' ? o.item.id : null, n: o.tipo === 'niveles' ? 3 : 1 }, { tip: 'tienda:' + i, label });
+    const dest = o.destacado && !o.vendida ? `<span class="chip-dest">${o.destacado === 'raro' ? 'Raro' : 'Recomendado'}</span>` : '';
+    return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''} ${o.destacado && !o.vendida ? 'destacado' : ''}">${dest}${x}<span class="precio">${plata(o.precio)}</span></div>`;
   };
   const idx = ofertas.map((o, i) => [o, i]);
   $('ofertas').innerHTML = `<div class="estante monos">${idx.filter(([o]) => o.tipo === 'mono').map(([o, i]) => una(o, i)).join('')}</div><div class="estante">${idx.filter(([o]) => o.tipo !== 'mono').map(([o, i]) => una(o, i)).join('')}</div>`;
   let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
+  s += consumiblesHTML();
   s += run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) + (run.limpieza && !run.limpieza.usada ? '. Tocá para ver y quitarla' : '') })).join('');
   $('tuyos').innerHTML = s;
-  $('tuyos').classList.toggle('limpiable', !!(run.limpieza && !run.limpieza.usada && run.maldiciones.length)); $('tuyos').style.setProperty('--n', run.huecos + run.maldiciones.length);
-  $('renovar').innerHTML = `${ico('descartar')}${plata(costo)}`;
-  $('renovar').setAttribute('aria-label', `Renovar ofertas por ${costo}`);
+  $('tuyos').classList.toggle('limpiable', !!(run.limpieza && !run.limpieza.usada && run.maldiciones.length)); $('tuyos').style.setProperty('--n', run.huecos + Core.LUGARES_CONSUMIBLE + run.maldiciones.length);
+  $('renovar').innerHTML = `${ico('descartar')}Barajar ${plata(costo)}`;
+  $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
 }
 $('renovar').onclick = () => {
   const costo = 2 + tiradas; if (run.plata < costo) return;
-  run.plata -= costo; tiradas++; ofertas = Core.tienda(run); Sonido.fx.descartar(); pintarTienda();
+  run.plata -= costo; tiradas++; ofertas = Core.tienda(run); Sonido.fx.barajar(); pintarTienda();
+  if (ofertas.some(o => o.destacado === 'raro')) setTimeout(() => Sonido.fx.brillo(), 700);
 };
 $('tPausa').onclick = () => { Sonido.fx.tocar(); menuPausa(); };
 $('seguir').onclick = () => { Sonido.fx.tocar(); if (guia && guia.tienda) guiaTerminar(); previaRonda(); };
@@ -1654,6 +1720,14 @@ const moverPaso = d => {
   pasoI += d; Sonido.fx.tocar(); pintarAyuda();
 };
 $('pasoAnt').onclick = () => moverPaso(-1);
+// Jugar el tutorial: partida nueva con el mazo rojo. Si hay una guardada, pide un segundo toque.
+$('ayTuto').onclick = () => {
+  const b = $('ayTuto');
+  if (partidaGuardada() && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.classList.add('peligro'); b.textContent = '¿Borra tu partida?'; Sonido.fx.tocar(); return; }
+  b.dataset.ok = ''; b.classList.remove('peligro'); b.textContent = 'Jugar tutorial';
+  aj.tutorial = aj.tutoTienda = aj.tutoSaltar = false; guardarAj();
+  nuevaPartida('rojo');
+};
 $('pasoSig').onclick = () => moverPaso(1);
 deslizar($('ayuda'), moverPaso);
 
@@ -1690,7 +1764,7 @@ function pintarAjustes() {
     try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch (e) {}
     aplicarOrientacion(); pintarAjustes();
   };
-  $('tutoBtn').onclick = () => { aj.tutorial = false; aj.tutoTienda = false; guardarAj(); Sonido.fx.tocar(); pintarAjustes(); vivo('El tutorial se repite en la próxima partida'); };
+  $('tutoBtn').onclick = () => { aj.tutorial = aj.tutoTienda = aj.tutoSaltar = false; guardarAj(); Sonido.fx.tocar(); pintarAjustes(); vivo('El tutorial se repite en la próxima partida'); };
   $('borrar').onclick = () => {
     const b = $('borrar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Seguro?'; return; }

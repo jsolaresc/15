@@ -143,10 +143,13 @@
     while (r.mano.length < r.tamMano && r.mazo.length) r.mano.push(r.mazo.shift());
   }
 
+  // Figura para bonos, Monos y recuento (no para sumar 15: el valor de la carta no cambia).
+  const esFigura = (run, c) => c.valor >= 8 || (!!run.imparesFigura && c.valor % 2 === 1);
+
   function recuento(run, cartas, escobas) {
     const mojada = maldito(run, 'mojada');
     const sietes = cartas.filter(c => c.valor === 7).length + (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
-    const figuras = cartas.filter(c => c.valor >= 8).length;
+    const figuras = cartas.filter(c => esFigura(run, c)).length;
     const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, figuras: figuras >= 3 };
     const n = Object.values(puntos).filter(Boolean).length;
     return { puntos, n, mult: 1 + n * (tiene(run, 'abuelo') ? 1 : 0.5) };
@@ -189,7 +192,7 @@
     const detalle = [], pasos = [{ k: 'jugada', txt: `${J.nombre}${lvl ? ' nivel ' + (lvl + 1) : ''}`, f: fichas, m: mult }];
     const suma = (k, extra) => { pasos.push({ k, ...extra }); if (extra.f) fichas += extra.f; if (extra.m) mult += extra.m; if (extra.x) mult *= extra.x; };
     for (const c of cartas) {
-      suma('carta', { id: c.id, f: (maldito(run, 'cura') && c.palo === 'oros') ? 0 : c.valor + (c.valor >= 8 ? BONO_FIGURA : 0) });
+      suma('carta', { id: c.id, f: (maldito(run, 'cura') && c.palo === 'oros') ? 0 : c.valor + (esFigura(run, c) ? BONO_FIGURA : 0) });
       if (c.mejora === 'bordada') suma('carta', { id: c.id, f: 30, txt: 'Bordada' });
       if (c.mejora === 'marcada') suma('carta', { id: c.id, m: 4, txt: 'Marcada' });
     }
@@ -198,7 +201,7 @@
     if (cartas.every(c => c.palo === cartas[0].palo)) { suma('bono', { txt: 'Mismo palo', f: BONO_PALO.fichas, m: BONO_PALO.mult }); detalle.push('Mismo palo'); }
     const figuras = cartas.filter(c => c.valor >= 8).length;
     // Cada carta que dispara un Mono es un paso propio: la animación marca la carta y el Mono.
-    const figs = cartas.filter(c => c.valor >= 8);
+    const figs = cartas.filter(c => esFigura(run, c));
     if (tiene(run, 'patron')) figs.forEach(c => suma('mono', { id: 'patron', f: 15, en: c.id }));
     if (tiene(run, 'caballerizo')) figs.forEach(c => suma('mono', { id: 'caballerizo', m: 4, en: c.id }));
     if (tiene(run, 'monaguillo')) cartas.filter(c => c.palo === 'copas').forEach(c => suma('mono', { id: 'monaguillo', m: 2, en: c.id }));
@@ -227,11 +230,12 @@
     r.capturadas.push(...cartas);
     r.capturas--; r.bonoDescarte = 0; r.puntos += p.total;
     if (p.tipo === 'escoba') r.escobas++;
+    run.usos = run.usos || {}; run.usos[p.tipo] = (run.usos[p.tipo] || 0) + 1;
     if (maldito(run, 'prestamista')) run.plata -= 1;
     if (tiene(run, 'usurero')) run.plata += cartas.filter(c => c.palo === 'oros').length;
     cartas.forEach(c => { if (c.mejora === 'dorada') run.plata += 2; });
     if (p.tipo === 'escoba' && tiene(run, 'gloton')) run.glotonMult += 1;
-    const antes = r.figuras || 0; r.figuras = antes + cartas.filter(c => c.valor >= 8).length;
+    const antes = r.figuras || 0; r.figuras = antes + cartas.filter(c => esFigura(run, c)).length;
     if (tiene(run, 'sota') && antes < 3 && r.figuras >= 3) { r.capturas++; r.log.unshift('La Sota: +1 Mano'); }
     r.log.unshift(`${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} x ${p.mult}${p.recMult > 1 ? ' x ' + String(p.recMult).replace('.', ',') : ''} = ${p.total}`);
     reponer(r);
@@ -354,16 +358,95 @@
     shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
+    // Una carta: o mejora una de tu baraja, o se suma una nueva (siempre mejorada).
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
-    pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
-    // Carta suelta para sumar a la baraja: siempre viene con una mejora.
-    const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
-    const mejC = shuffle(Object.keys(MEJORAS), run.rand)[0];
-    pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mejC }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mejC}: ${MEJORAS[mejC]}` }, precio: 4 });
-    const vale = shuffle(['capturas', 'descartes', 'mano'], run.rand)[0];
-    pool.push({ tipo: 'vale', item: { id: vale, nombre: `+1 ${({ mano: 'carta en la mano', capturas: 'Mano por ronda', descartes: 'Descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 8 });
+    if (run.rand() < .5) pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
+    else {
+      const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
+      pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mej }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mej}: ${MEJORAS[mej]}` }, precio: 4 });
+    }
+    // Una mejora permanente al azar: de la partida (vale) o del mazo.
+    pool.push(shuffle(permanentes(run), run.rand)[0]);
+    // Un consumible: se guarda en tus 2 lugares y se usa cuando quieras.
+    pool.push(shuffle(consumiblesTienda(run), run.rand)[0]);
+    marcarDestacado(run, pool);
     if (run.descuento) { pool.forEach(o => { o.precio = Math.max(1, Math.ceil(o.precio / 2)); o.rebaja = true; }); run.descuento = false; }
     return pool;
+  }
+
+  // ---------- Mejoras permanentes ----------
+  const VALES = { capturas: '+1 Mano por ronda', descartes: '+1 Descarte por ronda', mano: '+1 carta en la mano', huecos: '+1 lugar para Monos' };
+  function permanentes(run) {
+    const out = Object.entries(VALES).map(([id, nombre]) => ({ tipo: 'vale', item: { id, nombre, desc: 'Mejora fija para el resto de la partida' }, precio: 8 }));
+    // Del mazo: convertir un palo en otro (para aprovechar Monos de un palo).
+    const [de, a] = shuffle(PALOS.slice(), run.rand);
+    if (run.baraja.some(c => c.palo === de)) out.push({ tipo: 'palo', item: { id: 'palo', de, a, nombre: `${cap(de)} → ${cap(a)}`, desc: `Todas tus cartas de ${de} pasan a ser de ${a}` }, precio: 6 });
+    if (!run.imparesFigura) out.push({ tipo: 'impares', item: { id: 'impares', nombre: 'Impares de gala', desc: 'El 1, 3, 5, 7 y 9 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
+    const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
+    out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres niveles la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
+    return out;
+  }
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+  // ---------- Consumibles: 2 lugares, se usan una vez ----------
+  const LUGARES_CONSUMIBLE = 2;
+  const CONSUMIBLES = {
+    descarte: { nombre: 'Segundo aire', desc: '+1 Descarte en esta ronda', precio: 3 },
+    sello: { nombre: 'Sello', desc: 'La carta elegida pasa a ser {m}', precio: 3, carta: true },
+    tinte: { nombre: 'Tinte', desc: 'La carta elegida pasa a ser de {p}', precio: 3, carta: true },
+    mas1: { nombre: 'Lima', desc: '+1 al número de la carta elegida (no a un 10)', precio: 3, carta: true },
+    jefe: { nombre: 'Cambio de Jefe', desc: 'El próximo Jefe trae otra Maldición, al azar', precio: 4 },
+  };
+  function consumiblesTienda(run) {
+    return Object.entries(CONSUMIBLES).map(([id, c]) => {
+      const item = { id, nombre: c.nombre, desc: c.desc };
+      if (id === 'sello') { item.mejora = shuffle(Object.keys(MEJORAS), run.rand)[0]; item.desc = c.desc.replace('{m}', `${item.mejora}: ${MEJORAS[item.mejora]}`); }
+      if (id === 'tinte') { item.palo = PALOS[Math.floor(run.rand() * PALOS.length)]; item.desc = c.desc.replace('{p}', item.palo); }
+      return { tipo: 'consumible', item, precio: c.precio };
+    });
+  }
+  // Se puede usar ahora? Devuelve el motivo si no.
+  function trabaConsumible(run, it, cartas) {
+    const r = run.r, enJuego = r && r.estado === 'jugando';
+    if (it.id === 'descarte') return enJuego ? null : 'Se usa durante una ronda';
+    if (it.id === 'jefe') return run.ronda === 2 && enJuego ? 'El Jefe ya está en juego' : null;
+    if (CONSUMIBLES[it.id].carta) {
+      if (!enJuego) return 'Se usa durante una ronda';
+      if (!cartas || cartas.length !== 1) return 'Elegí una carta de tu mano';
+      if (it.id === 'mas1' && cartas[0].valor >= 10) return 'No se puede con un 10';
+    }
+    return null;
+  }
+  function usarConsumible(run, i, cartas) {
+    const it = (run.consumibles || [])[i];
+    if (!it) return { error: 'No está' };
+    const traba = trabaConsumible(run, it, cartas);
+    if (traba) return { error: traba };
+    const c = cartas && cartas[0];
+    if (it.id === 'descarte') run.r.descartes++;
+    else if (it.id === 'sello') c.mejora = it.mejora;
+    else if (it.id === 'tinte') c.palo = it.palo;
+    else if (it.id === 'mas1') c.valor++;
+    else if (it.id === 'jefe') {
+      const plaza = run.plaza;
+      const actual = caciqueDePlaza(run, plaza), otras = MALDICIONES.filter(m => m.id !== actual);
+      run.caciques[plaza - 1] = otras[Math.floor(run.rand() * otras.length)].id;
+    }
+    run.consumibles.splice(i, 1);
+    return { ok: true };
+  }
+
+  // Destaca una oferta: un Mono raro o legendario si hay; si no, la que más conviene ahora.
+  function marcarDestacado(run, pool) {
+    pool.forEach(o => { delete o.destacado; });
+    const raro = pool.find(o => o.tipo === 'mono' && (o.item.rareza === 'Raro' || o.item.rareza === 'Legendario'));
+    if (raro) { raro.destacado = 'raro'; return; }
+    const hay = run.monos.length < run.huecos;
+    const masUsada = Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0];
+    const rec = (hay && pool.filter(o => o.tipo === 'mono' && o.precio <= run.plata).sort((a, b) => b.precio - a.precio)[0])
+      || (masUsada && pool.find(o => o.tipo === 'refran' && o.item.id === masUsada[0] && o.precio <= run.plata))
+      || pool.filter(o => o.precio <= run.plata).sort((a, b) => b.precio - a.precio)[0];
+    if (rec) rec.destacado = 'recomendado';
   }
 
   // Al entrar a la tienda: precio de la Limpieza de esta visita (renovar ofertas no la repone).
@@ -394,7 +477,15 @@
       run.maldiciones = run.maldiciones.filter(m => m !== id);
     } else if (oferta.tipo === 'estampa') {
       mejorar(run, oferta.item.id, 1);
-    } else if (oferta.tipo === 'vale') run.vales[oferta.item.id]++;
+    } else if (oferta.tipo === 'vale') { if (oferta.item.id === 'huecos') run.huecos++; else run.vales[oferta.item.id]++; }
+    else if (oferta.tipo === 'palo') run.baraja.forEach(c => { if (c.palo === oferta.item.de) c.palo = oferta.item.a; });
+    else if (oferta.tipo === 'impares') run.imparesFigura = true;
+    else if (oferta.tipo === 'niveles') run.niveles[oferta.item.id] += 3;
+    else if (oferta.tipo === 'consumible') {
+      run.consumibles = run.consumibles || [];
+      if (run.consumibles.length >= LUGARES_CONSUMIBLE) return { error: 'No tenés lugar para consumibles' };
+      run.consumibles.push(oferta.item);
+    }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
     run.plata -= oferta.precio;
     oferta.vendida = true;
@@ -430,6 +521,6 @@
     return run;
   }
 
-  const api = { entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
