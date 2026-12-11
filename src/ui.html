@@ -21,7 +21,7 @@
   --pano:#145238;--pano2:#0c3a28;--borde:#071f16;--madera:#20150d;
   --papel:#f3ead6;--papel2:#e6d9bc;--tinta:#22180f;--tinta2:#6b5a45;
   --ocre:#e3a83a;--dorado1:#f1cf7f;--dorado2:#d29a3f;--ocre2:#9a6a12;--rojo:#b8322a;--rojo2:#7c1c16;
-  --fichas:#2f63a6;--mult:#c23a2c;
+  --fichas:#2f63a6;--mult:#c23a2c;--cobre:#c27a3a;--cobre2:#7a4418;
   --oros:#916404;--copas:#b8322a;--espadas:#2b5c95;--bastos:#3b7330;
   --claro:#e9efe9;--apagado:#adcabc;
   --sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);
@@ -341,7 +341,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .temblor{animation:temblor .38s}
 @keyframes temblor{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .flota{position:fixed;z-index:30;pointer-events:none;font:800 24px var(--num);color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000;animation:flota .7s ease-out forwards}
-.flota.f{color:#9cc6ff}.flota.m{color:#ff9a8c}.flota.x{color:var(--ocre)}.flota.p{color:#e6e9ee}
+.flota.f{color:#9cc6ff}.flota.m{color:#ff9a8c}.flota.x{color:var(--ocre)}.flota.p{color:#f0a868}
+.t-f,.t-m,.t-p{font-weight:700;white-space:nowrap}.t-f{color:var(--fichas)}.t-m{color:var(--mult)}.t-p{color:var(--cobre2)}
+#tip b .t-f,#tip b .t-m,#tip b .t-p{font-weight:inherit}
 @keyframes flota{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1;transform:translate(-50%,-12px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-46px)}}
 
 /* ---------- hojas (modales) ---------- */
@@ -433,6 +435,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .oferta.caro .precio{color:#ffffff59}
 .tuyos{display:flex;align-items:center;gap:8px;justify-content:center;align-self:center;--mw:min(clamp(36px,6vh,64px),calc((100vw - 40px - (var(--n,5) - 1) * 6px) / var(--n,5)));gap:6px;max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#00000030}
 #tienda .pie .btn{min-width:0;flex:1;max-width:240px}
+#tienda .pie{align-items:center}#tienda .pie .baraja-b{flex:none;width:40px;height:54px;margin-right:6px}
 @media (orientation:landscape) and (max-height:600px){
   .papel{width:min(560px,100%);padding:14px 18px;gap:8px}
   .papel h2{font-size:26px}.papel .grande{font-size:40px}
@@ -590,9 +593,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="tienda" class="pantalla oscuro hide" aria-label="Tienda">
-  <div class="cabeza"><button class="ico" id="tPausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><use href="#i-pausa"/></svg></button><h1>Tienda</h1><div class="estado"><button class="jefe-chip" id="tJefe"></button><button class="ico baraja-b" id="tBaraja" aria-label="Ver tu baraja"><span class="dorso"></span><b id="tBarajaN"></b></button><span class="cuenta" id="tMonos"></span><span class="plata" id="tPlata"></span></div></div>
+  <div class="cabeza"><button class="ico" id="tPausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><use href="#i-pausa"/></svg></button><h1>Tienda</h1><div class="estado"><button class="jefe-chip" id="tJefe"></button><span class="plata" id="tPlata"></span></div></div>
   <div class="mostrador"><div class="ofertas" id="ofertas"></div><div class="tuyos" id="tuyos" data-lado="abajo"></div></div>
-  <div class="pie pie-marco"><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Continuar</button></div>
+  <div class="pie pie-marco"><button class="ico baraja-b" id="tBaraja" aria-label="Ver tu baraja"><span class="dorso"></span><b id="tBarajaN"></b></button><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Continuar</button></div>
 </section>
 
 <section id="ayuda" class="pantalla oscuro hide" aria-label="Cómo jugar" aria-roledescription="carrusel">
@@ -669,7 +672,7 @@ const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase
 const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWith('-' + k)); return hit ? ARTE[hit] : null; };
 const fondo = u => u ? ` style="background-image:url('${u}')"` : '';
 const MONEDA = arte('moneda') ? `<img class="moneda" src="${arte('moneda')}" alt="">`
-  : '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cfd4d8" stroke="#5f666c" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#5f666c" stroke-width="1.2"/><path d="M5.2 6.4a6 6 0 0 1 3.4-2.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/></svg>';
+  : '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cf8a4c" stroke="#7a4418" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#7a4418" stroke-width="1.2"/><path d="M5.2 6.4a6 6 0 0 1 3.4-2.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/></svg>';
 const plata = n => `${MONEDA}${n}`;
 
 /*ARTE*/
@@ -1046,6 +1049,12 @@ const totales = () => {
   return { mz, mo, ma, tot: mz + mo + ma, max: Core.MAZOS.length + Core.MONOS.length + Core.MALDICIONES.length };
 };
 
+// Fichas en azul, mult en rojo y monedas en cobre dentro de los textos (como en la cuenta).
+const NUMR = '(?:[+−-]\\s?)?\\d+(?:[.,]\\d+)?';
+const realzar = t => t
+  .replace(new RegExp(`(${NUMR}\\s+fichas?)`, 'g'), '<span class="t-f">$1</span>')
+  .replace(new RegExp(`((?:[x×]\\d+(?:[.,]\\d+)?|${NUMR})\\s+mult)`, 'g'), '<span class="t-m">$1</span>')
+  .replace(new RegExp(`(${NUMR}\\s+monedas?)`, 'g'), '<span class="t-p">$1</span>');
 /* ---------- Tooltip: tocar abre, tocar de nuevo o afuera cierra ---------- */
 let tipDe = null;
 function abrirTip(el) {
@@ -1084,7 +1093,7 @@ document.addEventListener('keydown', e => {
 function contenidoTip(k, el) {
   const [tipo, arg] = k.split(':');
   const r = run && run.r;
-  const cab = (nombre, sub, desc) => `<b>${esc(nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${desc ? `<p>${esc(desc)}</p>` : ''}`;
+  const cab = (nombre, sub, desc) => `<b>${realzar(esc(nombre))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${desc ? `<p>${realzar(esc(desc))}</p>` : ''}`;
   switch (tipo) {
     case 'mono': { const m = Core.MONOS.find(x => x.id === arg), propio = run && run.monos.some(x => x.id === arg);
       const vende = propio && !ocupado ? `<div class="acc"><button class="btn" data-acc="vender:${arg}">Vender · ${plata(Core.precioVenta(m))}</button></div>` : '';
@@ -1832,7 +1841,6 @@ function pintarTienda() {
   const costo = 2 + tiradas;
   guardarPartida('tienda');
   $('tPlata').innerHTML = plata(run.plata);
-  $('tMonos').textContent = `${run.monos.length}/${run.huecos}`;
   const una = (o, i) => {
     const label = `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}`;
     const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label })

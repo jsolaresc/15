@@ -8,7 +8,7 @@
     pareja:   { nombre: 'Pareja',   cartas: '2',  fichas: 30, mult: 2, upF: 10, upM: 1 },
     terna:    { nombre: 'Terna',    cartas: '3',  fichas: 30, mult: 3, upF: 15, upM: 1 },
     cuaterna: { nombre: 'Cuaterna', cartas: '4',  fichas: 35, mult: 3, upF: 20, upM: 2 },
-    escoba:   { nombre: 'Escoba',   cartas: '5+', fichas: 45, mult: 4, upF: 25, upM: 2 },
+    escoba:   { nombre: 'Escoba',   cartas: '5+', fichas: 50, mult: 5, upF: 25, upM: 2 },
   };
   const BONO_PALO = { fichas: 10, mult: 1 };
   const BONO_FIGURA = 10; // fichas extra por cada sota, caballo o rey jugado
