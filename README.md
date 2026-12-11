@@ -14,11 +14,10 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 
 ## Análisis de juego
 
-`src/analitica.js` manda a PostHog eventos anónimos de cada partida (rondas, manos, descartes, compras, tutorial, abandonos) y graba la sesión para verla después. Se activa al poner la clave del proyecto en `ANALITICA.clave`; sin clave no carga nada. Quien juega ve un aviso una vez y lo puede apagar en Configuración.
+`src/analitica.js` anota cada partida en la planilla de Google "Quinze · Datos de prueba": rondas, manos, descartes, compras, tutorial, abandonos y las propuestas que escriben en la pausa o al terminar. Los eventos viajan en tandas a un Apps Script (`herramientas/planilla.gs`) y se activan al poner su URL en `ANALITICA.url`; sin URL no se manda nada. Quien juega ve un aviso una vez y lo puede apagar en Configuración.
 
 - Link para un probador: `https://jsolaresc.github.io/15/?quien=Ana` (etiqueta sus partidas con ese nombre).
-- Para no mezclar tus partidas: abrí una vez `?yo` en tu navegador y filtrá `interno = false`.
-- Con `#debug` no se registra nada.
+- `?yo` marca tu navegador como "Joaquín (interno)". Con `#debug` no se registra nada.
 
 ## Cómo está armado
 
