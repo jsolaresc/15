@@ -351,13 +351,17 @@
   function tienda(run) {
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id));
-    shuffle(libres, run.rand).slice(0, 2).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
+    shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
     pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
+    // Carta suelta para sumar a la baraja: siempre viene con una mejora.
+    const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
+    const mejC = shuffle(Object.keys(MEJORAS), run.rand)[0];
+    pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mejC }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mejC}: ${MEJORAS[mejC]}` }, precio: 4 });
     const vale = shuffle(['capturas', 'descartes', 'mano'], run.rand)[0];
-    pool.push({ tipo: 'vale', item: { id: vale, nombre: `+1 ${({ mano: 'carta en la mano', capturas: 'Mano por ronda', descartes: 'Descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 10 });
+    pool.push({ tipo: 'vale', item: { id: vale, nombre: `+1 ${({ mano: 'carta en la mano', capturas: 'Mano por ronda', descartes: 'Descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 8 });
     if (run.descuento) { pool.forEach(o => { o.precio = Math.max(1, Math.ceil(o.precio / 2)); o.rebaja = true; }); run.descuento = false; }
     return pool;
   }
@@ -391,6 +395,7 @@
     } else if (oferta.tipo === 'estampa') {
       mejorar(run, oferta.item.id, 1);
     } else if (oferta.tipo === 'vale') run.vales[oferta.item.id]++;
+    else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };

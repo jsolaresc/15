@@ -378,11 +378,28 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #tienda{gap:10px}
 #tienda .estado{display:flex;align-items:center;gap:12px}
 #tienda .estado .plata{font-size:28px}
+.baraja-b{position:relative;width:34px;height:46px}
+.baraja-b .dorso{position:absolute;inset:0;border-radius:4px;border-width:2px}
+.baraja-b b{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--papel);color:var(--tinta);font:700 13px/22px var(--cond);text-align:center}
+/* hoja "Tu baraja": una fila por palo; en la partida se apagan las que ya no están en el mazo */
+.baraja{width:100%;display:grid;gap:8px}
+.baraja .palo{display:flex;align-items:center;gap:6px}
+.baraja .palo>svg{width:22px;height:22px;flex:none}
+.baraja .cs{display:flex;flex-wrap:wrap;gap:3px;flex:1}
+.bc{position:relative;width:24px;height:34px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--c),0 1px 2px #0003;display:grid;place-items:center;font:400 16px/1 var(--num);color:var(--c)}
+.bc.oros{--c:var(--oros)}.bc.copas{--c:var(--copas)}.bc.espadas{--c:var(--espadas)}.bc.bastos{--c:var(--bastos)}
+.bc.fuera{opacity:.22}
+.bc i{position:absolute;left:-1px;top:-3px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.bc i.dorada{background:var(--dorado2)}.bc i.marcada{background:var(--mult)}.bc i.bordada{background:var(--fichas)}
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
-.ofertas{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3cqw,18px);justify-items:center;align-content:center;--mw:min(26cqw,calc((100cqh - 120px) / 2 * .69 - 10px),110px)}
+.ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - 150px) / 2 * .69 - 10px),104px)}
+.ofertas .estante{display:flex;justify-content:center;gap:clamp(8px,3cqw,16px)}
+.ofertas .estante.monos{padding-bottom:clamp(12px,3cqh,24px);border-bottom:1px solid #f3ead61f}
+.oferta .carta{width:var(--mw)}
+.oferta .carta .mej{pointer-events:none}
 .oferta{display:flex;flex-direction:column;align-items:center;gap:6px}
 .precio{font:400 18px/1 var(--num);color:var(--papel);display:flex;align-items:center}
-.oferta.vendida .mini{opacity:.25;filter:grayscale(1)}
+.oferta.vendida .mini,.oferta.vendida .carta{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
 .oferta.caro .precio{color:#ffffff59}
 .tuyos{display:flex;align-items:center;gap:8px;justify-content:center;align-self:center;--mw:min(clamp(36px,6vh,64px),calc((100vw - 40px - (var(--n,5) - 1) * 6px) / var(--n,5)));gap:6px;max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#00000030}
@@ -395,7 +412,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .tabla td{padding:3px 4px}
 }
 @media (orientation:landscape){
-  .ofertas{grid-template-columns:repeat(6,1fr);--mw:min(13cqw,calc((100cqh - 140px) * .69),120px)}
+  .ofertas{flex-direction:row;--mw:min(10.5cqw,calc((100cqh - 90px) * .69),110px)}
+  .ofertas .estante.monos{padding:0 clamp(12px,2cqw,24px) 0 0;border-bottom:0;border-right:1px solid #f3ead61f}
 }
 
 /* ---------- cómo jugar ---------- */
@@ -520,14 +538,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="mano" id="mano" role="group" aria-label="Tu mano"></div>
   <div class="acciones">
     <button class="btn" id="btnDes" disabled><svg class="i" viewBox="0 0 24 24"><use href="#i-descartar"/></svg><span>Descartar</span><i class="badge" id="dess">3</i></button>
-    <div class="pila" id="pila" data-tip="mazo" role="button" tabindex="0"><span class="dorso"></span><span class="dorso"></span><span class="dorso"></span><b id="mazoN">33</b></div>
+    <div class="pila" id="pila" role="button" tabindex="0"><span class="dorso"></span><span class="dorso"></span><span class="dorso"></span><b id="mazoN">33</b></div>
     <button class="btn main" id="btnCap" disabled><span>Jugar mano</span><i class="badge" id="caps">5</i></button>
   </div>
   <div class="ordenar" id="ordenar" role="group" aria-label="Ordenar la mano"><button data-o="valor" aria-label="Ordenar por número"><b>1·2·3</b></button><button data-o="palo" aria-label="Ordenar por palo" id="ordPalo"></button></div>
 </section>
 
 <section id="tienda" class="pantalla oscuro hide" aria-label="Tienda">
-  <div class="cabeza"><button class="ico" id="tPausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><use href="#i-pausa"/></svg></button><h1>Tienda</h1><div class="estado"><span class="cuenta" id="tMonos"></span><span class="plata" id="tPlata"></span></div></div>
+  <div class="cabeza"><button class="ico" id="tPausa" aria-label="Pausa"><svg class="i" viewBox="0 0 24 24"><use href="#i-pausa"/></svg></button><h1>Tienda</h1><div class="estado"><button class="ico baraja-b" id="tBaraja" aria-label="Ver tu baraja"><span class="dorso"></span><b id="tBarajaN"></b></button><span class="cuenta" id="tMonos"></span><span class="plata" id="tPlata"></span></div></div>
   <div class="mostrador"><div class="ofertas" id="ofertas"></div><div class="tuyos" id="tuyos" data-lado="abajo"></div></div>
   <div class="pie pie-marco"><button class="btn" id="renovar"></button><button class="btn main" id="seguir">Seguir</button></div>
 </section>
@@ -941,13 +959,17 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   function tienda(run) {
     const pool = [];
     const libres = MONOS.filter(c => !tiene(run, c.id));
-    shuffle(libres, run.rand).slice(0, 2).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
+    shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
     pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
+    // Carta suelta para sumar a la baraja: siempre viene con una mejora.
+    const palo = PALOS[Math.floor(run.rand() * PALOS.length)], valor = 1 + Math.floor(run.rand() * 10);
+    const mejC = shuffle(Object.keys(MEJORAS), run.rand)[0];
+    pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mejC }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mejC}: ${MEJORAS[mejC]}` }, precio: 4 });
     const vale = shuffle(['capturas', 'descartes', 'mano'], run.rand)[0];
-    pool.push({ tipo: 'vale', item: { id: vale, nombre: `+1 ${({ mano: 'carta en la mano', capturas: 'Mano por ronda', descartes: 'Descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 10 });
+    pool.push({ tipo: 'vale', item: { id: vale, nombre: `+1 ${({ mano: 'carta en la mano', capturas: 'Mano por ronda', descartes: 'Descarte por ronda' })[vale]}`, desc: 'Mejora fija para el resto de la partida' }, precio: 8 });
     if (run.descuento) { pool.forEach(o => { o.precio = Math.max(1, Math.ceil(o.precio / 2)); o.rebaja = true; }); run.descuento = false; }
     return pool;
   }
@@ -981,6 +1003,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     } else if (oferta.tipo === 'estampa') {
       mejorar(run, oferta.item.id, 1);
     } else if (oferta.tipo === 'vale') run.vales[oferta.item.id]++;
+    else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };
@@ -1431,7 +1454,7 @@ function contenidoTip(k, el) {
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
-      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', limpieza: 'Quita una Maldición', estampa: 'Mejora una carta', vale: 'Mejora fija' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
+      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', carta: 'Carta para tu baraja' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
       let acc = '';
       if (o.vendida) acc = '';
       else if (run.plata < o.precio) acc = `<div class="acc"><button class="btn" disabled>Te falta ${plata(o.precio - run.plata)}</button></div>`;
@@ -2016,10 +2039,10 @@ function finRonda() {
       $('otra').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
       return;
     }
-    const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Interés'], ['bolsa', 'Mazo amarillo']];
+    const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Ahorro (1 cada 5)'], ['bolsa', 'Mazo amarillo']];
     hoja(`<div class="sub">Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
-      <div class="cobro">${cobro.partes.map((p, i) => p.n ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
+      <div class="cobro">${cobro.partes.map((p, i) => p.n || i === 2 ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
     $('aTienda').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
     (async () => {
@@ -2045,17 +2068,38 @@ function finRonda() {
 
 /* ---------- Tienda ---------- */
 function abrirTienda() { ofertas = Core.entrarTienda(run); tiradas = 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); guiaTienda(); }
+function verBaraja() {
+  if (!run) return;
+  const r = pantalla === 'juego' && run.r ? run.r : null, enMazo = r ? new Set(r.mazo.map(c => c.id)) : null;
+  const filas = Core.PALOS.map(palo => {
+    const cs = run.baraja.filter(c => c.palo === palo).sort((a, b) => a.valor - b.valor);
+    return `<div class="palo"><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[palo]}</svg><div class="cs">${cs.map(c => `<span class="bc ${palo} ${enMazo && !enMazo.has(c.id) ? 'fuera' : ''}" aria-label="${esc(nombreCarta(c) + (c.mejora ? ', ' + c.mejora : ''))}">${c.valor}${c.mejora ? `<i class="${c.mejora}"></i>` : ''}</span>`).join('')}</div></div>`;
+  }).join('');
+  const titulo = r ? `${r.mazo.length} cartas en el mazo` : `${run.baraja.length} cartas en tu baraja`;
+  hoja(`<div class="sub">${r ? 'En el mazo' : 'Tu baraja'}</div><h2 style="font-size:26px">${titulo}</h2><div class="baraja">${filas}</div>
+    ${r ? '<small style="color:var(--tinta2)">Apagadas: ya están en tu mano o se jugaron.</small>' : ''}<div class="botones"><button class="btn main" id="bCerrar">Listo</button></div>`, titulo);
+  $('bCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
+  Sonido.fx.tocar();
+}
+$('pila').onclick = () => { if (!ocupado) verBaraja(); };
+$('pila').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verBaraja(); } };
+$('tBaraja').onclick = () => verBaraja();
 function pintarTienda() {
+  $('tBarajaN').textContent = run.baraja.length;
   if (!run.limpieza) run.limpieza = { precio: Core.PRECIO_LIMPIEZA, usada: false };
   const costo = 2 + tiradas;
   guardarPartida('tienda');
   $('tPlata').innerHTML = plata(run.plata);
   $('tMonos').textContent = `${run.monos.length}/${run.huecos}`;
-  $('ofertas').innerHTML = ofertas.map((o, i) => {
-    const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}` })
-      : mini('obj', { id: o.tipo, jugada: o.tipo === 'refran' ? o.item.id : null }, { tip: 'tienda:' + i, label: `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}` });
+  const una = (o, i) => {
+    const label = `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}`;
+    const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label })
+      : o.tipo === 'carta' ? naipe({ id: -1, ...o.item.carta }, { tag: 'span' }).replace('<span class="carta', `<span role="button" tabindex="0" data-tip="tienda:${i}" aria-label="${esc(label)}" class="carta`).replace(/ data-tip="mej:[a-z]+"/, '')
+      : mini('obj', { id: o.tipo, jugada: o.tipo === 'refran' ? o.item.id : null }, { tip: 'tienda:' + i, label });
     return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''}">${x}<span class="precio">${plata(o.precio)}</span></div>`;
-  }).join('');
+  };
+  const idx = ofertas.map((o, i) => [o, i]);
+  $('ofertas').innerHTML = `<div class="estante monos">${idx.filter(([o]) => o.tipo === 'mono').map(([o, i]) => una(o, i)).join('')}</div><div class="estante">${idx.filter(([o]) => o.tipo !== 'mono').map(([o, i]) => una(o, i)).join('')}</div>`;
   let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
   s += run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) + (run.limpieza && !run.limpieza.usada ? '. Tocá para ver y quitarla' : '') })).join('');
