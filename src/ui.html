@@ -1093,7 +1093,7 @@ function contenidoTip(k, el) {
     case 'jug': {
       if (arg === 'palo') return cab('Mismo palo', '', `Todas las cartas del mismo palo: +${Core.BONO_PALO.fichas} fichas y +${Core.BONO_PALO.mult} mult.`);
       const J = Core.JUGADAS[arg], b = Core.base(run, arg);
-      return cab(J.nombre, `${J.cartas} cartas · Nivel ${b.lvl + 1}`, `${b.fichas} fichas × ${b.mult} mult. Cada +1 suma +${b.upF} fichas y +${b.upM} mult.`);
+      return cab(J.nombre, `${J.cartas} cartas · Rango ${b.lvl + 1}`, `${b.fichas} fichas × ${b.mult} mult. Cada +1 suma +${b.upF} fichas y +${b.upM} mult.`);
     }
     case 'cons': {
       const it = (run.consumibles || [])[+arg]; if (!it) return '';
@@ -1746,7 +1746,7 @@ function menuPausa() {
     return `<svg class="manito" viewBox="0 0 ${W} ${h + 2}" width="${W * 1.25}" height="${(h + 2) * 1.25}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<g transform="translate(${i * paso} 1)"><rect width="${w}" height="${h}" rx="2.5" fill="#fffaf0" stroke="#6b5a45" stroke-width="1"/><svg x="3" y="7" width="12" height="12" viewBox="0 0 48 48">${SIMBOLO[palo || PALOS4[i % 4]]}</svg></g>`).join('')}${mas ? `<text x="${W - 5}" y="18" font-size="14" font-weight="700" fill="#6b5a45" text-anchor="middle">+</text>` : ''}</svg>`; };
   const filas = Object.entries(Core.JUGADAS).map(([k, J], i) => {
     const b = Core.base(run, k), l = b.lvl;
-    return `<button class="jug" data-tip="jug:${k}" aria-label="${J.nombre}, ${J.cartas} cartas, nivel ${l + 1}">${manito(i + 2, null, k === 'escoba')}<span class="nv">${l ? 'Nv ' + (l + 1) : ''}</span><span><b class="f">${b.fichas}</b> × <b class="m">${b.mult}</b></span></button>`;
+    return `<button class="jug" data-tip="jug:${k}" aria-label="${J.nombre}, ${J.cartas} cartas, rango ${l + 1}">${manito(i + 2, null, k === 'escoba')}<span class="nv">${l ? 'R' + (l + 1) : ''}</span><span><b class="f">${b.fichas}</b> × <b class="m">${b.mult}</b></span></button>`;
   }).join('') + `<button class="jug" data-tip="jug:palo" aria-label="Mismo palo">${manito(3, 'copas')}<span class="nv"></span><span><b class="f">+${Core.BONO_PALO.fichas}</b> · <b class="m">+${Core.BONO_PALO.mult}</b></span></button>`;
   hoja(`<h2>Pausa</h2><div class="jugadas" role="list" aria-label="Jugadas">${filas}</div>
     <div class="lista"><button class="btn main" id="pSeguir">Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Salir</button></div></div>`, 'Pausa');

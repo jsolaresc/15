@@ -19,7 +19,7 @@
     cuaterna: { fichas: 15, mult: 2, upF: 10, upM: 1 },
     escoba:   { fichas: 10, mult: 1, upF: 10, upM: 1 },
   };
-  // Base de una jugada en esta partida, con sus niveles.
+  // Base de una jugada en esta partida, con sus rangos (run.niveles).
   function base(run, tipo) {
     const J = JUGADAS[tipo], B = run && run.invertido ? INVERTIDAS[tipo] : J, lvl = run ? run.niveles[tipo] - 1 : 0;
     return { fichas: B.fichas + B.upF * lvl, mult: B.mult + B.upM * lvl, upF: B.upF, upM: B.upM, lvl };
@@ -189,7 +189,7 @@
     const tipo = tipoJugada(cartas.length);
     const J = JUGADAS[tipo], b = base(run, tipo), lvl = b.lvl;
     let fichas = b.fichas, mult = b.mult;
-    const detalle = [], pasos = [{ k: 'jugada', txt: `${J.nombre}${lvl ? ' nivel ' + (lvl + 1) : ''}`, f: fichas, m: mult }];
+    const detalle = [], pasos = [{ k: 'jugada', txt: `${J.nombre}${lvl ? ' rango ' + (lvl + 1) : ''}`, f: fichas, m: mult }];
     const suma = (k, extra) => { pasos.push({ k, ...extra }); if (extra.f) fichas += extra.f; if (extra.m) mult += extra.m; if (extra.x) mult *= extra.x; };
     for (const c of cartas) {
       suma('carta', { id: c.id, f: (maldito(run, 'cura') && c.palo === 'oros') ? 0 : c.valor + (esFigura(run, c) ? BONO_FIGURA : 0) });
@@ -320,7 +320,7 @@
     const bolsa = monedasMitad(run, 8);
     pool.push({ id: 'bolsa', n: bolsa, nombre: `${bolsa} monedas`, desc: `Ganás ${bolsa} monedas` });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
-    pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
+    pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
     const hueco = run.monos.length < run.huecos;
     const libres = MONOS.filter(m => !tiene(run, m.id) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
     if (libres.length && hueco) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: m.nombre, desc: `Mono gratis. ${m.desc}` }); }
@@ -359,7 +359,7 @@
     const libres = MONOS.filter(c => !tiene(run, c.id));
     shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
-    pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
+    pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
     // Una carta: o mejora una de tu baraja, o se suma una nueva (siempre mejorada).
     const mej = shuffle(Object.keys(MEJORAS), run.rand)[0];
     if (run.rand() < .5) pool.push({ tipo: 'estampa', item: { id: mej, nombre: `Carta ${mej}`, desc: `Una carta al azar de tu baraja pasa a ser ${mej}: ${MEJORAS[mej]}` }, precio: 3 });
@@ -386,7 +386,7 @@
     if (!run.imparesFigura) out.push({ tipo: 'impares', item: { id: 'impares', nombre: 'Impares = figuras', desc: 'El 1, 3, 5, 7 y 9 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     if (!run.paresFigura) out.push({ tipo: 'pares', item: { id: 'pares', nombre: 'Pares = figuras', desc: 'El 2, 4 y 6 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
-    out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres niveles la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
+    out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres rangos la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
     return out;
   }
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
