@@ -144,7 +144,7 @@
   }
 
   // Figura para bonos, Monos y recuento (no para sumar 15: el valor de la carta no cambia).
-  const esFigura = (run, c) => c.valor >= 8 || (!!run.imparesFigura && c.valor % 2 === 1);
+  const esFigura = (run, c) => c.valor >= 8 || (!!run.imparesFigura && c.valor % 2 === 1) || (!!run.paresFigura && c.valor % 2 === 0);
 
   function recuento(run, cartas, escobas) {
     const mojada = maldito(run, 'mojada');
@@ -375,13 +375,14 @@
   }
 
   // ---------- Mejoras permanentes ----------
-  const VALES = { capturas: '+1 Mano por ronda', descartes: '+1 Descarte por ronda', mano: '+1 carta en la mano', huecos: '+1 lugar para Monos' };
+  const VALES = { capturas: '+1 Mano por ronda', descartes: '+1 Descarte por ronda', mano: '+1 carta en la mano', huecos: '+1 lugar para Monos', lugaresCons: '+1 lugar para consumibles' };
   function permanentes(run) {
     const out = Object.entries(VALES).map(([id, nombre]) => ({ tipo: 'vale', item: { id, nombre, desc: 'Mejora fija para el resto de la partida' }, precio: 8 }));
     // Del mazo: convertir un palo en otro (para aprovechar Monos de un palo).
     const [de, a] = shuffle(PALOS.slice(), run.rand);
     if (run.baraja.some(c => c.palo === de)) out.push({ tipo: 'palo', item: { id: 'palo', de, a, nombre: `${cap(de)} → ${cap(a)}`, desc: `Todas tus cartas de ${de} pasan a ser de ${a}` }, precio: 6 });
-    if (!run.imparesFigura) out.push({ tipo: 'impares', item: { id: 'impares', nombre: 'Impares de gala', desc: 'El 1, 3, 5, 7 y 9 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
+    if (!run.imparesFigura) out.push({ tipo: 'impares', item: { id: 'impares', nombre: 'Impares = figuras', desc: 'El 1, 3, 5, 7 y 9 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
+    if (!run.paresFigura) out.push({ tipo: 'pares', item: { id: 'pares', nombre: 'Pares = figuras', desc: 'El 2, 4 y 6 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
     out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres niveles la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
     return out;
@@ -390,18 +391,21 @@
 
   // ---------- Consumibles: 2 lugares, se usan una vez ----------
   const LUGARES_CONSUMIBLE = 2;
+  const lugaresCons = run => run.lugaresCons || LUGARES_CONSUMIBLE;
   const CONSUMIBLES = {
-    descarte: { nombre: 'Segundo aire', desc: '+1 Descarte en esta ronda', precio: 3 },
-    sello: { nombre: 'Sello', desc: 'La carta elegida pasa a ser {m}', precio: 3, carta: true },
-    tinte: { nombre: 'Tinte', desc: 'La carta elegida pasa a ser de {p}', precio: 3, carta: true },
-    mas1: { nombre: 'Lima', desc: '+1 al número de la carta elegida (no a un 10)', precio: 3, carta: true },
-    jefe: { nombre: 'Cambio de Jefe', desc: 'El próximo Jefe trae otra Maldición, al azar', precio: 4 },
+    descarte: { desc: '+1 Descarte en esta ronda', precio: 3 },
+    sello: { desc: 'La carta elegida pasa a ser {m}', precio: 3, carta: true },
+    tinte: { desc: 'La carta elegida pasa a ser de {p}', precio: 3, carta: true },
+    mas1: { desc: '+1 al número de la carta elegida (no a un 10)', precio: 3, carta: true },
+    menos1: { desc: '−1 al número de la carta elegida (no a un 1)', precio: 3, carta: true },
+    jefe: { desc: 'El próximo Jefe trae otra Maldición, al azar', precio: 4 },
   };
   function consumiblesTienda(run) {
     return Object.entries(CONSUMIBLES).map(([id, c]) => {
-      const item = { id, nombre: c.nombre, desc: c.desc };
+      const item = { id, desc: c.desc };
       if (id === 'sello') { item.mejora = shuffle(Object.keys(MEJORAS), run.rand)[0]; item.desc = c.desc.replace('{m}', `${item.mejora}: ${MEJORAS[item.mejora]}`); }
       if (id === 'tinte') { item.palo = PALOS[Math.floor(run.rand() * PALOS.length)]; item.desc = c.desc.replace('{p}', item.palo); }
+      item.nombre = item.desc;
       return { tipo: 'consumible', item, precio: c.precio };
     });
   }
@@ -414,6 +418,7 @@
       if (!enJuego) return 'Se usa durante una ronda';
       if (!cartas || cartas.length !== 1) return 'Elegí una carta de tu mano';
       if (it.id === 'mas1' && cartas[0].valor >= 10) return 'No se puede con un 10';
+      if (it.id === 'menos1' && cartas[0].valor <= 1) return 'No se puede con un 1';
     }
     return null;
   }
@@ -427,6 +432,7 @@
     else if (it.id === 'sello') c.mejora = it.mejora;
     else if (it.id === 'tinte') c.palo = it.palo;
     else if (it.id === 'mas1') c.valor++;
+    else if (it.id === 'menos1') c.valor--;
     else if (it.id === 'jefe') {
       const plaza = run.plaza;
       const actual = caciqueDePlaza(run, plaza), otras = MALDICIONES.filter(m => m.id !== actual);
@@ -436,11 +442,21 @@
     return { ok: true };
   }
 
+  // Vender un consumible: la mitad de lo que costó (mínimo 1).
+  const precioVentaCons = it => Math.max(1, Math.floor((it.precio || 3) / 2));
+  function venderConsumible(run, i) {
+    const it = (run.consumibles || [])[i];
+    if (!it) return { error: 'No está' };
+    run.consumibles.splice(i, 1); run.plata += precioVentaCons(it);
+    return { ok: true, plata: precioVentaCons(it) };
+  }
+
   // Destaca una oferta: un Mono raro o legendario si hay; si no, la que más conviene ahora.
   function marcarDestacado(run, pool) {
     pool.forEach(o => { delete o.destacado; });
     const raro = pool.find(o => o.tipo === 'mono' && (o.item.rareza === 'Raro' || o.item.rareza === 'Legendario'));
     if (raro) { raro.destacado = 'raro'; return; }
+    if (run.plaza > 2) return;
     const hay = run.monos.length < run.huecos;
     const masUsada = Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0];
     const rec = (hay && pool.filter(o => o.tipo === 'mono' && o.precio <= run.plata).sort((a, b) => b.precio - a.precio)[0])
@@ -477,14 +493,15 @@
       run.maldiciones = run.maldiciones.filter(m => m !== id);
     } else if (oferta.tipo === 'estampa') {
       mejorar(run, oferta.item.id, 1);
-    } else if (oferta.tipo === 'vale') { if (oferta.item.id === 'huecos') run.huecos++; else run.vales[oferta.item.id]++; }
+    } else if (oferta.tipo === 'vale') { if (oferta.item.id === 'huecos') run.huecos++; else if (oferta.item.id === 'lugaresCons') run.lugaresCons = lugaresCons(run) + 1; else run.vales[oferta.item.id]++; }
     else if (oferta.tipo === 'palo') run.baraja.forEach(c => { if (c.palo === oferta.item.de) c.palo = oferta.item.a; });
     else if (oferta.tipo === 'impares') run.imparesFigura = true;
+    else if (oferta.tipo === 'pares') run.paresFigura = true;
     else if (oferta.tipo === 'niveles') run.niveles[oferta.item.id] += 3;
     else if (oferta.tipo === 'consumible') {
       run.consumibles = run.consumibles || [];
-      if (run.consumibles.length >= LUGARES_CONSUMIBLE) return { error: 'No tenés lugar para consumibles' };
-      run.consumibles.push(oferta.item);
+      if (run.consumibles.length >= lugaresCons(run)) return { error: 'No tenés lugar para consumibles' };
+      run.consumibles.push({ ...oferta.item, precio: oferta.precio });
     }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
     run.plata -= oferta.precio;
@@ -521,6 +538,6 @@
     return run;
   }
 
-  const api = { esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
