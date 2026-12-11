@@ -45,7 +45,7 @@
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
     { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
     { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
-    { id: 'corte', nombre: 'La Corte', rareza: 'Poco común', precio: 6, desc: 'Las figuras pueden valer 5 para sumar 15' },
+    { id: 'corte', nombre: 'La Corte', rareza: 'Poco común', precio: 6, desc: 'Cada figura puede valer 5 para sumar 15 (también las que son figuras por una mejora)' },
     { id: 'rey', nombre: 'El Rey', rareza: 'Raro', precio: 8, desc: 'x2 mult si la mano tiene un rey' },
     { id: 'sota', nombre: 'La Sota', rareza: 'Común', precio: 5, desc: '+1 Mano en la ronda al jugar tu tercera figura' },
     { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
@@ -160,11 +160,11 @@
   const meta = run => maldito(run, 'inflacion') ? 20 : 15;
   const sumaValida = (run, s) => s === meta(run) || (tiene(run, 'margen') && Math.abs(s - meta(run)) === 1);
   const suma = cartas => cartas.reduce((a, c) => a + c.valor, 0);
-  // Sumas posibles de una selección: con La Corte, cada figura puede valer 5.
+  // Sumas posibles de una selección: con La Corte, cada figura (incluidas pares/impares mejorados) puede valer 5.
   function sumas(run, cartas) {
     const s = suma(cartas);
     if (!run || !tiene(run, 'corte')) return [s];
-    const figs = cartas.filter(c => c.valor >= 8).map(c => c.valor - 5), res = new Set();
+    const figs = cartas.filter(c => esFigura(run, c)).map(c => c.valor - 5), res = new Set();
     for (let m = 0; m < (1 << figs.length); m++) { let t = s; figs.forEach((d, i) => { if (m & (1 << i)) t -= d; }); res.add(t); }
     return [...res];
   }
@@ -318,7 +318,7 @@
   function promesa(run) {
     const pool = [];
     const bolsa = monedasMitad(run, 8);
-    pool.push({ id: 'bolsa', nombre: `${bolsa} monedas`, desc: `Ganás ${bolsa} monedas` });
+    pool.push({ id: 'bolsa', n: bolsa, nombre: `${bolsa} monedas`, desc: `Ganás ${bolsa} monedas` });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un nivel la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
     const hueco = run.monos.length < run.huecos;
@@ -341,12 +341,14 @@
     return libres.length;
   }
 
+  // Lista de mejoras permanentes compradas, para mostrarlas al ver la baraja.
+  function anotarPermanente(run, ico, txt) { (run.permanentes = run.permanentes || []).push({ ico, txt }); }
   function cumplirPromesa(run, p) {
     if (p.id === 'bolsa') run.plata += monedasMitad(run, 8);
     else if (p.id === 'refran') run.niveles[p.jugada]++;
     else if ((p.id === 'mono' || p.id === 'raro') && run.monos.length < run.huecos) run.monos.push(p.mono);
     else if (p.id === 'limpieza') run.maldiciones.shift();
-    else if (p.id === 'vale') run.vales.descartes++;
+    else if (p.id === 'vale') { run.vales.descartes++; anotarPermanente(run, 'vale', '+1 Descarte por ronda'); }
     else if (p.id === 'cartas') mejorar(run, p.mejora, 2);
     else if (p.id === 'doble') run.plata += monedasMitad(run, Math.min(10, run.plata));
     else if (p.id === 'rebaja') run.descuento = true;
@@ -396,8 +398,8 @@
     descarte: { desc: '+1 Descarte en esta ronda', precio: 3 },
     sello: { desc: 'La carta elegida pasa a ser {m}', precio: 3, carta: true },
     tinte: { desc: 'La carta elegida pasa a ser de {p}', precio: 3, carta: true },
-    mas1: { desc: '+1 al número de la carta elegida (no a un 10)', precio: 3, carta: true },
-    menos1: { desc: '−1 al número de la carta elegida (no a un 1)', precio: 3, carta: true },
+    mas1: { desc: '+1 al número de la carta elegida', precio: 3, carta: true },
+    menos1: { desc: '−1 al número de la carta elegida', precio: 3, carta: true },
     jefe: { desc: 'El próximo Jefe trae otra Maldición, al azar', precio: 4 },
   };
   function consumiblesTienda(run) {
@@ -504,6 +506,7 @@
       run.consumibles.push({ ...oferta.item, precio: oferta.precio });
     }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
+    if (['vale', 'palo', 'impares', 'pares', 'niveles'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' ? 'refran' : oferta.tipo, oferta.item.nombre);
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };
