@@ -160,6 +160,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini .ini{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:800 52cqw/1 var(--num)}
 .mini.mono{background:var(--papel);color:var(--tinta)}
 .mini.mono .banda{position:absolute;inset:0 0 auto;height:14%}
+.mini[data-anulado]{filter:grayscale(1) brightness(.6)}
+.mini[data-anulado]::after{content:'';position:absolute;left:-10%;right:-10%;top:50%;height:3px;background:#e05a4a;transform:rotate(-55deg);box-shadow:0 0 0 1px #0006}
+.mono-mover{display:flex;gap:8px;margin-top:8px}.mono-mover .btn{flex:1;min-height:40px}
+.carta.comodin{box-shadow:inset 0 0 0 3px #9b55b8,0 3px 0 #0004}
+.carta.comodin::before{content:'★';position:absolute;right:6%;top:4%;z-index:2;font:700 18px/1 var(--ui);color:#9b55b8}
+.mano .carta.tormenta-sale{animation:tormenta .7s cubic-bezier(.5,0,.8,.4) forwards;z-index:6}
+@keyframes tormenta{0%{transform:translateY(0)}25%{transform:translate(-6px,-20px) rotate(-8deg)}100%{transform:translate(120px,-260px) rotate(60deg);opacity:0}}
 .mini .dib{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mini.mono .ini{color:var(--tinta)}
 .mini.mal{background:#3b0f0c;color:#ffb3a5;box-shadow:inset 0 0 0 2px #e05a4a66,0 2px 0 #0005}
@@ -177,7 +184,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini.conarte{background:center/100% 100% no-repeat}
 .mini.conarte>*{display:none}
 .mini.bloq{background:#0b261b;box-shadow:inset 0 0 0 2px #ffffff1c;color:#ffffff6b}
-.mini.bloq .ini{font-family:var(--num)}
+.mini.bloq .ini{font-family:var(--num)}.mini.bloq .ini svg{width:40%;height:auto;fill:none;stroke:currentColor;stroke-width:2}
 .r-comun{background:#8aa596}.r-poco{background:#4f86c6}.r-raro{background:#9b55b8}.r-legendario{background:var(--ocre)}
 
 /* ---------- tooltip ---------- */
@@ -515,6 +522,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .dato{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f3ead61a;font:600 16px var(--ui);color:var(--apagado)}
 .dato span{flex:1}.dato b{font:800 20px/1 var(--num);color:var(--claro)}.dato b small{font:700 14px var(--cond);color:var(--dorado1);margin-left:4px}
 .datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
+.baraja .bc.dorada{box-shadow:inset 0 0 0 2px #d29a3f;background:#f6e3b4}.baraja .bc.marcada{box-shadow:inset 0 0 0 2px var(--mult);background:#f6d6cf}.baraja .bc.bordada{box-shadow:inset 0 0 0 2px var(--fichas);background:#d6e2f3}
+.resumen{display:grid;gap:4px;width:100%;margin:4px 0 6px}.resumen>div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #0000001a;font:600 15px var(--ui);color:var(--tinta2)}
+.resumen span{flex:1;text-align:left}.resumen b{font:800 18px/1 var(--num);color:var(--tinta)}.resumen b small{font:700 13px var(--cond);color:var(--ocre2)}.resumen .monos-g .mini{--mw:22px}
 .perm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .perm span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:#0000000f;font:600 14px var(--ui);color:var(--tinta)}
 .perm svg{width:18px;height:18px}
@@ -636,7 +646,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 6.5V19a2 2 0 0 0 2 2h9"/></symbol>
   <symbol id="i-descartar" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12.3-4.6M19 12a7 7 0 0 1-12.3 4.6"/><path d="M18 3.5v4.2h-4.2M6 20.5v-4.2h4.2"/></symbol>
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-jefe" viewBox="0 0 24 24"><path d="M12 4.5v10" stroke-width="3.2"/><path d="M12 19.6v.2" stroke-width="3.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2" stroke-width="2.4"/></symbol><symbol id="i-galera" viewBox="0 0 24 24"><path d="M7.5 14.5V6.5C7.5 5 9.5 4 12 4s4.5 1 4.5 2.5v8"/><path d="M3 16c0-1.2 4-2 9-2s9 .8 9 2-4 3-9 3-9-1.8-9-3z"/><path d="M7.5 11.5h9"/></symbol>
+  <symbol id="i-padrino" viewBox="0 0 24 24"><path d="M4 12h11M12 8l4 4-4 4"/><text x="19" y="9" text-anchor="middle" font-size="9" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">×2</text></symbol><symbol id="i-imitador" viewBox="0 0 24 24"><rect x="3.5" y="5" width="10" height="13" rx="2"/><rect x="10.5" y="7" width="10" height="13" rx="2" stroke-dasharray="2 2"/></symbol><symbol id="i-tahur" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-cajon" viewBox="0 0 24 24"><path d="M4 8h16v11H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></symbol><symbol id="i-uno" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1</text></symbol><symbol id="i-toldo" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5z"/><path d="M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0"/><path d="M5 11v9h14v-9"/></symbol><symbol id="i-martillo" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5 4 17l3 3 8.5-8.5"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></symbol><symbol id="i-busca" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-bandoneon" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/><path d="M8 7l2 10 2-10 2 10 2-10"/></symbol><symbol id="i-ovillo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 5 10 11M9 4.8c3 3 6 8 6 14M4.5 13c4-1 9 0 13 3"/></symbol><symbol id="i-antifaz" viewBox="0 0 24 24"><path d="M3 10c2-2 5-2 9 0 4-2 7-2 9 0 0 4-2 6-5 6-2 0-3-2-4-2s-2 2-4 2c-3 0-5-2-5-6z"/><circle cx="8" cy="11.5" r="1.2"/><circle cx="16" cy="11.5" r="1.2"/></symbol><symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol><symbol id="i-acta" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11l6 6M15 11l-6 6"/></symbol><symbol id="i-monedax" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol><symbol id="i-velo" viewBox="0 0 24 24"><path d="M12 4c-5 0-7 4-7 8v8h14v-8c0-4-2-8-7-8z"/><path d="M9 13h6"/></symbol><symbol id="i-cuatro" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">4</text></symbol><symbol id="i-barco" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 15V4l6 8h-6"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="13" rx="2"/><path d="M5 16V5a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-fuego" viewBox="0 0 24 24"><path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-11 3 2 7 6 7 11 0 3-2 6-5 6z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.5S12 15 12 15s2.5 2 2.5 3.5S13.5 21 12 21z"/></symbol><symbol id="i-manomas" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="15" rx="2"/><path d="M18 9v8M14 13h8"/></symbol><symbol id="i-primera" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1º</text></symbol><symbol id="i-jefe" viewBox="0 0 24 24"><path d="M12 4.5v10" stroke-width="3.2"/><path d="M12 19.6v.2" stroke-width="3.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2" stroke-width="2.4"/></symbol><symbol id="i-galera" viewBox="0 0 24 24"><path d="M7.5 14.5V6.5C7.5 5 9.5 4 12 4s4.5 1 4.5 2.5v8"/><path d="M3 16c0-1.2 4-2 9-2s9 .8 9 2-4 3-9 3-9-1.8-9-3z"/><path d="M7.5 11.5h9"/></symbol>
   <symbol id="i-escoba" viewBox="0 0 24 24"><path d="M17 3l-4.6 8.6"/><path d="M9.2 10.4l5.6 2.9-2.3 7.7c-3.4-.4-6.6-2.2-7.9-4.9z"/><path d="M8 17l2.5-4M11 19l2-5"/></symbol>
   <symbol id="i-corona" viewBox="0 0 24 24"><path d="M4 19h16M5 16 4 7l5 4 3-6 3 6 5-4-1 9z"/></symbol>
   <symbol id="i-vertical" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
@@ -707,7 +717,30 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'rey', nombre: 'El Rey', rareza: 'Raro', precio: 8, desc: 'x2 mult si la mano tiene un rey' },
     { id: 'sota', nombre: 'La Sota', rareza: 'Común', precio: 5, desc: '+1 Mano en la ronda al jugar tu tercera figura' },
     { id: 'margen', nombre: 'El Del Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
+    // De posición: los Monos se aplican de izquierda a derecha y se pueden reordenar.
+    { id: 'padrino', nombre: 'El Padrino', rareza: 'Raro', precio: 9, desc: 'El Mono de su derecha cuenta dos veces', pos: true, logro: 'gana-rojo' },
+    { id: 'imitador', nombre: 'El Imitador', rareza: 'Raro', precio: 8, desc: 'Copia el efecto del Mono de su derecha', pos: true, logro: 'limpia5' },
+    { id: 'tahur', nombre: 'El Tahúr', rareza: 'Poco común', precio: 6, desc: '+2 mult por cada Mono a su izquierda', pos: true },
+    { id: 'changarin', nombre: 'El Changarín', rareza: 'Común', precio: 4, desc: '+30 fichas si la mano es una Pareja', logro: 'gana-verde' },
+    { id: 'mezquino', nombre: 'El Mezquino', rareza: 'Poco común', precio: 6, desc: 'x2 mult si jugás 2 cartas y no descartaste en la ronda', logro: 'gana-verde' },
+    { id: 'pibe', nombre: 'El Pibe', rareza: 'Común', precio: 4, desc: '+3 mult si la mano tiene un 1' },
+    { id: 'tendera', nombre: 'La Tendera', rareza: 'Común', precio: 4, desc: '+2 monedas al ganar la ronda por cada Descarte sin usar' },
+    { id: 'rematador', nombre: 'El Rematador', rareza: 'Poco común', precio: 6, desc: 'x3 mult en la última Mano de la ronda' },
+    { id: 'coleccionista', nombre: 'El Coleccionista', rareza: 'Raro', precio: 8, desc: '+1 mult por cada carta mejorada en tu baraja' },
+    { id: 'buscavidas', nombre: 'El Buscavidas', rareza: 'Poco común', precio: 6, desc: '+2 mult para siempre cada vez que vendés un Mono', escala: true, logro: 'compra5' },
+    { id: 'bandoneonista', nombre: 'El Bandoneonista', rareza: 'Raro', precio: 8, desc: '+10 mult si todas las cartas de la mano son del mismo palo', logro: 'escoba7' },
+    { id: 'abuela', nombre: 'La Abuela', rareza: 'Legendario', precio: 10, desc: 'Las cartas que te quedan en la mano suman su número como fichas', logro: 'nivel7' },
   ];
+  // Cómo se desbloquea cada Mono o Maldición bloqueado (la interfaz lleva la cuenta).
+  const LOGROS = {
+    'gana-rojo': 'Ganá una partida con el Mazo rojo',
+    'gana-verde': 'Ganá una partida con el Mazo verde',
+    compra5: 'Comprá 5 veces el mismo Mono',
+    escoba7: 'Hacé una Escoba de 7 cartas',
+    nivel7: 'Llegá al Nivel 7',
+    limpia5: 'Quitá 5 Maldiciones',
+    gana1: 'Aparece después de tu primera partida ganada',
+  };
 
   const MALDICIONES = [
     { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
@@ -719,6 +752,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
     { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar' },
     { id: 'inflacion', nombre: 'La Devaluación', desc: 'Las manos tienen que sumar 10 en vez de 15' },
+    { id: 'ladron', nombre: 'El Ladrón', desc: 'Un Mono al azar no funciona durante la ronda', logro: 'gana1' },
+    { id: 'tormenta', nombre: 'La Tormenta', desc: 'Después de cada Mano, se va una carta al azar de tu mano' },
+    { id: 'fiscal', nombre: 'El Fiscal', desc: 'La primera Mano de cada ronda no suma puntos' },
+    { id: 'avaro', nombre: 'El Avaro', desc: 'Las cartas doradas no dan monedas y las marcadas no dan mult' },
+    { id: 'viuda', nombre: 'La Viuda', desc: 'Los reyes no se pueden jugar' },
+    { id: 'comisario', nombre: 'El Comisario', desc: 'Máximo 4 cartas por Mano', logro: 'gana1' },
+    { id: 'contrabandista', nombre: 'El Contrabandista', desc: 'Cada Descarte cuesta 1 moneda' },
   ];
 
   function rng(seed) { // mulberry32; estado() permite guardar la partida y seguirla igual
@@ -765,8 +805,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     };
   }
 
+  const libre = (run, x) => !(run.bloqueados || []).includes(x.id);
+  const malsLibres = run => MALDICIONES.filter(m => libre(run, m));
   function caciqueDePlaza(run, plaza) {
-    while (run.caciques.length < plaza) run.caciques.push(MALDICIONES[Math.floor(run.rand() * MALDICIONES.length)].id);
+    while (run.caciques.length < plaza) { const ms = malsLibres(run); run.caciques.push(ms[Math.floor(run.rand() * ms.length)].id); }
     return run.caciques[plaza - 1];
   }
 
@@ -776,6 +818,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   }
 
   const tiene = (run, id) => run.monos.some(c => c.id === id);
+  // Los efectos activos, de izquierda a derecha. El Imitador toma el efecto del de su derecha;
+  // el Padrino hace que el de su derecha cuente dos veces; el Ladrón apaga uno durante la ronda.
+  function efectos(run) {
+    const out = [], ms = run.monos, anulado = run.r && run.r.anulado;
+    ms.forEach((m, i) => {
+      if (m.id === anulado || m.id === 'padrino') return;
+      let id = m.id;
+      if (id === 'imitador') { const d = ms[i + 1]; if (!d || d.id === 'imitador' || d.id === 'padrino' || d.id === anulado) return; id = d.id; }
+      const veces = ms[i - 1] && ms[i - 1].id === 'padrino' && ms[i - 1].id !== anulado ? 2 : 1;
+      for (let k = 0; k < veces; k++) out.push({ id, src: m.id, i });
+    });
+    return out;
+  }
+  const veces = (run, id) => efectos(run).filter(e => e.id === id).length;
+  const activo = (run, id) => veces(run, id) > 0;
   const maldito = (run, id) => run.maldiciones.includes(id);
 
   function empezarRonda(run) {
@@ -789,8 +846,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       capturas: CAPTURAS + run.vales.capturas,
       descartes: maldito(run, 'suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
       tamMano: MANO + run.vales.mano - (maldito(run, 'malojo') ? 1 : 0),
-      escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'jugando',
+      escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'jugando', jugadas: 0, descartados: 0,
     };
+    if (maldito(run, 'ladron') && run.monos.length) r.anulado = run.monos[Math.floor(run.rand() * run.monos.length)].id;
     reponer(r);
     if (maldito(run, 'niebla')) r.mano.slice(0, 2).forEach(c => r.ocultas.add(c.id));
     run.r = r;
@@ -806,25 +864,27 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
   function recuento(run, cartas, escobas) {
     const mojada = maldito(run, 'mojada');
-    const sietes = cartas.filter(c => c.valor === 7).length + (tiene(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
+    const sietes = cartas.filter(c => c.valor === 7).length + (activo(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
     const figuras = cartas.filter(c => esFigura(run, c)).length;
     const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, figuras: figuras >= 3 };
     const n = Object.values(puntos).filter(Boolean).length;
-    return { puntos, n, mult: 1 + n * (tiene(run, 'abuelo') ? 1 : 0.5) };
+    return { puntos, n, mult: 1 + n * (activo(run, 'abuelo') ? 1 : 0.5) };
   }
 
   const tipoJugada = n => n <= 2 ? 'pareja' : n === 3 ? 'terna' : n === 4 ? 'cuaterna' : 'escoba';
   // Cuánto tiene que sumar una mano: 15, o 10 con La Devaluación (manos más cortas, menos puntos).
   const meta = run => maldito(run, 'inflacion') ? 10 : 15;
-  const sumaValida = (run, s) => s === meta(run) || (tiene(run, 'margen') && Math.abs(s - meta(run)) === 1);
+  const sumaValida = (run, s) => s === meta(run) || (activo(run, 'margen') && Math.abs(s - meta(run)) === 1);
   const suma = cartas => cartas.reduce((a, c) => a + c.valor, 0);
   // Sumas posibles de una selección: con La Corte, cada figura (incluidas pares/impares mejorados) puede valer 5.
   function sumas(run, cartas) {
-    const s = suma(cartas);
-    if (!run || !tiene(run, 'corte')) return [s];
-    const figs = cartas.filter(c => esFigura(run, c)).map(c => c.valor - 5), res = new Set();
-    for (let m = 0; m < (1 << figs.length); m++) { let t = s; figs.forEach((d, i) => { if (m & (1 << i)) t -= d; }); res.add(t); }
-    return [...res];
+    let res = new Set([suma(cartas.filter(c => !c.comodin))]);
+    // Comodín: vale cualquier número del 1 al 10.
+    cartas.filter(c => c.comodin).forEach(() => { const n = new Set(); res.forEach(t => { for (let v = 1; v <= 10; v++) n.add(t + v); }); res = n; });
+    if (!run || !activo(run, 'corte')) return [...res];
+    const figs = cartas.filter(c => !c.comodin && esFigura(run, c)).map(c => c.valor - 5), out = new Set();
+    res.forEach(s => { for (let m = 0; m < (1 << figs.length); m++) { let t = s; figs.forEach((d, i) => { if (m & (1 << i)) t -= d; }); out.add(t); } });
+    return [...out];
   }
   const valeSuma = (run, cartas) => sumas(run, cartas).some(x => sumaValida(run, x));
   // La suma a mostrar: la que vale si hay una, si no la normal.
@@ -838,6 +898,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (maldito(run, 'sacristan') && cartas.length === 2) return 'El Sacristán prohíbe las Parejas';
     if (maldito(run, 'alguacil') && cartas.length >= 5) return 'El Alguacil prohíbe las Escobas';
     if (maldito(run, 'mojada') && cartas.some(c => c.valor === 7)) return 'Carta Mojada: los sietes no se pueden jugar';
+    if (maldito(run, 'viuda') && cartas.some(c => c.valor === 10)) return 'La Viuda: los reyes no se pueden jugar';
+    if (maldito(run, 'comisario') && cartas.length > 4) return 'El Comisario: máximo 4 cartas';
     if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés monedas para jugar';
     return null;
   }
@@ -849,35 +911,56 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     let fichas = b.fichas, mult = b.mult;
     const detalle = [], pasos = [{ k: 'jugada', txt: `${J.nombre}${lvl ? ' rango ' + (lvl + 1) : ''}`, f: fichas, m: mult }];
     const suma = (k, extra) => { pasos.push({ k, ...extra }); if (extra.f) fichas += extra.f; if (extra.m) mult += extra.m; if (extra.x) mult *= extra.x; };
+    const cura = maldito(run, 'cura'), avaro = maldito(run, 'avaro');
     for (const c of cartas) {
-      suma('carta', { id: c.id, f: (maldito(run, 'cura') && c.palo === 'oros') ? 0 : c.valor + (esFigura(run, c) ? BONO_FIGURA : 0) });
+      const nula = cura && c.palo === 'oros';
+      suma('carta', { id: c.id, f: nula ? 0 : c.valor + (esFigura(run, c) ? BONO_FIGURA : 0) + ((run.paloFichas || {})[c.palo] || 0), ...(nula ? { mal: 'cura' } : {}) });
       if (c.mejora === 'bordada') suma('carta', { id: c.id, f: 30, txt: 'Bordada' });
-      if (c.mejora === 'marcada') suma('carta', { id: c.id, m: 4, txt: 'Marcada' });
+      if (c.mejora === 'marcada') suma('carta', avaro ? { id: c.id, mal: 'avaro' } : { id: c.id, m: 4, txt: 'Marcada' });
     }
-    if (tiene(run, 'contable')) suma('mono', { id: 'contable', f: 3 * cartas.length });
     if (r.bonoDescarte) suma('mono', { id: 'descartadora', f: r.bonoDescarte });
-    if (cartas.every(c => c.palo === cartas[0].palo)) { suma('bono', { txt: 'Mismo palo', f: BONO_PALO.fichas, m: BONO_PALO.mult }); detalle.push('Mismo palo'); }
-    const figuras = cartas.filter(c => c.valor >= 8).length;
-    // Cada carta que dispara un Mono es un paso propio: la animación marca la carta y el Mono.
-    const figs = cartas.filter(c => esFigura(run, c));
-    if (tiene(run, 'patron')) figs.forEach(c => suma('mono', { id: 'patron', f: 15, en: c.id }));
-    if (tiene(run, 'caballerizo')) figs.forEach(c => suma('mono', { id: 'caballerizo', m: 4, en: c.id }));
-    if (tiene(run, 'monaguillo')) cartas.filter(c => c.palo === 'copas').forEach(c => suma('mono', { id: 'monaguillo', m: 2, en: c.id }));
-    // La Mano Llena suma por cada carta que queda en la mano: se marcan esas cartas.
-    if (tiene(run, 'manollena')) { const ids = new Set(cartas.map(c => c.id)); r.mano.filter(c => !ids.has(c.id)).forEach(c => suma('mono', { id: 'manollena', m: 1, en: c.id, enMano: true })); }
-    if (tipo === 'escoba' && tiene(run, 'barrendero')) suma('mono', { id: 'barrendero', m: 4 });
-    if (run.glotonMult) suma('mono', { id: 'gloton', m: run.glotonMult });
-    if (tiene(run, 'equilibrista') && new Set(cartas.map(c => c.palo)).size === 4) suma('mono', { id: 'equilibrista', x: 3, todas: true });
-    const bello = cartas.find(c => c.valor === 7 && c.palo === 'oros');
-    if (tiene(run, 'sietebello') && bello) suma('mono', { id: 'sietebello', x: 2, en: bello.id });
-    if (tipo === 'pareja' && tiene(run, 'dona')) suma('mono', { id: 'dona', x: 3 });
-    const rey = cartas.find(c => c.valor === 10);
-    if (tiene(run, 'rey') && rey) suma('mono', { id: 'rey', x: 2, en: rey.id });
+    const mismoPalo = cartas.every(c => c.palo === cartas[0].palo);
+    if (mismoPalo) { suma('bono', { txt: 'Mismo palo', f: BONO_PALO.fichas, m: BONO_PALO.mult }); detalle.push('Mismo palo'); }
+    if (run.primeraX2 && !r.jugadas) suma('bono', { txt: 'Primera Mano', x: 2 });
+    const figs = cartas.filter(c => esFigura(run, c)), ids = new Set(cartas.map(c => c.id)), resto = r.mano.filter(c => !ids.has(c.id));
+    // Cada Mono, en el orden de la fila. Cada carta que lo dispara es un paso propio (la animación la marca).
+    for (const e of efectos(run)) {
+      const id = e.src, add = x => suma('mono', { id, ...x });
+      switch (e.id) {
+        case 'contable': add({ f: 3 * cartas.length }); break;
+        case 'patron': figs.forEach(c => add({ f: 15, en: c.id })); break;
+        case 'caballerizo': figs.forEach(c => add({ m: 4, en: c.id })); break;
+        case 'monaguillo': cartas.filter(c => c.palo === 'copas').forEach(c => add({ m: 2, en: c.id })); break;
+        case 'manollena': resto.forEach(c => add({ m: 1, en: c.id, enMano: true })); break;
+        case 'abuela': resto.forEach(c => add({ f: c.valor, en: c.id, enMano: true })); break;
+        case 'barrendero': if (tipo === 'escoba') add({ m: 4 }); break;
+        case 'gloton': if (run.glotonMult) add({ m: run.glotonMult }); break;
+        case 'buscavidas': if (run.buscavidasMult) add({ m: run.buscavidasMult }); break;
+        case 'equilibrista': if (new Set(cartas.map(c => c.palo)).size === 4) add({ x: 3, todas: true }); break;
+        case 'sietebello': { const b = cartas.find(c => c.valor === 7 && c.palo === 'oros'); if (b) add({ x: 2, en: b.id }); break; }
+        case 'dona': if (tipo === 'pareja') add({ x: 3 }); break;
+        case 'rey': { const k = cartas.find(c => c.valor === 10); if (k) add({ x: 2, en: k.id }); break; }
+        case 'tahur': if (e.i) add({ m: 2 * e.i }); break;
+        case 'changarin': if (tipo === 'pareja') add({ f: 30 }); break;
+        case 'mezquino': if (cartas.length === 2 && !r.descartados) add({ x: 2 }); break;
+        case 'pibe': { const u = cartas.find(c => c.valor === 1); if (u) add({ m: 3, en: u.id }); break; }
+        case 'rematador': if (r.capturas === 1) add({ x: 3 }); break;
+        case 'coleccionista': { const n = run.baraja.filter(c => c.mejora).length; if (n) add({ m: n }); break; }
+        case 'bandoneonista': if (mismoPalo) add({ m: 10, todas: true }); break;
+      }
+    }
     const rec = recuento(run, r.capturadas.concat(cartas), r.escobas + (tipo === 'escoba' ? 1 : 0));
-    const total = Math.round(fichas * mult * rec.mult);
+    let total = Math.round(fichas * mult * rec.mult);
+    if (maldito(run, 'fiscal') && !r.jugadas) { pasos.push({ k: 'mal', id: 'fiscal', txt: 'El Fiscal: no suma' }); total = 0; }
     return { tipo, nombre: J.nombre, fichas, mult, recMult: rec.mult, total, detalle, pasos };
   }
 
+  // Monedas que dan las cartas jugadas (Usurero por cada oro, cartas doradas salvo con El Avaro).
+  function monedasDeCartas(run, cartas) {
+    let n = veces(run, 'usurero') * cartas.filter(c => c.palo === 'oros').length;
+    if (!maldito(run, 'avaro')) n += 2 * cartas.filter(c => c.mejora === 'dorada').length;
+    return n;
+  }
   function capturar(run, r, cartas) {
     const err = errorCaptura(run, r, cartas);
     if (err) return { error: err };
@@ -890,15 +973,25 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (p.tipo === 'escoba') r.escobas++;
     run.usos = run.usos || {}; run.usos[p.tipo] = (run.usos[p.tipo] || 0) + 1;
     if (maldito(run, 'prestamista')) run.plata -= 1;
-    if (tiene(run, 'usurero')) run.plata += cartas.filter(c => c.palo === 'oros').length;
-    cartas.forEach(c => { if (c.mejora === 'dorada') run.plata += 2; });
-    if (p.tipo === 'escoba' && tiene(run, 'gloton')) run.glotonMult += 1;
+    run.plata += monedasDeCartas(run, cartas);
+    if (p.tipo === 'escoba') run.glotonMult += veces(run, 'gloton');
     const antes = r.figuras || 0; r.figuras = antes + cartas.filter(c => esFigura(run, c)).length;
-    if (tiene(run, 'sota') && antes < 3 && r.figuras >= 3) { r.capturas++; r.log.unshift('La Sota: +1 Mano'); }
+    if (activo(run, 'sota') && antes < 3 && r.figuras >= 3) { r.capturas += veces(run, 'sota'); r.log.unshift('La Sota: +1 Mano'); }
+    r.jugadas++;
+    r.mano.forEach(c => { delete c.comodin; }); run.baraja.forEach(c => { delete c.comodin; });
+    // Resumen de la partida (se muestra al perder).
+    const z = run.resumen = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+    z.puntos += p.total; z.mejor = Math.max(z.mejor, p.total); z.manos++; z.jugadas[p.tipo] = (z.jugadas[p.tipo] || 0) + 1;
+    // La Tormenta: después de la Mano se va una carta al azar de la mano (antes de reponer).
+    r.tormenta = null;
+    if (maldito(run, 'tormenta') && r.mano.length && r.puntos < r.objetivo) {
+      const c = r.mano[Math.floor(run.rand() * r.mano.length)];
+      r.mano = r.mano.filter(x => x !== c); r.ocultas.delete(c.id); r.tormenta = c;
+    }
     r.log.unshift(`${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} x ${p.mult}${p.recMult > 1 ? ' x ' + String(p.recMult).replace('.', ',') : ''} = ${p.total}`);
     reponer(r);
     evaluar(run, r);
-    return { ok: true, p };
+    return { ok: true, p, tormenta: r.tormenta };
   }
 
   // Jugar con cartas boca abajo (La Niebla): si la mano vale, puntúa normal;
@@ -918,12 +1011,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
   function descartar(run, r, cartas) {
     if (r.descartes <= 0) return { error: 'No te quedan Descartes' };
+    if (maldito(run, 'contrabandista') && run.plata < 1) return { error: 'El Contrabandista: no tenés monedas para descartar' };
     if (!cartas.length || cartas.length > MAX_DESCARTE) return { error: `Descartá de 1 a ${MAX_DESCARTE} cartas` };
     const ids = new Set(cartas.map(c => c.id));
     r.mano = r.mano.filter(c => !ids.has(c.id));
     cartas.forEach(c => r.ocultas.delete(c.id));
-    r.descartes--;
-    if (tiene(run, 'descartadora')) r.bonoDescarte += 10;
+    r.descartes--; r.descartados = (r.descartados || 0) + 1;
+    if (maldito(run, 'contrabandista')) run.plata -= 1;
+    if (activo(run, 'descartadora')) r.bonoDescarte += 10 * veces(run, 'descartadora');
     r.log.unshift(`Descartaste ${cartas.length} carta${cartas.length > 1 ? 's' : ''}`);
     reponer(r);
     evaluar(run, r);
@@ -953,8 +1048,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     const partes = [
       { txt: `Premio de la ronda (${NOMBRE_RONDA[run.ronda]})`, n: PREMIO_RONDA[run.ronda] },
       { txt: `Manos sin jugar (${r.capturas} x 1)`, n: r.capturas },
-      { txt: 'Interés: 1 por cada 5 ahorradas, hasta 5', n: Math.min(5, Math.floor(run.plata / 5)) },
+      { txt: `Interés: 1 por cada 5 ahorradas, hasta ${run.interesMax || 5}`, n: Math.min(run.interesMax || 5, Math.floor(run.plata / 5)) },
     ];
+    if (activo(run, 'tendera') && r.descartes > 0) partes.push({ txt: `La Tendera (${r.descartes} Descartes)`, n: 2 * r.descartes * veces(run, 'tendera'), tendera: true });
     let premio = partes.reduce((a, p) => a + p.n, 0);
     if (run.mitad) { const m = Math.ceil(premio / 2); partes.push({ txt: 'Mazo amarillo: la mitad', n: m - premio, mitad: true }); premio = m; }
     run.plata += premio;
@@ -980,9 +1076,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
     const hueco = run.monos.length < run.huecos;
-    const libres = MONOS.filter(m => !tiene(run, m.id) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
+    const libres = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
     if (libres.length && hueco) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: m.nombre, desc: `Mono gratis. ${m.desc}` }); }
-    const raros = MONOS.filter(m => !tiene(run, m.id) && m.rareza === 'Raro');
+    const raros = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && m.rareza === 'Raro');
     if (raros.length && hueco) { const m = shuffle(raros, run.rand)[0]; pool.push({ id: 'raro', mono: m, nombre: m.nombre, desc: `Mono raro gratis. ${m.desc}` }); }
     if (run.maldiciones.length) pool.push({ id: 'limpieza', nombre: 'Limpieza', desc: 'Quita tu Maldición más vieja' });
     pool.push({ id: 'vale', nombre: '+1 Descarte', desc: '+1 Descarte por ronda para el resto de la partida' });
@@ -1014,7 +1110,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
   function tienda(run) {
     const pool = [];
-    const libres = MONOS.filter(c => !tiene(run, c.id));
+    const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
     shuffle(libres, run.rand).slice(0, 3).forEach(c => pool.push({ tipo: 'mono', item: c, precio: c.precio }));
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ tipo: 'refran', item: { id: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` }, precio: 3 });
@@ -1045,6 +1141,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (!run.paresFigura) out.push({ tipo: 'pares', item: { id: 'pares', nombre: 'Pares = figuras', desc: 'El 2, 4 y 6 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
     out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres rangos la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
+    const masUsada = (Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0] || ['terna'])[0];
+    out.push({ tipo: 'favorita', item: { id: masUsada, nombre: `+2 ${JUGADAS[masUsada].nombre}`, desc: `Tu mano más jugada (${JUGADAS[masUsada].nombre}) sube dos rangos` }, precio: 6 });
+    out.push({ tipo: 'apuesta', item: { id: 'apuesta', nombre: '+1 Descarte, −1 Mano', desc: '+1 Descarte y −1 Mano por ronda, para el resto de la partida' }, precio: 4 });
+    const pf = PALOS[Math.floor(run.rand() * PALOS.length)];
+    out.push({ tipo: 'palofichas', item: { id: 'palofichas', palo: pf, nombre: `${cap(pf)} +5 fichas`, desc: `Las cartas de ${pf} dan +5 fichas al jugarlas` }, precio: 6 });
+    out.push({ tipo: 'interes', item: { id: 'interes', nombre: 'Más ahorro', desc: `El interés llega hasta ${(run.interesMax || 5) + 1} monedas` }, precio: 7 });
+    if (!run.primeraX2) out.push({ tipo: 'primera', item: { id: 'primera', nombre: 'Primera Mano x2', desc: 'La primera Mano de cada ronda da x2 mult' }, precio: 8 });
     return out;
   }
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -1059,6 +1162,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     mas1: { desc: '+1 al número de la carta elegida', precio: 3, carta: true },
     menos1: { desc: '−1 al número de la carta elegida', precio: 3, carta: true },
     jefe: { desc: 'El próximo Jefe trae otra Maldición, al azar', precio: 4 },
+    duplicar: { desc: 'Copia la carta elegida a tu mano (y queda en tu baraja)', precio: 4, carta: true },
+    quemar: { desc: 'Saca para siempre la carta elegida de tu baraja', precio: 3, carta: true },
+    mano: { desc: '+1 Mano en esta ronda', precio: 4 },
+    cambiomono: { desc: 'Tu primer Mono se transforma en otro de la misma rareza', precio: 3 },
+    comodin: { desc: 'La carta elegida vale el número que necesites en tu próxima Mano', precio: 4, carta: true },
   };
   function consumiblesTienda(run) {
     return Object.entries(CONSUMIBLES).map(([id, c]) => {
@@ -1072,7 +1180,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   // Se puede usar ahora? Devuelve el motivo si no.
   function trabaConsumible(run, it, cartas) {
     const r = run.r, enJuego = r && r.estado === 'jugando';
-    if (it.id === 'descarte') return enJuego ? null : 'Se usa durante una ronda';
+    if (it.id === 'descarte' || it.id === 'mano') return enJuego ? null : 'Se usa durante una ronda';
+    if (it.id === 'cambiomono') return run.monos.length ? (otrosMonos(run, run.monos[0]).length ? null : 'No hay otro Mono de esa rareza') : 'No tenés Monos';
     if (it.id === 'jefe') return run.ronda === 2 && enJuego ? 'El Jefe ya está en juego' : null;
     if (CONSUMIBLES[it.id].carta) {
       if (!enJuego) return 'Se usa durante una ronda';
@@ -1082,6 +1191,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     }
     return null;
   }
+  const otrosMonos = (run, m) => MONOS.filter(x => x.rareza === m.rareza && !tiene(run, x.id) && libre(run, x));
   function usarConsumible(run, i, cartas) {
     const it = (run.consumibles || [])[i];
     if (!it) return { error: 'No está' };
@@ -1089,17 +1199,22 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (traba) return { error: traba };
     const c = cartas && cartas[0];
     if (it.id === 'descarte') run.r.descartes++;
+    else if (it.id === 'mano') run.r.capturas++;
+    else if (it.id === 'duplicar') { const n = { ...c, id: Math.max(...run.baraja.map(x => x.id)) + 1 }; delete n.comodin; run.baraja.push(n); run.r.mano.push(n); }
+    else if (it.id === 'quemar') { run.baraja = run.baraja.filter(x => x.id !== c.id); run.r.mano = run.r.mano.filter(x => x.id !== c.id); run.r.ocultas.delete(c.id); reponer(run.r); }
+    else if (it.id === 'comodin') c.comodin = true;
+    else if (it.id === 'cambiomono') { const os = otrosMonos(run, run.monos[0]); const n = os[Math.floor(run.rand() * os.length)]; const ms = run.monos.slice(); ms[0] = n; run.monos = ms; it.nuevo = n; }
     else if (it.id === 'sello') c.mejora = it.mejora;
     else if (it.id === 'tinte') c.palo = it.palo;
     else if (it.id === 'mas1') c.valor++;
     else if (it.id === 'menos1') c.valor--;
     else if (it.id === 'jefe') {
       const plaza = run.plaza;
-      const actual = caciqueDePlaza(run, plaza), otras = MALDICIONES.filter(m => m.id !== actual);
+      const actual = caciqueDePlaza(run, plaza), otras = malsLibres(run).filter(m => m.id !== actual);
       run.caciques[plaza - 1] = otras[Math.floor(run.rand() * otras.length)].id;
     }
     run.consumibles.splice(i, 1);
-    return { ok: true };
+    return { ok: true, it };
   }
 
   // Vender un consumible: la mitad de lo que costó (mínimo 1).
@@ -1158,18 +1273,30 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     else if (oferta.tipo === 'impares') run.imparesFigura = true;
     else if (oferta.tipo === 'pares') run.paresFigura = true;
     else if (oferta.tipo === 'niveles') run.niveles[oferta.item.id] += 3;
+    else if (oferta.tipo === 'favorita') run.niveles[oferta.item.id] += 2;
+    else if (oferta.tipo === 'apuesta') { run.vales.descartes++; run.vales.capturas--; }
+    else if (oferta.tipo === 'palofichas') { run.paloFichas = run.paloFichas || {}; run.paloFichas[oferta.item.palo] = (run.paloFichas[oferta.item.palo] || 0) + 5; }
+    else if (oferta.tipo === 'interes') run.interesMax = (run.interesMax || 5) + 1;
+    else if (oferta.tipo === 'primera') run.primeraX2 = true;
     else if (oferta.tipo === 'consumible') {
       run.consumibles = run.consumibles || [];
       if (run.consumibles.length >= lugaresCons(run)) return { error: 'No tenés lugar para consumibles' };
       run.consumibles.push({ ...oferta.item, precio: oferta.precio });
     }
     else if (oferta.tipo === 'carta') run.baraja.push({ id: Math.max(...run.baraja.map(c => c.id)) + 1, ...oferta.item.carta });
-    if (['vale', 'palo', 'impares', 'pares', 'niveles'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' ? 'refran' : oferta.tipo, oferta.item.nombre);
+    if (['vale', 'palo', 'impares', 'pares', 'niveles', 'favorita', 'apuesta', 'palofichas', 'interes', 'primera'].includes(oferta.tipo)) anotarPermanente(run, oferta.tipo === 'niveles' || oferta.tipo === 'favorita' ? 'refran' : oferta.tipo, oferta.item.nombre);
     run.plata -= oferta.precio;
     oferta.vendida = true;
     return { ok: true };
   }
 
+  // Reordenar: mueve un Mono un lugar a la izquierda (-1) o a la derecha (+1).
+  function moverMono(run, id, d) {
+    const i = run.monos.findIndex(m => m.id === id), j = i + d;
+    if (i < 0 || j < 0 || j >= run.monos.length) return { error: 'No se puede mover' };
+    const ms = run.monos.slice(); [ms[i], ms[j]] = [ms[j], ms[i]]; run.monos = ms;
+    return { ok: true };
+  }
   // Vender un Mono: devuelve la mitad de su precio (mínimo 1) y libera el hueco.
   const precioVenta = m => Math.max(1, Math.floor(m.precio / 2));
   function vender(run, id) {
@@ -1177,6 +1304,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (!m) return { error: 'No tenés ese Mono' };
     run.monos = run.monos.filter(x => x.id !== id);
     if (id === 'gloton') run.glotonMult = 0;
+    if (id === 'buscavidas') run.buscavidasMult = 0;
+    else if (tiene(run, 'buscavidas')) run.buscavidasMult = (run.buscavidasMult || 0) + 2;
     run.plata += precioVenta(m);
     return { ok: true, plata: precioVenta(m) };
   }
@@ -1199,7 +1328,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return run;
   }
 
-  const api = { lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -1290,18 +1419,35 @@ let stats = Object.assign(STATS0(), cargar('stats', {}));
 const guardarStats = () => guardar('stats', stats);
 function anotarMano(cartas, p) {
   stats.manos++; cartas.forEach(c => { const k = c.palo + '-' + c.valor; stats.cartas[k] = (stats.cartas[k] || 0) + 1; });
-  stats.jugadas[p.tipo] = (stats.jugadas[p.tipo] || 0) + 1; stats.mejorMano = Math.max(stats.mejorMano, p.total); guardarStats();
+  stats.jugadas[p.tipo] = (stats.jugadas[p.tipo] || 0) + 1; stats.mejorMano = Math.max(stats.mejorMano, p.total);
+  if (p.tipo === 'escoba' && cartas.length >= 7 && !stats.escoba7) { stats.escoba7 = true; revisarLogros(); }
+  guardarStats();
 }
-const anotarMono = id => { stats.monos[id] = (stats.monos[id] || 0) + 1; guardarStats(); };
+// Logros: desbloquean Monos y Maldiciones nuevos.
+function logroOk(k) {
+  const gp = stats.ganadasPor || {};
+  return { 'gana-rojo': !!gp.rojo, 'gana-verde': !!gp.verde, compra5: Object.values(stats.monos || {}).some(n => n >= 5), escoba7: !!stats.escoba7,
+    nivel7: (stats.plazaMax || 0) >= 7, limpia5: (stats.limpiadas || 0) >= 5, gana1: (stats.ganadas || 0) >= 1 }[k] ?? true;
+}
+const bloqueado = x => !!(x.logro && !logroOk(x.logro));
+const bloqueados = () => [...Core.MONOS, ...Core.MALDICIONES].filter(bloqueado).map(x => x.id);
+let yaLibres = null;
+function revisarLogros() {
+  const libres = [...Core.MONOS, ...Core.MALDICIONES].filter(x => x.logro && logroOk(x.logro));
+  if (!yaLibres) { yaLibres = new Set(cargar('libres', libres.map(x => x.id))); }
+  libres.filter(x => !yaLibres.has(x.id)).forEach((x, i) => setTimeout(() => { Sonido.fx.brillo(); toast((Core.MONOS.includes(x) ? mini('mono', x, { tag: 'span' }) : mini('mal', x, { tag: 'span' })) + `<span>Desbloqueaste: ${esc(x.nombre)}</span>`); }, i * 1800));
+  libres.forEach(x => yaLibres.add(x.id)); guardar('libres', [...yaLibres]);
+}
+const anotarMono = id => { stats.monos[id] = (stats.monos[id] || 0) + 1; guardarStats(); revisarLogros(); };
 
 /* ---------- Textos cortos ---------- */
 const MAZO_CORTO = { rojo: 'Clásico', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
-const BLOQUEA = { inflacion: 'Tiene que sumar 10', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
+const BLOQUEA = { viuda: 'Sin reyes', comisario: 'Máximo 4 cartas', inflacion: 'Tiene que sumar 10', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
 // Íconos de Monos y Maldiciones (en vez de la inicial).
-const ICO_MONO = { barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
-const ICO_MAL = { cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
-const OBJ_ICO = { 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-menos1': 'menos1', pares: 'corona', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
+const ICO_MONO = { padrino: 'padrino', imitador: 'imitador', tahur: 'tahur', changarin: 'cajon', mezquino: 'candado', pibe: 'uno', tendera: 'toldo', rematador: 'martillo', coleccionista: 'lupa', buscavidas: 'busca', bandoneonista: 'bandoneon', abuela: 'ovillo', barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
+const ICO_MAL = { ladron: 'antifaz', tormenta: 'rayo', fiscal: 'acta', avaro: 'monedax', viuda: 'velo', comisario: 'cuatro', contrabandista: 'barco', cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
+const OBJ_ICO = { 'c-duplicar': 'copiar', 'c-quemar': 'fuego', 'c-mano': 'manomas', 'c-cambiomono': 'cambio', 'c-comodin': 'estrella', apuesta: 'balanza', palofichas: 'sube', interes: 'bolsa', primera: 'primera', 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-menos1': 'menos1', pares: 'corona', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
 
 /* ---------- Cartas ---------- */
 // Cortes del marco según el palo, como en los naipes españoles: oros 0, copas 1, espadas 2, bastos 3.
@@ -1346,8 +1492,8 @@ function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
     cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}</svg><span class="n" aria-hidden="true">${c.valor}</span><svg class="pinta" viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>`;
   }
   const mej = c.mejora ? `<span class="mej" data-tip="mej:${c.mejora}" role="button" tabindex="-1" aria-label="Carta ${c.mejora}">${MEJ_MARCA[c.mejora]}</span>` : '';
-  const lbl = nombreCarta(c) + (c.mejora ? `, ${c.mejora}` : '');
-  return `<${tag} class="carta ${c.palo} ${c.mejora || ''} ${img ? 'conarte' : ''} ${reales ? 'real' : 'simple'}"${at} aria-label="${esc(lbl)}"${fondo(img)}>${cuerpo}${mej}</${tag}>`;
+  const lbl = nombreCarta(c) + (c.mejora ? `, ${c.mejora}` : '') + (c.comodin ? ', comodín' : '');
+  return `<${tag} class="carta ${c.palo} ${c.mejora || ''} ${c.comodin ? 'comodin' : ''} ${img ? 'conarte' : ''} ${reales ? 'real' : 'simple'}"${at} aria-label="${esc(lbl)}"${fondo(img)}>${cuerpo}${mej}</${tag}>`;
 }
 /* ---------- Dibujos base de Monos y Maldiciones (estilo "Reales") ----------
    Un busto simple: fondo, cuerpo, cabeza y un tocado o peinado propio de cada personaje,
@@ -1437,11 +1583,11 @@ const USAR_DIBUJOS = false;
 const dibujoDe = (tipo, id, icoId) => !USAR_DIBUJOS || aj.cartas === 'simples' ? '' : dibujo(tipo, id, (document.getElementById('i-' + icoId) || {}).innerHTML);
 const inicial = n => n.replace(/^(El|La|Los|Las|Mal de)\s+/, '').charAt(0);
 // Carta chica genérica. tipo: mono | mal | obj | prom | mazo | bloq | vacio
-function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '' } = {}) {
+function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '', candado = false } = {}) {
   const t = tip ? ` data-tip="${tip}" aria-expanded="false"` : '';
   const l = label ? ` aria-label="${esc(label)}"` : '';
   if (tipo === 'vacio') return `<span class="mini vacio" aria-hidden="true"></span>`;
-  if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">?</span></${tag}>`;
+  if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">${candado ? ico('candado') : '?'}</span></${tag}>`;
   if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}<span class="banda r-${RAREZA[x.rareza]}"></span>${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}>${a ? '' : USAR_DIBUJOS && DIB[x.id] ? dibujoDe('mal', x.id, ICO_MAL[x.id]) : ICO_MAL[x.id] ? ico(ICO_MAL[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mazo') { const a = arte('mazo-' + x.id); return `<${tag} class="mini dorso ${a ? 'img' : ''}"${t}${l} style="--dorso:${x.color};--dorso-img:url('${a || ''}')" ${extra}></${tag}>`; }
@@ -1519,6 +1665,9 @@ const Sonido = (() => {
       if (k > .8) ruido(t, .6 + Math.min(.8, k * .3), { vol: Math.min(.18, .05 * k), f: 7000, f2: 3000, q: .4 }); },
     // Brillo: campanitas agudas que suben, para lo raro o recomendado.
     brillo: () => { const t = ahora(); [88, 92, 95, 100, 104].forEach((m, i) => nota(hz(m), t + i * .045, .35, { tipo: 'sine', vol: .06 })); ruido(t + .05, .35, { vol: .04, f: 9000, f2: 6000, q: .6 }); },
+    // Maldición: un golpe grave y dos notas que chocan, bajando.
+    maldicion: () => { const t = ahora(); nota(hz(40), t, .4, { tipo: 'sawtooth', vol: .09, corte: 500 }); [[63, 64], [58, 59]].forEach(([a, b], i) => { nota(hz(a), t + .06 + i * .12, .3, { tipo: 'square', vol: .035, corte: 1600 }); nota(hz(b), t + .06 + i * .12, .3, { tipo: 'square', vol: .035, corte: 1600 }); }); ruido(t, .3, { vol: .08, f: 600, tipo: 'lowpass' }); },
+    viento: () => { const t = ahora(); ruido(t, .6, { vol: .16, f: 900, f2: 3000, q: .7 }); ruido(t + .2, .5, { vol: .1, f: 2500, f2: 700, q: .7 }); },
     // Caja registradora: dos golpes metálicos (cli) y una campanita que queda sonando (chinn).
     caja: () => { const t = ahora(); ruido(t, .025, { vol: .22, f: 5200, q: 3 }); nota(3100, t, .04, { tipo: 'square', vol: .03, corte: 6000 }); ruido(t + .07, .03, { vol: .2, f: 4300, q: 3 });
       [2637, 3951, 5274].forEach((f, i) => nota(f, t + .14 + i * .004, .9 - i * .2, { tipo: 'sine', vol: .11 - i * .03, corte: 9000, ataque: .002 })); nota(1318, t + .14, .5, { tipo: 'triangle', vol: .05, corte: 5000 }); },
@@ -1697,7 +1846,14 @@ function contenidoTip(k, el) {
   switch (tipo) {
     case 'mono': { const m = Core.MONOS.find(x => x.id === arg), propio = run && run.monos.some(x => x.id === arg);
       const vende = propio && !ocupado ? `<div class="acc"><button class="btn" data-acc="vender:${arg}">Vender · ${plata(Core.precioVenta(m))}</button></div>` : '';
-      return cab(m.nombre, 'Mono · ' + m.rareza, m.desc + (m.id === 'gloton' && run ? ` (ahora +${run.glotonMult})` : '')) + vende; }
+      const i = propio ? run.monos.findIndex(x => x.id === arg) : -1;
+      const mover = propio && !ocupado && run.monos.length > 1 ? `<div class="mono-mover"><button class="btn" data-acc="mover:${arg}:-1" ${i ? '' : 'disabled'} aria-label="Mover a la izquierda">${ico('atras')}</button><button class="btn" data-acc="mover:${arg}:1" ${i < run.monos.length - 1 ? '' : 'disabled'} aria-label="Mover a la derecha">${ico('der')}</button></div>` : '';
+      let extra = m.id === 'gloton' && run ? ` (ahora +${run.glotonMult} mult)` : m.id === 'buscavidas' && run ? ` (ahora +${run.buscavidasMult || 0} mult)` : '';
+      if (m.id === 'imitador' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora copia a ${d.nombre})` : ' (no hay nadie a su derecha)'; }
+      if (m.id === 'padrino' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora: ${d.nombre})` : ' (no hay nadie a su derecha)'; }
+      const robado = propio && run.r && run.r.anulado === arg ? '<p class="t-m" style="margin-top:6px">El Ladrón: no funciona en esta ronda.</p>' : '';
+      const pos = m.pos ? '<small>Se aplican de izquierda a derecha: ordenalos con las flechas.</small>' : '';
+      return cab(m.nombre, 'Mono · ' + m.rareza, m.desc + extra) + robado + pos + mover + vende; }
     case 'mej': return cab('Carta ' + arg, 'Mejora', MEJ_TXT[arg]);
     case 'jug': {
       if (arg === 'palo') return cab('Mismo palo', '', `Todas las cartas del mismo palo: +${Core.BONO_PALO.fichas} fichas y +${Core.BONO_PALO.mult} mult.`);
@@ -1732,7 +1888,7 @@ function contenidoTip(k, el) {
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
-      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', niveles: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', palo: 'Mejora del mazo', impares: 'Mejora del mazo', pares: 'Mejora del mazo', carta: 'Carta para tu baraja', consumible: 'Consumible · se usa una vez' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
+      let sub = { mono: 'Mono · ' + (it.rareza || ''), refran: 'Sube una jugada', niveles: 'Sube una jugada', estampa: 'Mejora una carta', vale: 'Mejora fija', palo: 'Mejora del mazo', impares: 'Mejora del mazo', pares: 'Mejora del mazo', favorita: 'Sube una jugada', apuesta: 'Mejora fija', palofichas: 'Mejora del mazo', interes: 'Mejora fija', primera: 'Mejora fija', carta: 'Carta para tu baraja', consumible: 'Consumible · se usa una vez' }[o.tipo] + (o.rebaja ? ' · Rebaja' : '');
       let acc = '';
       if (o.vendida) acc = '';
       else if (run.plata < o.precio) acc = `<div class="acc"><button class="btn" disabled>Te falta ${plata(o.precio - run.plata)}</button></div>`;
@@ -1745,8 +1901,8 @@ function contenidoTip(k, el) {
     case 'col': {
       const [t2, id] = arg.split('.');
       if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.nombre, '', m.desc) : cab('???', '', ''); }
-      if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, 'Conseguilo en una partida.'); }
-      const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', 'Aparece cuando un Jefe te la deja.');
+      if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
+      const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
     }
   }
   return '';
@@ -1767,6 +1923,13 @@ function accionTip(a, btn) {
     if (pantalla === 'tienda') pintarTienda(); else { pintar(); }
     return;
   }
+  if (k === 'mover') {
+    if (Core.moverMono(run, i, +extra).error) return;
+    Sonido.fx.acomodar(); vibrar(6);
+    if (pantalla === 'tienda') pintarTienda(); else pintar();
+    const el = document.querySelector(`${pantalla === 'tienda' ? '#tuyos' : '#monos'} [data-mono="${i}"]`); if (el) abrirTip(el);
+    return;
+  }
   if (k === 'vendercons') {
     const it = run.consumibles[+i];
     if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Vender por ${plata(Core.precioVentaCons(it))}?`; return; }
@@ -1780,6 +1943,7 @@ function accionTip(a, btn) {
     const it = run.consumibles[+i], res = Core.usarConsumible(run, +i, cartas);
     if (res.error) { Sonido.fx.error(); return; }
     Sonido.fx.brillo(); vibrar(12); vivo(`Usaste: ${it.desc}`); cerrarTip();
+    if (res.it && res.it.nuevo) { coleccionar('monos', res.it.nuevo.id); toast(mini('mono', res.it.nuevo, { tag: 'span' }) + `<span>${esc(res.it.nuevo.nombre)}</span>`); }
     if (pantalla === 'tienda') pintarTienda(); else pintar();
     return;
   }
@@ -1789,6 +1953,7 @@ function accionTip(a, btn) {
     const m = MAL(i), res = Core.limpiar(run, i);
     if (res.error) { Sonido.fx.error(); return; }
     Sonido.fx.moneda(); vibrar(12); vivo(`Quitaste ${m.nombre}`); cerrarTip(); pintarTienda();
+    stats.limpiadas = (stats.limpiadas || 0) + 1; guardarStats(); revisarLogros();
     return;
   }
   if (k === 'comprar') {
@@ -1852,6 +2017,7 @@ $('empezar').onclick = () => {
 function nuevaPartida(mazoId) {
   borrarPartida();
   run = Core.nuevaPartida((Math.random() * 1e9) | 0, mazoId);
+  run.bloqueados = bloqueados();
   stats.partidas++; stats.mazos = stats.mazos || {}; stats.mazos[mazoId] = (stats.mazos[mazoId] || 0) + 1; guardarStats();
   aplicarDorso(mazoId);
   volverA = []; Sonido.fx.quince();
@@ -1931,8 +2097,12 @@ function previaRonda() {
     run.maldiciones.forEach(id => coleccionar('maldiciones', id));
     Sonido.fx.barajar(); Sonido.fx.robar(run.r.mano.length, .8); pintar();
     if (run.plaza === 1 && run.ronda === 0) guiaEmpezar();
+    // Las Maldiciones activas se hacen notar al empezar; el Ladrón tacha su Mono.
+    if (run.maldiciones.length) setTimeout(() => { run.maldiciones.forEach((id, i) => setTimeout(() => { const el = malEl(id); if (el) golpe(el, 'temblor'); }, i * 120)); Sonido.fx.maldicion(); }, 700);
+    if (run.r.anulado) setTimeout(() => { const el = document.querySelector(`#monos [data-mono="${run.r.anulado}"]`); golpe(el, 'temblor'); vivo('El Ladrón apagó un Mono en esta ronda'); }, 1000);
+    setTimeout(revisarAvisos, 1200);
   };
-  if (stats.plazaMax < run.plaza) { stats.plazaMax = run.plaza; guardarStats(); }
+  if (stats.plazaMax < run.plaza) { stats.plazaMax = run.plaza; guardarStats(); revisarLogros(); }
   if (prom && !aj.tutorial && run.plaza === 1 && run.ronda === 0) { guia = { paso: 'previa', previa: true }; guiaPintar(); }
   else if (prom && !aj.tutoSaltar && (run.plaza > 1 || run.ronda > 0)) { guia = { paso: 'saltar', previa: true }; guiaPintar(); }
 }
@@ -2000,7 +2170,11 @@ addEventListener('pointercancel', soltar);
 // Primera partida guiada: se arranca sola y se puede saltar.
 let guia = null;
 // Mientras se cuenta una jugada, las cartas recién robadas esperan fuera de la mano.
-let retenidas = null, entrantes = null;
+let retenidas = null, entrantes = null, tormentaVista = null;
+// Una Maldición que se activa: tiembla, suena y se nota.
+const malEl = id => document.querySelector(`#maldiciones [data-mal="${id}"]`);
+let ultimoMal = 0;
+function avisarMal(id) { const el = malEl(id); if (el) golpe(el, 'temblor'); if (performance.now() - ultimoMal > 250) { Sonido.fx.maldicion(); vibrar(25); } ultimoMal = performance.now(); }
 // Pasos: los de acción esperan que el jugador lo haga; los de explicación tienen "Siguiente".
 const GUIA = {
   intro: { txt: 'Sumá puntos hasta llegar al objetivo de la ronda.', foco: ['.marcador'], sig: 'Siguiente' },
@@ -2013,12 +2187,27 @@ const GUIA = {
   t_ofertas: { txt: 'Comprá una mejora: tocala y después tocá Comprar.', foco: ['#ofertas'] },
   t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, tocala acá para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
   t_seguir: { txt: 'Barajar actualiza los objetos de la tienda por un costo. Continuar te lleva a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
+  a_mal: { txt: 'Esto es una Maldición: te complica hasta que la quites en la tienda. Tocala para ver qué hace.', foco: ['#maldiciones'], sig: 'Entendido' },
+  a_cons: { txt: 'Tus consumibles: tocá uno y Usar. Los que cambian una carta piden que elijas una de tu mano antes.', foco: ['#consum'], sig: 'Entendido' },
+  a_mej: { txt: 'Esta carta está mejorada: la pestaña y el borde muestran su bono. Tocá la pestaña para verlo.', foco: ['#mano .carta .mej'], sig: 'Entendido' },
+  a_orden: { txt: 'Tus Monos se aplican de izquierda a derecha. Tocá uno y usá las flechas para ordenarlos.', foco: ['#monos'], sig: 'Entendido' },
   saltar: { txt: 'Podés Saltar esta ronda: no la jugás y te llevás este premio. Tocalo para verlo. Al Jefe no se lo puede saltar.', foco: ['#premio', '#saltar'], sig: 'Entendido' },
 };
-const SIG_GUIA = { intro: 'elegir', contadores: 'meta', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
+const SIG_GUIA = { a_mal: null, a_cons: null, a_mej: null, a_orden: null, intro: 'elegir', contadores: 'meta', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
 function guiaEmpezar() { if (aj.tutorial || !run || !run.r) return; guia = { paso: 'intro' }; guiaPintar(); }
 function guiaTienda() { if (aj.tutoTienda) return; guia = { paso: 't_ofertas', tienda: true }; guiaPintar(); }
+// Explicaciones cortas la primera vez que aparece algo nuevo (una sola vez cada una).
+function revisarAvisos() {
+  if (guia || !run || !run.r || pantalla !== 'juego' || !$('hoja').classList.contains('hide') || ocupado) return;
+  aj.vistos = aj.vistos || {};
+  const k = !aj.vistos.a_mal && run.maldiciones.length ? 'a_mal'
+    : !aj.vistos.a_orden && run.monos.length > 1 && run.monos.some(m => Core.MONOS.find(x => x.id === m.id).pos) ? 'a_orden'
+    : !aj.vistos.a_cons && (run.consumibles || []).length ? 'a_cons'
+    : !aj.vistos.a_mej && document.querySelector('#mano .carta .mej') ? 'a_mej' : null;
+  if (k) { guia = { paso: k, aviso: true }; guiaPintar(); }
+}
 function guiaTerminar() {
+  if (guia && guia.aviso) { aj.vistos = aj.vistos || {}; aj.vistos[guia.paso] = true; guia = null; guardarAj(); guiaPintar(); return; }
   if (guia && guia.tienda) aj.tutoTienda = true; else if (guia && guia.previa) aj.tutoSaltar = true; else aj.tutorial = true;
   guia = null; guardarAj(); guiaPintar();
 }
@@ -2029,7 +2218,7 @@ function guiaPintar() {
   const ver = guia && run && guia.paso !== 'cuenta' && (guia.previa ? hojaAbierta && !!$('go') : !hojaAbierta && (guia.tienda ? pantalla === 'tienda' : pantalla === 'juego' && run.r));
   if (guia && guia.tienda) $('seguir').disabled = guia.paso === 't_ofertas' && puedeComprar();
   if (!ver) { $('guia').classList.add('hide'); $('foco').classList.add('hide'); return; }
-  if (!guia.tienda && !guia.previa) {
+  if (!guia.tienda && !guia.previa && !guia.aviso) {
     const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
     if (guia.paso === 'elegir' || guia.paso === 'jugar') guia.paso = cartas.length >= 2 && !Core.errorCaptura(run, r, cartas) ? 'jugar' : 'elegir';
     if (guia.paso === 'elegir') {
@@ -2107,14 +2296,14 @@ function pintar() {
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
   $('btnDes').setAttribute('aria-label', `Descartar, quedan ${r.descartes}`);
   $('pila').setAttribute('aria-label', `${r.mazo.length} cartas en el mazo`);
-  const mano = manoOrdenada(r).filter(c => !retenidas || !retenidas.has(c.id));
+  const mano = manoOrdenada(tormentaVista ? { ...r, mano: r.mano.concat([tormentaVista]) } : r).filter(c => !retenidas || !retenidas.has(c.id));
   if (!$('ordPalo').innerHTML) $('ordPalo').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO.copas}</svg>`;
   $$('#ordenar button').forEach(b => b.setAttribute('aria-pressed', (r.orden || 'valor') === b.dataset.o));
   requestAnimationFrame(ubicarOrden);
   $('mano').style.setProperty('--n', Math.max(mano.length, 5));
   $('mano').innerHTML = mano.map(c => naipe(c, { oculta: r.ocultas.has(c.id), sel: sel.has(c.id) })).join('');
   if (entrantes) { entrantes.forEach((id, i) => { const el = document.querySelector(`#mano .carta[data-id="${id}"]`); if (el) { el.classList.add('entra'); el.style.animationDelay = (i * 70) + 'ms'; } }); entrantes = null; }
-  let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
+  let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m), extra: m.id === r.anulado ? 'data-anulado="1"' : '' })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
   $('monos').innerHTML = s;
   $('cMonos').textContent = `${run.monos.length}/${run.huecos}`;
@@ -2172,11 +2361,11 @@ function vista() {
   if (err && err !== 'pocas' && !err.startsWith('Suma')) {
     const culpa = Core.MALDICIONES.find(m => err.includes(m.nombre));
     $('aviso').textContent = culpa ? BLOQUEA[culpa.id] : err;
-    if (culpa) { const el = document.querySelector(`#maldiciones [data-mal="${culpa.id}"]`); golpe(el, 'temblor'); }
+    if (culpa) avisarMal(culpa.id);
   }
   if (err) return;
   const p = Core.puntuar(run, r, cartas), lvl = run.niveles[p.tipo];
-  $('jugada').innerHTML = `${esc(p.nombre)}${lvl > 1 ? `<small>Nv ${lvl}</small>` : ''}${p.detalle.length ? `<small>+ ${esc(p.detalle.join(' + '))}</small>` : ''}`;
+  $('jugada').innerHTML = `${esc(p.nombre)}${lvl > 1 ? `<small>Rango ${lvl}</small>` : ''}${p.detalle.length ? `<small>+ ${esc(p.detalle.join(' + '))}</small>` : ''}`;
   $('cF').textContent = p.fichas; $('cM').textContent = p.mult;
   if (p.recMult > 1) { $('cR').textContent = '×' + fmt(p.recMult); $('cR').classList.remove('hide'); }
   $('calc').classList.remove('hide');
@@ -2203,10 +2392,11 @@ $('btnCap').onclick = async () => {
   const ciega = cartas.some(c => r.ocultas.has(c.id));
   if (!ciega && Core.errorCaptura(run, r, cartas)) return;
   const previa = new Set(r.mano.map(c => c.id)), plataAntes = run.plata;
+  tormentaVista = null;
   const antes = r.puntos, res = ciega ? Core.jugarCiega(run, r, cartas) : Core.capturar(run, r, cartas);
   if (res.error) return;
   const nuevas = r.mano.filter(c => !previa.has(c.id)).map(c => c.id);
-  retenidas = new Set(nuevas);
+  retenidas = new Set(nuevas); tormentaVista = res.tormenta || null;
   if (res.fallida) {
     // A ciegas y no valía: se muestran las cartas, no suman y se pierde la Mano.
     ocupado = true; sel = new Set(); cerrarTip(); $('btnCap').disabled = true; $('btnDes').disabled = true;
@@ -2225,12 +2415,19 @@ $('btnCap').onclick = async () => {
   $('btnCap').disabled = true; $('btnDes').disabled = true;
   vibrar(15); Sonido.fx.jugar(); pintarSinVista();
   await animarCaptura(cartas, res.p, antes, r.puntos);
+  // La Tormenta se lleva una carta de la mano antes de reponer.
+  if (tormentaVista) {
+    avisarMal('tormenta'); Sonido.fx.viento(); await esperar(350);
+    const el = document.querySelector(`#mano .carta[data-id="${tormentaVista.id}"]`);
+    if (el) { el.classList.add('tormenta-sale'); vivo(`La Tormenta se llevó ${nombreCarta(tormentaVista)}`); await esperar(700); }
+    tormentaVista = null;
+  }
   // La cuenta terminó: recién ahora entran las cartas nuevas.
   retenidas = null; entrantes = r.estado === 'jugando' ? nuevas : null;
   ocupado = false; puntosVista = null; plataVista = null; pintarPlata();
   if (guia && r.estado === 'jugando') guia.paso = r.descartes > 0 && r.mazo.length > 0 ? 'descartar' : 'contadores';
   pintar();
-  if (r.estado === 'jugando') Sonido.fx.robar(nuevas.length);
+  if (r.estado === 'jugando') { Sonido.fx.robar(nuevas.length); setTimeout(revisarAvisos, 500); }
   else {
     if (guia) guiaTerminar();
     // Ganaste: un momento para ver la barra llena antes del cobro.
@@ -2242,8 +2439,9 @@ function pintarSinVista() { const o = ocupado; ocupado = true; pintar(); ocupado
 $('btnDes').onclick = () => {
   if (ocupado) return;
   const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
-  if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; return; }
+  if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; if (res.error.startsWith('El Contrabandista')) avisarMal('contrabandista'); return; }
   Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set();
+  if (Core.maldito(run, 'contrabandista')) { avisarMal('contrabandista'); flotar($('plata'), '−1', 'p'); golpe($('plata'), 'temblor'); }
   if (guia && guia.paso === 'descartar') guia.paso = 'contadores';
   pintar(); finRonda();
 };
@@ -2292,10 +2490,11 @@ async function animarCaptura(cartas, p, antes, despues) {
   await esperar(360);
   const enZona = id => zona.children[cartas.findIndex(c => c.id === id)];
   // Monedas que da cada carta (oros con el Usurero, cartas doradas): se suman a la vista con su sonido.
-  const monedasDe = c => (Core.tiene(run, 'usurero') && c.palo === 'oros' ? 1 : 0) + (c.mejora === 'dorada' ? 2 : 0);
+  const avaro = Core.maldito(run, 'avaro');
+  const monedasDe = c => Core.monedasDeCartas(run, [c]);
   const pagadas = new Set();
-  const cobrarCarta = (c, el) => { const n = monedasDe(c); pagadas.add(c.id); if (!n) return; plataVista += n; pintarPlata(); golpe($('plata')); flotar(el, '+' + n, 'p'); flotar($('plata'), '+' + n, 'p'); Sonido.fx.moneda(); };
-  if (Core.maldito(run, 'prestamista')) { plataVista -= 1; pintarPlata(); golpe($('plata'), 'temblor'); flotar($('plata'), '−1', 'p'); }
+  const cobrarCarta = (c, el) => { const n = monedasDe(c); pagadas.add(c.id); if (avaro && c.mejora === 'dorada') avisarMal('avaro'); if (!n) return; plataVista += n; pintarPlata(); golpe($('plata')); flotar(el, '+' + n, 'p'); flotar($('plata'), '+' + n, 'p'); Sonido.fx.moneda(); };
+  if (Core.maldito(run, 'prestamista')) { plataVista -= 1; pintarPlata(); golpe($('plata'), 'temblor'); flotar($('plata'), '−1', 'p'); avisarMal('prestamista'); }
   const enMano = id => document.querySelector(`#mano .carta[data-id="${id}"]`);
   for (const [n, paso] of p.pasos.slice(1).entries()) {
     let el = null, mono = null;
@@ -2308,7 +2507,9 @@ async function animarCaptura(cartas, p, antes, despues) {
       if (el && paso.enMano) { el.classList.add('suma'); setTimeout(() => el.classList.remove('suma'), 420); }
       golpe(mono); el = el || mono;
     }
+    else if (paso.k === 'mal') { $('aviso').textContent = paso.txt; el = malEl(paso.id) || $('aviso'); avisarMal(paso.id); }
     else { $('aviso').textContent = paso.txt; el = $('aviso'); }
+    if (paso.mal) avisarMal(paso.mal);
     golpe(el); Sonido.fx.tic(i++, k);
     if (paso.k === 'carta' && !pagadas.has(paso.id)) { const c = cartas.find(x => x.id === paso.id); if (c) cobrarCarta(c, el); }
     if (paso.f) { f += paso.f; flotar(el, '+' + paso.f, 'f'); cF.textContent = f; golpe(cF); }
@@ -2378,6 +2579,7 @@ function finRonda() {
     Sonido.fx.ganar(); vibrar([20, 40, 20]);
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       const nuevo = desbloquearSiguiente(run.mazo); borrarPartida();
+      stats.ganadasPor = stats.ganadasPor || {}; stats.ganadasPor[run.mazo] = (stats.ganadasPor[run.mazo] || 0) + 1; setTimeout(revisarLogros, 1500);
       stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       hoja(`<div class="sub">Nivel ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
         ${nuevo ? `<div class="par"><div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div></div>` : ''}
@@ -2405,10 +2607,12 @@ function finRonda() {
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
+    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 }, fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
+    const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
     hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
-      <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>
+      <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
       <div class="botones"><button class="btn" id="aInicio" aria-label="Volver al inicio">${ico('casa')}</button><button class="btn main" id="otra">Otra vez</button></div>`, 'Perdiste');
     $('otra').onclick = () => { cerrarHoja(); const m = run.mazo; run = null; mazoVista = Core.MAZOS.findIndex(x => x.id === m); ir('mazos', { atras: true }); volverA = ['inicio']; };
     $('aInicio').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
@@ -2423,12 +2627,12 @@ function verBaraja() {
   const r = pantalla === 'juego' && run.r ? run.r : null, enMazo = r ? new Set(r.mazo.map(c => c.id)) : null;
   const filas = Core.PALOS.map(palo => {
     const cs = run.baraja.filter(c => c.palo === palo).sort((a, b) => a.valor - b.valor);
-    return `<div class="palo"><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[palo]}</svg><div class="cs">${cs.map(c => `<span class="bc ${palo} ${enMazo && !enMazo.has(c.id) ? 'fuera' : ''}" aria-label="${esc(nombreCarta(c) + (c.mejora ? ', ' + c.mejora : ''))}">${c.valor}${c.mejora ? `<i class="${c.mejora}"></i>` : ''}</span>`).join('')}</div></div>`;
+    return `<div class="palo"><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[palo]}</svg><div class="cs">${cs.map(c => `<span class="bc ${palo} ${c.mejora || ''} ${enMazo && !enMazo.has(c.id) ? 'fuera' : ''}" aria-label="${esc(nombreCarta(c) + (c.mejora ? ', ' + c.mejora : ''))}">${c.valor}${c.mejora ? `<i class="${c.mejora}"></i>` : ''}</span>`).join('')}</div></div>`;
   }).join('');
   const titulo = r ? `${r.mazo.length} cartas en el mazo` : `${run.baraja.length} cartas en tu baraja`;
   const perm = (run.permanentes || []).length ? `<div class="perm">${run.permanentes.map(x => `<span>${ico(OBJ_ICO[x.ico] || 'estampa')}${esc(x.txt)}</span>`).join('')}</div>` : '';
   hoja(`<div class="sub">${r ? 'En el mazo' : 'Tu baraja'}</div><h2 style="font-size:26px">${titulo}</h2>${perm}<div class="baraja">${filas}</div>
-    ${r ? '<small style="color:var(--tinta2)">Apagadas: ya están en tu mano o se jugaron.</small>' : ''}<div class="botones"><button class="btn main" id="bCerrar">Listo</button></div>`, titulo);
+    <small style="color:var(--tinta2)">${r ? 'Apagadas: ya están en tu mano o se jugaron. ' : ''}<span class="t-p">Dorada</span> · <span class="t-m">Marcada</span> · <span class="t-f">Bordada</span></small><div class="botones"><button class="btn main" id="bCerrar">Listo</button></div>`, titulo);
   $('bCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
   Sonido.fx.tocar();
 }
@@ -2446,7 +2650,7 @@ function pintarTienda() {
     const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label })
       : o.tipo === 'carta' ? naipe({ id: -1, ...o.item.carta }, { tag: 'span' }).replace('<span class="carta', `<span role="button" tabindex="0" data-tip="tienda:${i}" aria-label="${esc(label)}" class="carta`).replace(/ data-tip="mej:[a-z]+"/, '')
       : o.tipo === 'consumible' ? mini('cons', { id: 'c-' + o.item.id }, { tip: 'tienda:' + i, label })
-      : mini('obj', { id: o.tipo === 'niveles' ? 'refran' : o.tipo, jugada: o.tipo === 'refran' || o.tipo === 'niveles' ? o.item.id : null, n: o.tipo === 'niveles' ? 3 : 1 }, { tip: 'tienda:' + i, label });
+      : mini('obj', { id: o.tipo === 'niveles' || o.tipo === 'favorita' ? 'refran' : o.tipo, jugada: ['refran', 'niveles', 'favorita'].includes(o.tipo) ? o.item.id : null, n: o.tipo === 'niveles' ? 3 : o.tipo === 'favorita' ? 2 : 1 }, { tip: 'tienda:' + i, label });
     const dest = o.destacado && !o.vendida ? `<span class="chip-dest">${o.destacado === 'raro' ? 'Raro' : 'Recomendado'}</span>` : '';
     return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''} ${o.destacado && !o.vendida ? 'destacado' : ''}">${dest}${x}<span class="precio">${plata(o.precio)}</span></div>`;
   };
@@ -2566,8 +2770,8 @@ function pintarColeccion() {
   if (pestana === 'datos') { $('vitrina').innerHTML = datosHTML(); return; }
   let items = '', cols = innerWidth > innerHeight ? 6 : 4;
   if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
-  if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() })).join('');
-  if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' })).join('');
+  if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
+  if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
   const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
   const filas = Math.ceil(n / cols);
   $('vitrina').innerHTML = `<div class="grilla" style="--cols:${cols};--mw:min(calc((100cqw - ${(cols - 1) * 12}px) / ${cols}),calc((100cqh - ${filas * 12}px) / ${filas} * .69),120px)">${items}</div>`;
@@ -2615,7 +2819,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 20:30' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 21:16' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
