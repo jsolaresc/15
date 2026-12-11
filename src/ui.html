@@ -509,7 +509,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .datos{display:grid;gap:2px;width:min(440px,86cqw)}
 .dato{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f3ead61a;font:600 16px var(--ui);color:var(--apagado)}
 .dato span{flex:1}.dato b{font:800 20px/1 var(--num);color:var(--claro)}.dato b small{font:700 14px var(--cond);color:var(--dorado1);margin-left:4px}
-.datos .dato .mini{--mw:28px!important;width:28px!important}
+.datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
 .perm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .perm span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:#0000000f;font:600 14px var(--ui);color:var(--tinta)}
 .perm svg{width:18px;height:18px}
@@ -681,7 +681,7 @@ const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 8
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
 // Datos del jugador para la Colección.
-const STATS0 = () => ({ partidas: 0, ganadas: 0, manos: 0, cartas: {}, jugadas: {}, mejorMano: 0, monos: {}, plazaMax: 0 });
+const STATS0 = () => ({ mazos: {}, racha: 0, mejorRacha: 0, partidas: 0, ganadas: 0, manos: 0, cartas: {}, jugadas: {}, mejorMano: 0, monos: {}, plazaMax: 0 });
 let stats = Object.assign(STATS0(), cargar('stats', {}));
 const guardarStats = () => guardar('stats', stats);
 function anotarMano(cartas, p) {
@@ -1112,7 +1112,7 @@ function contenidoTip(k, el) {
     case 'saltar': { const p = run.promesaActual.p;
       if (!p) return '';
       return `<div class="tip-prom">${premioMini(p, { tag: 'span', label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc + '. No jugás esta ronda.')}</div></div><div class="acc">${guia && guia.paso === 'previa' ? '<button class="btn" disabled>En el tutorial, jugala</button>' : '<button class="btn main" data-acc="saltar">Saltar</button>'}</div>`; }
-    case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `Tres rondas por plaza: Ronda 1, Ronda 2 y Jefe. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`);
+    case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `2 rondas y 1 Jefe por Plaza. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`) + jefeAhora('Jefe');
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
       const { rec, metas } = progresoRec();
@@ -1240,7 +1240,7 @@ $('empezar').onclick = () => {
 function nuevaPartida(mazoId) {
   borrarPartida();
   run = Core.nuevaPartida((Math.random() * 1e9) | 0, mazoId);
-  stats.partidas++; guardarStats();
+  stats.partidas++; stats.mazos = stats.mazos || {}; stats.mazos[mazoId] = (stats.mazos[mazoId] || 0) + 1; guardarStats();
   aplicarDorso(mazoId);
   volverA = []; Sonido.fx.quince();
   ir('juego', { atras: true }); pintarVacio(); previaRonda();
@@ -1766,7 +1766,7 @@ function finRonda() {
     Sonido.fx.ganar(); vibrar([20, 40, 20]);
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       const nuevo = desbloquearSiguiente(run.mazo); borrarPartida();
-      stats.ganadas++; guardarStats();
+      stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       hoja(`<div class="sub">Plaza ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
         ${nuevo ? `<div class="par"><div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div></div>` : ''}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}</button><button class="btn main" id="sigue">Sin fin</button></div>`, '¡Ganaste la partida!');
@@ -1792,6 +1792,7 @@ function finRonda() {
     })();
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
+    if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
     hoja(`<div class="sub">Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
@@ -1962,10 +1963,11 @@ function pintarColeccion() {
 }
 
 // La Maldición que trae el próximo Jefe (para decidir si cambiarla).
-function jefeAhora() { const m = MAL(Core.caciqueDePlaza(run, run.plaza)); return `<div class="jefe-ahora">${mini('mal', m, { tag: 'span' })}<span><b>Ahora: ${esc(m.nombre)}</b><br>${esc(m.desc)}</span></div>`; }
+function jefeAhora(pre = 'Ahora') { const m = MAL(Core.caciqueDePlaza(run, run.plaza)); return `<div class="jefe-ahora">${mini('mal', m, { tag: 'span' })}<span><b>${pre}: ${esc(m.nombre)}</b><br>${esc(m.desc)}</span></div>`; }
 function datosHTML() {
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
-  const carta = top(stats.cartas), jug = top(stats.jugadas), mono = top(stats.monos);
+  const carta = top(stats.cartas), jug = top(stats.jugadas), mono = top(stats.monos), mazo = top(stats.mazos || {});
+  const mz = mazo && Core.MAZOS.find(x => x.id === mazo[0]);
   const cartaTxt = carta ? (([palo, v]) => nombreCarta({ palo, valor: +v }))(carta[0].split('-')) : '—';
   const m = mono && Core.MONOS.find(x => x.id === mono[0]);
   const pct = stats.partidas ? Math.round(stats.ganadas / stats.partidas * 100) : 0;
@@ -1973,7 +1975,9 @@ function datosHTML() {
   return `<div class="datos">
     ${fila('Partidas jugadas', num(stats.partidas))}
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
+    ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
     ${fila('Plaza más lejana', stats.plazaMax || '—')}
+    ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
     ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
     ${fila('Manos jugadas', num(stats.manos))}
     ${fila('Mano más jugada', jug ? `${Core.JUGADAS[jug[0]] ? Core.JUGADAS[jug[0]].nombre : jug[0]} <small>×${jug[1]}</small>` : '—')}
