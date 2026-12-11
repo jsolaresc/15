@@ -12,11 +12,20 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué plaza y ronda estabas, y qué hiciste justo antes.
 - Tocá la pantalla durante la cuenta de una captura para adelantarla.
 
+## Análisis de juego
+
+`src/analitica.js` manda a PostHog eventos anónimos de cada partida (rondas, manos, descartes, compras, tutorial, abandonos) y graba la sesión para verla después. Se activa al poner la clave del proyecto en `ANALITICA.clave`; sin clave no carga nada. Quien juega ve un aviso una vez y lo puede apagar en Configuración.
+
+- Link para un probador: `https://jsolaresc.github.io/15/?quien=Ana` (etiqueta sus partidas con ese nombre).
+- Para no mezclar tus partidas: abrí una vez `?yo` en tu navegador y filtrá `interno = false`.
+- Con `#debug` no se registra nada.
+
 ## Cómo está armado
 
 - `index.html`: el juego completo en un solo archivo (es lo que publica GitHub Pages). No se edita a mano: lo genera `build.py`.
 - `src/core.js`: las reglas, sin interfaz.
 - `src/ui.html`: la interfaz.
+- `src/analitica.js`: registro de eventos para el análisis de juego.
 - `src/arte.js`: el cartel fileteado de la portada y los símbolos de los palos.
 - `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300`).
 - `herramientas/exportar.js`: genera las cartas base en SVG (`node herramientas/exportar.js cartas-svg`).

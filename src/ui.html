@@ -613,7 +613,7 @@ const plata = n => `${MONEDA}${n}`;
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} };
 
-const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 80, musica: 40, efectos: 70, vibracion: true, rapida: false, movimiento: false };
+const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 80, musica: 40, efectos: 70, vibracion: true, rapida: false, movimiento: false, datos: true };
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
 
@@ -1631,6 +1631,7 @@ function pintarAjustes() {
     ${navigator.vibrate ? llave('vibracion', 'Vibración') : ''}
     ${llave('rapida', 'Cuenta rápida')}
     ${llave('movimiento', 'Menos movimiento')}
+    ${typeof Datos !== 'undefined' && Datos.activa ? llave('datos', 'Datos de juego', 'Anónimos, para mejorar el juego') : ''}
     ${fs ? `<div class="fila"><span>Pantalla completa</span><button class="llave" role="switch" aria-checked="${!!document.fullscreenElement}" id="fsBtn" aria-label="Pantalla completa"></button></div>` : ''}
     <div class="fila"><span>Tutorial</span><button class="btn" id="tutoBtn">${aj.tutorial ? 'Repetir' : 'Pendiente'}</button></div>
     <div class="fila"><span>Progreso <small>${totales().tot}/${totales().max} en la colección</small></span><button class="btn" id="borrar">Borrar</button></div>`;
@@ -1643,6 +1644,7 @@ function pintarAjustes() {
   $$('#ajustesLista .llave[data-k]').forEach(b => b.onclick = () => {
     aj[b.dataset.k] = !aj[b.dataset.k]; b.setAttribute('aria-checked', aj[b.dataset.k]); guardarAj(); Sonido.fx.tocar();
     if (b.dataset.k === 'vibracion') vibrar(20);
+    if (b.dataset.k === 'datos') Datos.apagar(aj.datos);
     aplicarMovimiento();
   });
   if ($('fsBtn')) $('fsBtn').onclick = async () => {
@@ -1689,6 +1691,7 @@ document.querySelectorAll('#mazos,#ayuda,#ajustes,#coleccion,#tienda').forEach(s
 pintarAbanico();
 aplicarMovimiento(); aplicarOrientacion();
 QUIETO.addEventListener?.('change', aplicarMovimiento);
+/*ANALITICA*/
 }
 </script>
 </body>
