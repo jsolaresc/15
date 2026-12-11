@@ -1,6 +1,6 @@
 # Quinze
 
-Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de 15. Juntá cartas de tu mano que sumen 15, llegá al objetivo de cada ronda y pasá de plaza en plaza comprando Monos y esquivando Maldiciones.
+Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en la Escoba de 15. Juntá cartas de tu mano que sumen 15, llegá al objetivo de cada ronda y pasá de nivel en nivel comprando Monos y esquivando Maldiciones.
 
 **Jugar:** https://jsolaresc.github.io/15/
 
@@ -9,7 +9,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - Pensado primero para el celular, vertical o apaisado. Todo entra en una pantalla, sin scroll. En PC también anda (teclas: 1-9 eligen cartas, Enter juega, D descarta, Esc pausa).
 - Monos, Maldiciones y objetos se leen tocándolos; tocar de nuevo o afuera cierra el detalle.
 - La Colección y la Configuración se guardan en el navegador. `#todos` al final de la dirección desbloquea todos los mazos.
-- Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué plaza y ronda estabas, y qué hiciste justo antes.
+- Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué nivel y ronda estabas, y qué hiciste justo antes.
 - Tocá la pantalla durante la cuenta de una captura para adelantarla.
 
 ## Análisis de juego

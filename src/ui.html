@@ -1115,7 +1115,7 @@ function contenidoTip(k, el) {
     case 'saltar': { const p = run.promesaActual.p;
       if (!p) return '';
       return `<div class="tip-prom">${premioMini(p, { tag: 'span', label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc + '. No jugás esta ronda.')}</div></div><div class="acc">${guia && guia.paso === 'previa' ? '<button class="btn" disabled>En el tutorial, jugala</button>' : '<button class="btn main" data-acc="saltar">Saltar</button>'}</div>`; }
-    case 'donde': return cab(`Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `2 rondas y 1 Jefe por Plaza. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá las ${Core.BASES.length} plazas.`}`) + jefeAhora('Jefe');
+    case 'donde': return cab(`Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `2 rondas y 1 Jefe por Nivel. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá los ${Core.BASES.length} niveles.`}`) + jefeAhora('Jefe');
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
       const { rec, metas } = progresoRec();
@@ -1278,9 +1278,9 @@ function hojaContinuar(s) {
   hoja(`<div class="sub">Partida guardada</div>
     <div class="par">
       <div>${mini('mazo', m, { tag: 'span' })}</div>
-      <div class="guardada"><b>Plaza ${s.run.plaza}</b><span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
+      <div class="guardada"><b>Nivel ${s.run.plaza}</b><span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, plaza ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -1311,12 +1311,12 @@ function previaRonda() {
   if (!esJefe && (!run.promesaActual || run.promesaActual.clave !== clave)) run.promesaActual = { clave, p: Core.promesa(run) };
   const prom = esJefe ? null : run.promesaActual.p;
   run.r = null; guardarPartida('previa');
-  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Sin fin · ' : ''}Plaza ${run.plaza}</div>
+  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Sin fin · ' : ''}Nivel ${run.plaza}</div>
     <div class="rondas" aria-label="Ronda ${run.ronda + 1} de 3: ${Core.NOMBRE_RONDA[run.ronda]}">${rondasHTML(run.ronda)}</div>
     <button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
     <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${num(obj)}</div>
-    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Plaza ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
+    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); Core.empezarRonda(run); sel = new Set();
     run.maldiciones.forEach(id => coleccionar('maldiciones', id));
@@ -1492,7 +1492,7 @@ function pintar() {
   if (r.estado === 'jugando') guardarPartida('juego');
   $('plazaN').textContent = run.plaza;
   $('rondas').innerHTML = rondasHTML(run.ronda);
-  $('donde').setAttribute('aria-label', `Plaza ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}`);
+  $('donde').setAttribute('aria-label', `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}`);
   pintarPuntos(); pintarPlata();
   $('caps').textContent = r.capturas; $('dess').textContent = r.descartes; $('mazoN').textContent = r.mazo.length;
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
@@ -1770,7 +1770,7 @@ function finRonda() {
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       const nuevo = desbloquearSiguiente(run.mazo); borrarPartida();
       stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
-      hoja(`<div class="sub">Plaza ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
+      hoja(`<div class="sub">Nivel ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
         ${nuevo ? `<div class="par"><div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div></div>` : ''}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}</button><button class="btn main" id="sigue">Sin fin</button></div>`, '¡Ganaste la partida!');
       $('otra').setAttribute('aria-label', 'Volver al inicio');
@@ -1779,7 +1779,7 @@ function finRonda() {
       return;
     }
     const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Ahorro (1 cada 5)'], ['bolsa', 'Mazo amarillo']];
-    hoja(`<div class="sub">Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
+    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="cobro">${cobro.partes.map((p, i) => p.n || i === 2 ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
@@ -1796,7 +1796,7 @@ function finRonda() {
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
-    hoja(`<div class="sub">Plaza ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
+    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>
@@ -1873,7 +1873,7 @@ const PASOS = [
   { ilus: () => `<span class="btn" style="pointer-events:none">${ico('descartar')}Descartar <i class="badge">3</i></span>`, txt: 'Cambiá hasta 3 cartas por otras del mazo' },
   { ilus: () => `<div class="obj-ilus"><div class="barrita"><i style="width:80%"></i></div><div class="meta-n"><span>Puntos</span><b>240</b><span>de</span><b>300</b></div><span class="btn main" style="pointer-events:none">Jugar mano <i class="badge">1</i></span><small class="meta-q">Manos que te quedan</small></div>`, txt: 'Llegá al objetivo antes de quedarte sin Manos' },
   { ilus: () => `${mini('mono', Core.MONOS[0], { tag: 'span' })}${mini('mal', Core.MALDICIONES[0], { tag: 'span' })}`, txt: 'Comprá Monos. Cuidate de las Maldiciones' },
-  { ilus: () => `<span class="rondas" style="gap:12px;transform:scale(1.8)">${rondasHTML(2)}</span>`, txt: 'Tres rondas por plaza. Vencé al Jefe' },
+  { ilus: () => `<span class="rondas" style="gap:12px;transform:scale(1.8)">${rondasHTML(2)}</span>`, txt: '2 rondas y 1 Jefe por Nivel' },
 ];
 let pasoI = 0;
 function pintarAyuda() {
@@ -1979,7 +1979,7 @@ function datosHTML() {
     ${fila('Partidas jugadas', num(stats.partidas))}
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
     ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
-    ${fila('Plaza más lejana', stats.plazaMax || '—')}
+    ${fila('Nivel más alto', stats.plazaMax || '—')}
     ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
     ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
     ${fila('Manos jugadas', num(stats.manos))}
