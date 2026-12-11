@@ -2224,7 +2224,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Datos anónimos: un id al azar por navegador, sin nombre ni datos personales.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin clave.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { clave: 'POSTHOG_CLAVE', host: 'https://eu.i.posthog.com', version: '2026-12-11 01:32' };
+const ANALITICA = { clave: 'POSTHOG_CLAVE', host: 'https://eu.i.posthog.com', version: '2026-12-11 01:35' };
 const Datos = (() => {
   const activa = /^ph[cx]_/.test(ANALITICA.clave) && !/debug/.test(location.hash);
   let cargada = false;
