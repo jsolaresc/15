@@ -13,7 +13,7 @@ const Datos = (() => {
   const al = () => Math.random().toString(36).slice(2, 10);
   let jugador = cargar('jugador', null); if (!jugador) { jugador = al(); guardar('jugador', jugador); }
   const sesion = al();
-  let cola = cargar('cola', []), enviando = false;
+  let cola = cargar('cola', []), enviando = false, num = Date.now();
   const comun = () => ({ quien: cargar('quien', null) || 'anónimo', jugador, sesion, version: ANALITICA.version });
 
   // Estado común a todos los eventos: en qué parte de la partida está.
@@ -27,20 +27,25 @@ const Datos = (() => {
   }
   function ev(evento, props = {}, ya = false) {
     if (!activa || aj.datos === false) return;
-    cola.push({ t: Date.now(), evento, ...estado(), ...props });
+    cola.push({ t: Date.now(), n: ++num, evento, ...estado(), ...props });
     if (cola.length > 400) cola = cola.slice(-400);
     guardar('cola', cola);
     if (ya || cola.length >= 25) enviar();
   }
+  // Cada evento lleva un número propio: al confirmarse un envío se sacan esos números,
+  // así un envío por beacon y otro por fetch al mismo tiempo no borran eventos que no salieron.
+  // Un fetch colgado se da por perdido a los 15 s para que la cola no se trabe.
   function enviar(beacon = false) {
     if (!activa || !cola.length || (enviando && !beacon)) return;
     const lote = cola.slice(0, 100), body = JSON.stringify({ ...comun(), e: lote });
-    const sacar = () => { cola = cola.slice(lote.length); guardar('cola', cola); };
+    const ids = new Set(lote.map(x => x.n));
+    const sacar = () => { cola = cola.filter(x => !ids.has(x.n)); guardar('cola', cola); };
     if (beacon && navigator.sendBeacon) { if (navigator.sendBeacon(ANALITICA.url, body)) sacar(); return; }
     enviando = true;
+    const corte = setTimeout(() => { enviando = false; }, 15000);
     fetch(ANALITICA.url, { method: 'POST', mode: 'no-cors', body, keepalive: body.length < 60000 })
-      .then(() => { sacar(); enviando = false; if (cola.length) enviar(); })
-      .catch(() => { enviando = false; });
+      .then(() => { clearTimeout(corte); sacar(); enviando = false; if (cola.length) setTimeout(enviar, 500); })
+      .catch(() => { clearTimeout(corte); enviando = false; });
   }
   if (activa) {
     setInterval(enviar, 20000); setTimeout(enviar, 3000);
@@ -77,7 +82,7 @@ const Datos = (() => {
     tPartida = ahora();
     setTimeout(() => Datos.ev('partida_nueva', { mazo }), 0);
   });
-  envolver('restaurar', res => { if (res) { tPartida = ahora(); setTimeout(() => Datos.ev('partida_continuada'), 0); } });
+  envolver('restaurar', res => { if (res) { tPartida = ahora(); tRonda = ahora(); setTimeout(() => Datos.ev('partida_continuada'), 0); } });
   envolver('empezarRonda', () => { tRonda = ahora(); jugadas = 0; descartesUsados = 0; Datos.ev('ronda_inicio'); });
   const mano = ciega => (res, [, r, cartas], antes) => {
     if (res.error) return;
