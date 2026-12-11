@@ -60,7 +60,7 @@
     { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de tu mano están boca abajo hasta que las uses' },
     { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
     { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar' },
-    { id: 'inflacion', nombre: 'La Inflación', desc: 'Las manos tienen que sumar 10 en vez de 15' },
+    { id: 'inflacion', nombre: 'La Devaluación', desc: 'Las manos tienen que sumar 10 en vez de 15' },
   ];
 
   function rng(seed) { // mulberry32; estado() permite guardar la partida y seguirla igual
@@ -156,7 +156,7 @@
   }
 
   const tipoJugada = n => n <= 2 ? 'pareja' : n === 3 ? 'terna' : n === 4 ? 'cuaterna' : 'escoba';
-  // Cuánto tiene que sumar una mano: 15, o 10 con La Inflación (manos más cortas, menos puntos).
+  // Cuánto tiene que sumar una mano: 15, o 10 con La Devaluación (manos más cortas, menos puntos).
   const meta = run => maldito(run, 'inflacion') ? 10 : 15;
   const sumaValida = (run, s) => s === meta(run) || (tiene(run, 'margen') && Math.abs(s - meta(run)) === 1);
   const suma = cartas => cartas.reduce((a, c) => a + c.valor, 0);
