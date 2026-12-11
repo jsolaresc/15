@@ -134,22 +134,21 @@ const Datos = (() => {
     hojaAntes(html, etiqueta);
     const donde = $('pSalir') ? 'pausa' : $('otra') ? 'fin' : null;
     if (!donde) return;
-    const caja = document.createElement('div');
+    // Campo directo: "¿Tenés sugerencias?" en una línea con su botón Enviar.
+    const caja = document.createElement('form');
     caja.className = 'propuesta';
-    caja.innerHTML = '<button class="btn" type="button" style="width:100%;min-height:40px;font-size:16px">Proponer una idea</button>';
+    caja.style.cssText = 'display:flex;gap:8px;margin-top:12px';
+    caja.innerHTML = `<input type="text" maxlength="1000" placeholder="¿Tenés sugerencias?" aria-label="¿Tenés sugerencias?" enterkeyhint="send"
+      style="flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #22180f55;background:#fffaf0;color:inherit;font:16px var(--ui)">
+      <button class="btn" type="submit" style="min-height:44px">Enviar</button>`;
     $('papel').appendChild(caja);
-    caja.firstChild.onclick = () => {
-      // En la pausa la tabla de jugadas deja lugar al campo, para que todo entre sin scroll.
-      $$('#papel .jugadas').forEach(j => { j.style.display = 'none'; });
-      caja.innerHTML = `<textarea maxlength="1000" rows="3" placeholder="¿Qué cambiarías o agregarías?" aria-label="Tu propuesta"
-        style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:12px;border:1.5px solid #22180f55;background:#fffaf0;color:inherit;font:16px/1.3 var(--ui);resize:none"></textarea>
-        <button class="btn enviar" type="button" style="width:100%;margin-top:8px">Enviar</button>`;
-      const t = caja.querySelector('textarea'); t.focus();
-      caja.querySelector(".enviar").onclick = () => {
-        const texto = t.value.trim(); if (!texto) { t.focus(); return; }
-        Datos.ev('propuesta', { donde, texto }, true);
-        caja.innerHTML = '<p class="sub" style="text-transform:none;margin-top:10px">¡Gracias! Llegó tu propuesta.</p>';
-      };
+    const t = caja.querySelector('input');
+    t.addEventListener('keydown', e => e.stopPropagation());
+    caja.onsubmit = e => {
+      e.preventDefault();
+      const texto = t.value.trim(); if (!texto) { t.focus(); return; }
+      Datos.ev('propuesta', { donde, texto }, true);
+      caja.outerHTML = '<p class="sub" style="text-transform:none;margin-top:12px">¡Gracias! Llegó tu sugerencia.</p>';
     };
   };
 })();
