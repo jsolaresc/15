@@ -38,6 +38,10 @@ if logo.exists():
     ui = ui.replace('LOGO_QUINZE', datauri(logo))
 marco = sorted((raiz / 'branding/marco').glob('*.png'))
 ui = ui.replace('/*MARCO*/', ':root{' + ''.join(f'--m-{f.stem}:url({datauri(f)});' for f in marco) + '}')
+# Análisis de juego (src/analitica.js): la versión es la fecha del build, para comparar cambios de equilibrio.
+import datetime
+analitica = (raiz / 'src/analitica.js').read_text(encoding='utf-8').replace('VERSION_BUILD', datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
+ui = ui.replace('/*ANALITICA*/', analitica)
 html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*CORE*/', core)
 (raiz / 'index.html').write_text(html, encoding='utf-8')
 print(f'index.html listo ({len(arte_figma)} archivos de arte propio)')
