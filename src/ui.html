@@ -1430,7 +1430,7 @@ function manoOrdenada(r) {
 function ubicarOrden() {
   const c = $('mano').querySelector('.carta'), o = $('ordenar');
   if (!c) { o.style.visibility = 'hidden'; return; }
-  o.style.visibility = '';
+  o.style.visibility = 'visible';
   // sin contar la carta levantada al elegirla: usa el alto real, no la posición transformada
   const m = $('mano').getBoundingClientRect(), top = m.bottom - c.offsetHeight - 16;
   const j = $('juego').getBoundingClientRect();
@@ -1956,9 +1956,17 @@ function finRonda() {
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
-    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 }, fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
+    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+    // Récord de Sin fin: nivel más alto y puntos de la partida.
+    let record = '';
+    if (run.plaza > Core.BASES.length) {
+      const sf = stats.sinFin || { nivel: 0, puntos: 0 }, nuevo = run.plaza > sf.nivel || (run.plaza === sf.nivel && z.puntos > sf.puntos);
+      if (nuevo) { stats.sinFin = { nivel: run.plaza, puntos: z.puntos }; guardarStats(); Sonido.fx.brillo(); }
+      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord de Sin fin!' : `Récord de Sin fin: Nivel ${sf.nivel} · ${num(sf.puntos)}`}</div>`;
+    }
+    const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
-    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
+    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>${record}
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
@@ -2149,6 +2157,7 @@ function datosHTML() {
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
     ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
     ${fila('Nivel más alto', stats.plazaMax || '—')}
+    ${stats.sinFin ? fila('Récord Sin fin', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
     ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
     ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
     ${fila('Manos jugadas', num(stats.manos))}

@@ -704,7 +704,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   }
 
   // Objetivo base de la Ronda 1 por plaza. Ronda 2 x1,5 y Jefe x2.
-  const BASES = [500, 1200, 2700, 6100, 13600, 30600];
+  const BASES = [500, 1200, 2700, 7300, 17000, 39800];
   const MULT_RONDA = [1, 1.5, 2];
   const NOMBRE_RONDA = ['Ronda 1', 'Ronda 2', 'Jefe'];
   const PREMIO_RONDA = [3, 4, 5];
@@ -856,6 +856,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   }
 
   const libre = (run, x) => !(run.bloqueados || []).includes(x.id);
+  // Aparición progresiva: los Monos de ×mult y los Raros desde el Nivel 3; los Legendarios desde el 5.
+  const X_MULT = new Set(['equilibrista', 'sietebello', 'dona', 'rey', 'mezquino', 'rematador', 'elmono']);
+  const esXMult = m => X_MULT.has(m.id) || (m.fam && (m.fam.t === 'x' || m.fam.t === 'xc'));
+  const aTiempo = (run, m) => m.rareza === 'Legendario' ? run.plaza >= 5 : (m.rareza === 'Raro' || esXMult(m)) ? run.plaza >= 3 : true;
   const malsLibres = run => MALDICIONES.filter(m => libre(run, m));
   function caciqueDePlaza(run, plaza) {
     while (run.caciques.length < plaza) { const ms = malsLibres(run); run.caciques.push(ms[Math.floor(run.rand() * ms.length)].id); }
@@ -1149,9 +1153,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
     const hueco = run.monos.length < run.huecos;
-    const libres = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
+    const libres = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && aTiempo(run, m) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
     if (libres.length && hueco) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: m.nombre, desc: `Mono gratis. ${m.desc}` }); }
-    const raros = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && m.rareza === 'Raro');
+    const raros = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && aTiempo(run, m) && m.rareza === 'Raro');
     if (raros.length && hueco) { const m = shuffle(raros, run.rand)[0]; pool.push({ id: 'raro', mono: m, nombre: m.nombre, desc: `Mono raro gratis. ${m.desc}` }); }
     if (run.maldiciones.length) pool.push({ id: 'limpieza', nombre: 'Limpieza', desc: 'Quita tu Maldición más vieja' });
     pool.push({ id: 'vale', nombre: '+1 Descarte', desc: '+1 Descarte por ronda para el resto de la partida' });
@@ -1183,7 +1187,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
   function tienda(run) {
     const pool = [];
-    const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
+    const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c) && aTiempo(run, c));
     // Con un Imán, los Monos de ese palo o jugada pesan 4 veces más.
     // Los Legendarios salen menos (40%).
     const peso = c => (atrae(run, afin(c)) ? 4 : 1) * (c.rareza === 'Legendario' ? .4 : 1);
@@ -1426,7 +1430,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return run;
   }
 
-  const api = { mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -2237,7 +2241,7 @@ function manoOrdenada(r) {
 function ubicarOrden() {
   const c = $('mano').querySelector('.carta'), o = $('ordenar');
   if (!c) { o.style.visibility = 'hidden'; return; }
-  o.style.visibility = '';
+  o.style.visibility = 'visible';
   // sin contar la carta levantada al elegirla: usa el alto real, no la posición transformada
   const m = $('mano').getBoundingClientRect(), top = m.bottom - c.offsetHeight - 16;
   const j = $('juego').getBoundingClientRect();
@@ -2763,9 +2767,17 @@ function finRonda() {
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
-    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 }, fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
+    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+    // Récord de Sin fin: nivel más alto y puntos de la partida.
+    let record = '';
+    if (run.plaza > Core.BASES.length) {
+      const sf = stats.sinFin || { nivel: 0, puntos: 0 }, nuevo = run.plaza > sf.nivel || (run.plaza === sf.nivel && z.puntos > sf.puntos);
+      if (nuevo) { stats.sinFin = { nivel: run.plaza, puntos: z.puntos }; guardarStats(); Sonido.fx.brillo(); }
+      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord de Sin fin!' : `Récord de Sin fin: Nivel ${sf.nivel} · ${num(sf.puntos)}`}</div>`;
+    }
+    const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
-    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>
+    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>${record}
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
@@ -2956,6 +2968,7 @@ function datosHTML() {
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
     ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
     ${fila('Nivel más alto', stats.plazaMax || '—')}
+    ${stats.sinFin ? fila('Récord Sin fin', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
     ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
     ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
     ${fila('Manos jugadas', num(stats.manos))}
@@ -2983,7 +2996,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-12 03:28' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-12 03:47' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);

@@ -26,7 +26,7 @@
   }
 
   // Objetivo base de la Ronda 1 por plaza. Ronda 2 x1,5 y Jefe x2.
-  const BASES = [500, 1200, 2700, 6100, 13600, 30600];
+  const BASES = [500, 1200, 2700, 7300, 17000, 39800];
   const MULT_RONDA = [1, 1.5, 2];
   const NOMBRE_RONDA = ['Ronda 1', 'Ronda 2', 'Jefe'];
   const PREMIO_RONDA = [3, 4, 5];
@@ -178,6 +178,10 @@
   }
 
   const libre = (run, x) => !(run.bloqueados || []).includes(x.id);
+  // Aparición progresiva: los Monos de ×mult y los Raros desde el Nivel 3; los Legendarios desde el 5.
+  const X_MULT = new Set(['equilibrista', 'sietebello', 'dona', 'rey', 'mezquino', 'rematador', 'elmono']);
+  const esXMult = m => X_MULT.has(m.id) || (m.fam && (m.fam.t === 'x' || m.fam.t === 'xc'));
+  const aTiempo = (run, m) => m.rareza === 'Legendario' ? run.plaza >= 5 : (m.rareza === 'Raro' || esXMult(m)) ? run.plaza >= 3 : true;
   const malsLibres = run => MALDICIONES.filter(m => libre(run, m));
   function caciqueDePlaza(run, plaza) {
     while (run.caciques.length < plaza) { const ms = malsLibres(run); run.caciques.push(ms[Math.floor(run.rand() * ms.length)].id); }
@@ -471,9 +475,9 @@
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0], b = base(run, jug);
     pool.push({ id: 'refran', jugada: jug, nombre: `+1 ${JUGADAS[jug].nombre}`, desc: `Sube un rango la ${JUGADAS[jug].nombre}: +${b.upF} fichas y +${b.upM} mult` });
     const hueco = run.monos.length < run.huecos;
-    const libres = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
+    const libres = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && aTiempo(run, m) && (m.rareza === 'Común' || m.rareza === 'Poco común'));
     if (libres.length && hueco) { const m = shuffle(libres, run.rand)[0]; pool.push({ id: 'mono', mono: m, nombre: m.nombre, desc: `Mono gratis. ${m.desc}` }); }
-    const raros = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && m.rareza === 'Raro');
+    const raros = MONOS.filter(m => !tiene(run, m.id) && libre(run, m) && aTiempo(run, m) && m.rareza === 'Raro');
     if (raros.length && hueco) { const m = shuffle(raros, run.rand)[0]; pool.push({ id: 'raro', mono: m, nombre: m.nombre, desc: `Mono raro gratis. ${m.desc}` }); }
     if (run.maldiciones.length) pool.push({ id: 'limpieza', nombre: 'Limpieza', desc: 'Quita tu Maldición más vieja' });
     pool.push({ id: 'vale', nombre: '+1 Descarte', desc: '+1 Descarte por ronda para el resto de la partida' });
@@ -505,7 +509,7 @@
 
   function tienda(run) {
     const pool = [];
-    const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c));
+    const libres = MONOS.filter(c => !tiene(run, c.id) && libre(run, c) && aTiempo(run, c));
     // Con un Imán, los Monos de ese palo o jugada pesan 4 veces más.
     // Los Legendarios salen menos (40%).
     const peso = c => (atrae(run, afin(c)) ? 4 : 1) * (c.rareza === 'Legendario' ? .4 : 1);
@@ -748,6 +752,6 @@
     return run;
   }
 
-  const api = { mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
