@@ -168,6 +168,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nuevo-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ocre);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px #e3a83a40}
 .elegir.palos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.elegir.palos .btn{min-height:52px;padding:6px}.elegir.palos svg{width:30px;height:30px}
 .prueba-tag{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--ocre);text-align:center;margin-top:-6px}
+.mano .carta.skibidi-sale{z-index:6;animation:skibidi .6s ease-in forwards}@keyframes skibidi{to{transform:translate(var(--sx,0),60vh) rotate(540deg) scale(.4);opacity:0}}
 .mini.recien{box-shadow:0 0 0 3px var(--ocre),0 0 14px #e3a83a88}
 .carta.comodin{box-shadow:inset 0 0 0 3px #9b55b8,0 3px 0 #0004}
 .carta.comodin::before{content:'★';position:absolute;right:6%;top:4%;z-index:2;font:700 18px/1 var(--ui);color:#9b55b8}
@@ -597,7 +598,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <span class="suma vacio" id="suma">15</span><span class="sobra" id="sobra"></span>
     </div>
     <div class="jugada" id="jugada"></div>
-    <div class="calc hide" id="calc"><span class="f" id="cF">0</span><span class="x">×</span><span class="m" id="cM">0</span><span class="r hide" id="cR"></span><span class="tot hide" id="cT"></span></div>
+    <div class="calc hide" id="calc"><span class="f" id="cF">0</span><span class="x">×</span><span class="m" id="cM">0</span><span class="x hide" id="cRx">×</span><span class="r hide" id="cR"></span><span class="tot hide" id="cT"></span></div>
     <div class="aviso" id="aviso"></div>
   </div>
   <div class="mano" id="mano" role="group" aria-label="Tu mano"></div>
@@ -654,6 +655,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-padrino" viewBox="0 0 24 24"><path d="M4 12h11M12 8l4 4-4 4"/><text x="19" y="9" text-anchor="middle" font-size="9" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">×2</text></symbol><symbol id="i-imitador" viewBox="0 0 24 24"><rect x="3.5" y="5" width="10" height="13" rx="2"/><rect x="10.5" y="7" width="10" height="13" rx="2" stroke-dasharray="2 2"/></symbol><symbol id="i-tahur" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-cajon" viewBox="0 0 24 24"><path d="M4 8h16v11H4z"/><path d="M4 8l2-4h12l2 4M10 12h4"/></symbol><symbol id="i-uno" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1</text></symbol><symbol id="i-toldo" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5z"/><path d="M3 9c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0"/><path d="M5 11v9h14v-9"/></symbol><symbol id="i-martillo" viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5 4 17l3 3 8.5-8.5"/></symbol><symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></symbol><symbol id="i-busca" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-bandoneon" viewBox="0 0 24 24"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/><path d="M8 7l2 10 2-10 2 10 2-10"/></symbol><symbol id="i-ovillo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 5 10 11M9 4.8c3 3 6 8 6 14M4.5 13c4-1 9 0 13 3"/></symbol><symbol id="i-antifaz" viewBox="0 0 24 24"><path d="M3 10c2-2 5-2 9 0 4-2 7-2 9 0 0 4-2 6-5 6-2 0-3-2-4-2s-2 2-4 2c-3 0-5-2-5-6z"/><circle cx="8" cy="11.5" r="1.2"/><circle cx="16" cy="11.5" r="1.2"/></symbol><symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol><symbol id="i-acta" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11l6 6M15 11l-6 6"/></symbol><symbol id="i-monedax" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol><symbol id="i-velo" viewBox="0 0 24 24"><path d="M12 4c-5 0-7 4-7 8v8h14v-8c0-4-2-8-7-8z"/><path d="M9 13h6"/></symbol><symbol id="i-cuatro" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><text x="12" y="15" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">4</text></symbol><symbol id="i-barco" viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z"/><path d="M12 15V4l6 8h-6"/></symbol><symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="13" rx="2"/><path d="M5 16V5a2 2 0 0 1 2-2h8"/></symbol><symbol id="i-fuego" viewBox="0 0 24 24"><path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-11 3 2 7 6 7 11 0 3-2 6-5 6z"/><path d="M12 21c-1.5 0-2.5-1-2.5-2.5S12 15 12 15s2.5 2 2.5 3.5S13.5 21 12 21z"/></symbol><symbol id="i-manomas" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="15" rx="2"/><path d="M18 9v8M14 13h8"/></symbol><symbol id="i-primera" viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="currentColor" stroke="none">1º</text></symbol><symbol id="i-iman" viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></symbol>
   <symbol id="i-mono" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="4.5" cy="11" r="2.2"/><circle cx="19.5" cy="11" r="2.2"/><path d="M9 14.5c1.8 1.4 4.2 1.4 6 0"/><circle cx="9.7" cy="10.5" r=".8" fill="currentColor"/><circle cx="14.3" cy="10.5" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-remolino" viewBox="0 0 24 24"><path d="M12 12a2 2 0 1 1 2-2c0 3-3 5-6 4s-4-5-2-8 7-4 10-1 3 9-1 11-9 2-11-2"/></symbol>
   <symbol id="i-jefe" viewBox="0 0 24 24"><path d="M12 4.5v10" stroke-width="3.2"/><path d="M12 19.6v.2" stroke-width="3.6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2" stroke-width="2.4"/></symbol><symbol id="i-galera" viewBox="0 0 24 24"><path d="M7.5 14.5V6.5C7.5 5 9.5 4 12 4s4.5 1 4.5 2.5v8"/><path d="M3 16c0-1.2 4-2 9-2s9 .8 9 2-4 3-9 3-9-1.8-9-3z"/><path d="M7.5 11.5h9"/></symbol>
   <symbol id="i-escoba" viewBox="0 0 24 24"><path d="M17 3l-4.6 8.6"/><path d="M9.2 10.4l5.6 2.9-2.3 7.7c-3.4-.4-6.6-2.2-7.9-4.9z"/><path d="M8 17l2.5-4M11 19l2-5"/></symbol>
   <symbol id="i-corona" viewBox="0 0 24 24"><path d="M4 19h16M5 16 4 7l5 4 3-6 3 6 5-4-1 9z"/></symbol>
@@ -806,6 +808,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'viuda', nombre: 'La Viuda', desc: 'Los reyes no se pueden jugar' },
     { id: 'comisario', nombre: 'El Comisario', desc: 'Máximo 4 cartas por Mano', logro: 'gana1' },
     { id: 'contrabandista', nombre: 'El Contrabandista', desc: 'Cada Descarte cuesta 1 moneda' },
+    { id: 'skibidi', nombre: 'Skibidi', desc: 'Después de cada Mano, tu mano vuelve al mazo, se mezcla y robás de nuevo' },
   ];
 
   function rng(seed) { // mulberry32; estado() permite guardar la partida y seguirla igual
@@ -902,6 +905,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return r;
   }
 
+  // Mesa de la previa: cómo arranca la ronda (sin barajar ni robar), para pintar el fondo.
+  function mesaPrevia(run) {
+    const jefe = run.ronda === 2 ? caciqueDePlaza(run, run.plaza) : null, mal = id => maldito(run, id) || jefe === id;
+    return { objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0, mazo: run.baraja.slice(), mano: [], capturadas: [],
+      capturas: CAPTURAS + run.vales.capturas, descartes: mal('suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
+      tamMano: 0, escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'previa', jugadas: 0, descartados: 0 };
+  }
   function reponer(r) {
     while (r.mano.length < r.tamMano && r.mazo.length) r.mano.push(r.mazo.shift());
   }
@@ -1046,10 +1056,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       const c = r.mano[Math.floor(run.rand() * r.mano.length)];
       r.mano = r.mano.filter(x => x !== c); r.ocultas.delete(c.id); r.tormenta = c;
     }
+    // Skibidi: tu mano vuelve al mazo, se mezcla y robás una mano nueva.
+    r.skibidi = false;
+    if (maldito(run, 'skibidi') && r.puntos < r.objetivo && r.mano.length) {
+      r.mazo = shuffle(r.mazo.concat(r.mano), run.rand); r.mano = []; r.ocultas.clear(); r.skibidi = true;
+    }
     r.log.unshift(`${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} x ${p.mult}${p.recMult > 1 ? ' x ' + String(p.recMult).replace('.', ',') : ''} = ${p.total}`);
     reponer(r);
     evaluar(run, r);
-    return { ok: true, p, tormenta: r.tormenta };
+    return { ok: true, p, tormenta: r.tormenta, skibidi: r.skibidi };
   }
 
   // Jugar con cartas boca abajo (La Niebla): si la mano vale, puntúa normal;
@@ -1411,7 +1426,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     return run;
   }
 
-  const api = { LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -1542,7 +1557,7 @@ const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Lege
 const BLOQUEA = { viuda: 'Sin reyes', comisario: 'Máximo 4 cartas', inflacion: 'Tiene que sumar 10', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
 // Íconos de Monos y Maldiciones (en vez de la inicial).
 const ICO_MONO = { elmono: 'mono', padrino: 'padrino', imitador: 'imitador', tahur: 'tahur', changarin: 'cajon', mezquino: 'candado', pibe: 'uno', tendera: 'toldo', rematador: 'martillo', coleccionista: 'lupa', buscavidas: 'busca', bandoneonista: 'bandoneon', abuela: 'ovillo', barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
-const ICO_MAL = { ladron: 'antifaz', tormenta: 'rayo', fiscal: 'acta', avaro: 'monedax', viuda: 'velo', comisario: 'cuatro', contrabandista: 'barco', cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
+const ICO_MAL = { skibidi: 'remolino', ladron: 'antifaz', tormenta: 'rayo', fiscal: 'acta', avaro: 'monedax', viuda: 'velo', comisario: 'cuatro', contrabandista: 'barco', cura: 'cruz', suegra: 'reto', alguacil: 'estrella', sacristan: 'campana', prestamista: 'deuda', niebla: 'nube', malojo: 'ojo', mojada: 'gota', inflacion: 'veinte' };
 const OBJ_ICO = { 'c-duplicar': 'copiar', 'c-quemar': 'fuego', 'c-mano': 'manomas', 'c-cambiomono': 'cambio', 'c-comodin': 'estrella', apuesta: 'balanza', palofichas: 'sube', iman: 'iman', interes: 'bolsa', primera: 'primera', 'c-descarte': 'descartar', 'c-sello': 'estampa', 'c-tinte': 'pincel', 'c-mas1': 'mas1', 'c-menos1': 'menos1', pares: 'corona', 'c-jefe': 'cambio-jefe', palo: 'cambio', impares: 'corona', consumible: 'estampa', refran: 'refran', limpieza: 'limpieza', estampa: 'estampa', vale: 'vale', bolsa: 'bolsa', mono: 'cartas', raro: 'cartas', cartas: 'estampa', doble: 'bolsa', rebaja: 'sube' };
 
 /* ---------- Cartas ---------- */
@@ -2187,6 +2202,9 @@ function previaRonda() {
   if (!esJefe && (!run.promesaActual || run.promesaActual.clave !== clave)) run.promesaActual = { clave, p: Core.promesa(run) };
   const prom = esJefe ? null : run.promesaActual.p;
   run.r = null; guardarPartida('previa');
+  // La mesa de fondo muestra la partida actual (Monos, consumibles, monedas, mazo completo), sin mano.
+  run.r = Core.mesaPrevia(run);
+  sel = new Set(); try { pintar(); } finally { run.r = null; }
   hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Sin fin · ' : ''}Nivel ${run.plaza}</div>
     <div class="rondas" aria-label="Ronda ${run.ronda + 1} de 3: ${Core.NOMBRE_RONDA[run.ronda]}">${rondasHTML(run.ronda)}</div>
     <button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>
@@ -2300,7 +2318,7 @@ addEventListener('pointercancel', soltar);
 // Primera partida guiada: se arranca sola y se puede saltar.
 let guia = null;
 // Mientras se cuenta una jugada, las cartas recién robadas esperan fuera de la mano.
-let retenidas = null, entrantes = null, tormentaVista = null;
+let retenidas = null, entrantes = null, tormentaVista = null, skibidiVista = null;
 // Una Maldición que se activa: tiembla, suena y se nota.
 const malEl = id => document.querySelector(`#maldiciones [data-mal="${id}"]`);
 let ultimoMal = 0;
@@ -2426,7 +2444,8 @@ function pintar() {
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
   $('btnDes').setAttribute('aria-label', `Descartar, quedan ${r.descartes}`);
   $('pila').setAttribute('aria-label', `${r.mazo.length} cartas en el mazo`);
-  const mano = manoOrdenada(tormentaVista ? { ...r, mano: r.mano.concat([tormentaVista]) } : r).filter(c => !retenidas || !retenidas.has(c.id));
+  const extra = [...(tormentaVista ? [tormentaVista] : []), ...(skibidiVista || [])];
+  const mano = manoOrdenada(extra.length ? { ...r, mano: (skibidiVista ? [] : r.mano).concat(extra) } : r).filter(c => skibidiVista ? true : !retenidas || !retenidas.has(c.id));
   if (!$('ordPalo').innerHTML) $('ordPalo').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO.copas}</svg>`;
   $$('#ordenar button').forEach(b => b.setAttribute('aria-pressed', (r.orden || 'valor') === b.dataset.o));
   requestAnimationFrame(ubicarOrden);
@@ -2467,7 +2486,7 @@ function vista() {
   const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
   const s = Core.sumaVista(run, cartas), an = $('anillo');
   $('zona').innerHTML = ''; $('centro').classList.remove('jugando');
-  $('cT').classList.add('hide'); $('cR').classList.add('hide');
+  $('cT').classList.add('hide'); $('cR').classList.add('hide'); $('cRx').classList.add('hide');
   const meta = Core.meta(run);
   if (cartas.some(c => r.ocultas.has(c.id))) {
     // Con cartas boca abajo elegidas no se revela nada: se juega a ciegas.
@@ -2497,7 +2516,7 @@ function vista() {
   const p = Core.puntuar(run, r, cartas), lvl = run.niveles[p.tipo];
   $('jugada').innerHTML = `${esc(p.nombre)}${lvl > 1 ? `<small>Rango ${lvl}</small>` : ''}${p.detalle.length ? `<small>+ ${esc(p.detalle.join(' + '))}</small>` : ''}`;
   $('cF').textContent = p.fichas; $('cM').textContent = p.mult;
-  if (p.recMult > 1) { $('cR').textContent = '×' + fmt(p.recMult); $('cR').classList.remove('hide'); }
+  if (p.recMult > 1) { $('cR').textContent = fmt(p.recMult); $('cR').classList.remove('hide'); $('cRx').classList.remove('hide'); }
   $('calc').classList.remove('hide');
   vivo(`${p.nombre}: ${num(p.total)} puntos`);
 }
@@ -2521,12 +2540,13 @@ $('btnCap').onclick = async () => {
   const r = run.r, cartas = r.mano.filter(c => sel.has(c.id));
   const ciega = cartas.some(c => r.ocultas.has(c.id));
   if (!ciega && Core.errorCaptura(run, r, cartas)) return;
-  const previa = new Set(r.mano.map(c => c.id)), plataAntes = run.plata;
-  tormentaVista = null;
+  const previa = new Set(r.mano.map(c => c.id)), plataAntes = run.plata, manoAntes = r.mano.filter(c => !sel.has(c.id));
+  tormentaVista = null; skibidiVista = null;
   const antes = r.puntos, res = ciega ? Core.jugarCiega(run, r, cartas) : Core.capturar(run, r, cartas);
   if (res.error) return;
-  const nuevas = r.mano.filter(c => !previa.has(c.id)).map(c => c.id);
+  const nuevas = res.skibidi ? r.mano.map(c => c.id) : r.mano.filter(c => !previa.has(c.id)).map(c => c.id);
   retenidas = new Set(nuevas); tormentaVista = res.tormenta || null;
+  if (res.skibidi) skibidiVista = manoAntes.filter(c => !res.tormenta || c.id !== res.tormenta.id);
   if (res.fallida) {
     // A ciegas y no valía: se muestran las cartas, no suman y se pierde la Mano.
     ocupado = true; sel = new Set(); cerrarTip(); $('btnCap').disabled = true; $('btnDes').disabled = true;
@@ -2551,6 +2571,12 @@ $('btnCap').onclick = async () => {
     const el = document.querySelector(`#mano .carta[data-id="${tormentaVista.id}"]`);
     if (el) { el.classList.add('tormenta-sale'); vivo(`La Tormenta se llevó ${nombreCarta(tormentaVista)}`); await esperar(700); }
     tormentaVista = null;
+  }
+  if (skibidiVista) {
+    avisarMal('skibidi'); Sonido.fx.barajar(); await esperar(300);
+    $$('#mano .carta').forEach((el, i) => { el.style.animationDelay = i * 40 + 'ms'; el.classList.add('skibidi-sale'); });
+    vivo('Skibidi: tu mano volvió al mazo'); await esperar(650);
+    skibidiVista = null;
   }
   // La cuenta terminó: recién ahora entran las cartas nuevas.
   retenidas = null; entrantes = r.estado === 'jugando' ? nuevas : null;
@@ -2616,7 +2642,7 @@ async function animarCaptura(cartas, p, antes, despues) {
   $('jugada').textContent = p.nombre; $('aviso').textContent = '';
   let f = p.pasos[0].f, m = p.pasos[0].m, i = 0;
   const k = Math.max(.1, Math.log2(1 + 4 * p.total / run.r.objetivo));
-  cF.textContent = f; cM.textContent = m; cR.classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
+  cF.textContent = f; cM.textContent = m; cR.classList.add('hide'); $('cRx').classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
   await esperar(360);
   const enZona = id => zona.children[cartas.findIndex(c => c.id === id)];
   // Monedas que da cada carta (oros con el Usurero, cartas doradas): se suman a la vista con su sonido.
@@ -2649,7 +2675,7 @@ async function animarCaptura(cartas, p, antes, despues) {
     await esperar(Math.max(90, (paso.k === 'carta' ? 200 : 360) * .9 ** n));
   }
   for (const c of cartas) if (!pagadas.has(c.id) && monedasDe(c)) { cobrarCarta(c, enZona(c.id)); await esperar(200); }
-  if (p.recMult > 1) { cR.textContent = '×' + fmt(p.recMult); cR.classList.remove('hide'); golpe(cR); golpe($('rec')); Sonido.fx.tic(i++, k); await esperar(360); }
+  if (p.recMult > 1) { cR.textContent = fmt(p.recMult); cR.classList.remove('hide'); $('cRx').classList.remove('hide'); golpe(cR); golpe($('rec')); Sonido.fx.tic(i++, k); await esperar(360); }
   await contarTotal(cT, p.total, k);
   golpe(cT); Sonido.fx.total(k);
   vivo(`${p.nombre}: ${num(p.total)} puntos`);
@@ -2957,7 +2983,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-11 22:05' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-12 03:28' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);

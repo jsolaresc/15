@@ -130,6 +130,7 @@
     { id: 'viuda', nombre: 'La Viuda', desc: 'Los reyes no se pueden jugar' },
     { id: 'comisario', nombre: 'El Comisario', desc: 'Máximo 4 cartas por Mano', logro: 'gana1' },
     { id: 'contrabandista', nombre: 'El Contrabandista', desc: 'Cada Descarte cuesta 1 moneda' },
+    { id: 'skibidi', nombre: 'Skibidi', desc: 'Después de cada Mano, tu mano vuelve al mazo, se mezcla y robás de nuevo' },
   ];
 
   function rng(seed) { // mulberry32; estado() permite guardar la partida y seguirla igual
@@ -226,6 +227,13 @@
     return r;
   }
 
+  // Mesa de la previa: cómo arranca la ronda (sin barajar ni robar), para pintar el fondo.
+  function mesaPrevia(run) {
+    const jefe = run.ronda === 2 ? caciqueDePlaza(run, run.plaza) : null, mal = id => maldito(run, id) || jefe === id;
+    return { objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0, mazo: run.baraja.slice(), mano: [], capturadas: [],
+      capturas: CAPTURAS + run.vales.capturas, descartes: mal('suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
+      tamMano: 0, escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'previa', jugadas: 0, descartados: 0 };
+  }
   function reponer(r) {
     while (r.mano.length < r.tamMano && r.mazo.length) r.mano.push(r.mazo.shift());
   }
@@ -370,10 +378,15 @@
       const c = r.mano[Math.floor(run.rand() * r.mano.length)];
       r.mano = r.mano.filter(x => x !== c); r.ocultas.delete(c.id); r.tormenta = c;
     }
+    // Skibidi: tu mano vuelve al mazo, se mezcla y robás una mano nueva.
+    r.skibidi = false;
+    if (maldito(run, 'skibidi') && r.puntos < r.objetivo && r.mano.length) {
+      r.mazo = shuffle(r.mazo.concat(r.mano), run.rand); r.mano = []; r.ocultas.clear(); r.skibidi = true;
+    }
     r.log.unshift(`${p.nombre}${p.detalle.length ? ' + ' + p.detalle.join(' + ') : ''}: ${p.fichas} x ${p.mult}${p.recMult > 1 ? ' x ' + String(p.recMult).replace('.', ',') : ''} = ${p.total}`);
     reponer(r);
     evaluar(run, r);
-    return { ok: true, p, tormenta: r.tormenta };
+    return { ok: true, p, tormenta: r.tormenta, skibidi: r.skibidi };
   }
 
   // Jugar con cartas boca abajo (La Niebla): si la mano vale, puntúa normal;
@@ -735,6 +748,6 @@
     return run;
   }
 
-  const api = { LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
