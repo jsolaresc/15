@@ -1,4 +1,4 @@
-// Simulación de equilibrio para "15" v2 (sin mesa). Uso: node sim.js [partidas]
+// Simulación de equilibrio para "15" v2 (sin mesa). Uso: node sim.js [partidas] [mazo|todos]
 const C = require('../src/core.js');
 
 function mejorCaptura(run, r) {
@@ -20,6 +20,7 @@ function jugarRonda(run, objetivoInfinito) {
   if (objetivoInfinito) r.objetivo = 1e12;
   let guard = 0;
   while (r.estado === 'jugando' && guard++ < 100) {
+    if (r.atascada) { C.cambiarMano(run, r); continue; }
     const best = mejorCaptura(run, r);
     const flojo = !best || best.total < 70;
     if (flojo && r.descartes > 0 && r.mazo.length > 0) { C.descartar(run, r, elegirDescarte(run, r)); continue; }
@@ -30,10 +31,10 @@ function jugarRonda(run, objetivoInfinito) {
 }
 
 const ORDEN = { limpieza: 0, mono: 1, refran: 2, estampa: 3, vale: 4 };
-function simular(n, conTienda) {
+function simular(n, conTienda, mazo) {
   const llegadas = {};
   for (let s = 1; s <= n; s++) {
-    const run = C.nuevaPartida(s * 7919);
+    const run = C.nuevaPartida(s * 7919, mazo);
     while (run.plaza <= 6) {
       const r = jugarRonda(run);
       const key = `${run.plaza}-${C.NOMBRE_RONDA[run.ronda]}`;
@@ -51,12 +52,15 @@ function simular(n, conTienda) {
   return llegadas;
 }
 
-const n = +process.argv[2] || 300;
-for (const t of [false, true]) {
-  const l = simular(n, t);
-  console.log(t ? 'CON tienda' : 'SIN tienda');
-  for (const [k, v] of Object.entries(l)) console.log('  llega a', k.padEnd(14), (100 * v / n).toFixed(0) + '%');
+const n = +process.argv[2] || 300, arg = process.argv[3] || 'rojo';
+for (const mazo of arg === 'todos' ? C.MAZOS.map(m => m.id) : [arg]) {
+  console.log(`== Mazo ${mazo} ==`);
+  for (const t of [false, true]) {
+    const l = simular(n, t, mazo);
+    console.log(t ? 'CON tienda' : 'SIN tienda');
+    for (const [k, v] of Object.entries(l)) console.log('  llega a', k.padEnd(14), (100 * v / n).toFixed(0) + '%');
+  }
+  let tot = 0;
+  for (let s = 1; s <= n; s++) { const run = C.nuevaPartida(s, mazo); tot += jugarRonda(run, true).puntos; }
+  console.log('Puntaje medio de una ronda completa (baraja inicial):', Math.round(tot / n));
 }
-let tot = 0;
-for (let s = 1; s <= n; s++) { const run = C.nuevaPartida(s); tot += jugarRonda(run, true).puntos; }
-console.log('Puntaje medio de una ronda completa (baraja inicial):', Math.round(tot / n));

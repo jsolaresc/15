@@ -158,21 +158,27 @@
   }
 
   // Mazos iniciales: se desbloquean en orden ganando una partida con el anterior.
+  // titulo: lo que se lee al elegirlo (un renglón). capturas/descartes/mano: cambios por ronda.
   const MAZOS = [
-    { id: 'rojo', nombre: 'Mazo rojo', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
-    { id: 'azul', nombre: 'Mazo azul', desc: '+1 Descarte por ronda', color: '#1f4f8f', descartes: 1 },
-    { id: 'verde', nombre: 'Mazo verde', desc: '+1 carta en la mano', color: '#2f6b35', mano: 1 },
-    { id: 'negro', nombre: 'Mazo negro', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
-    { id: 'amarillo', nombre: 'Mazo amarillo', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
+    { id: 'rojo', nombre: 'Mazo rojo', titulo: 'Clásico', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
+    { id: 'azul', nombre: 'Mazo azul', titulo: '+1 Descarte −1 Mano', desc: '+1 Descarte y −1 Mano por ronda', color: '#1f4f8f', descartes: 1, capturas: -1 },
+    { id: 'verde', nombre: 'Mazo verde', titulo: '−1 Carta +1 Descarte', desc: '−1 carta en la mano y +1 Descarte por ronda', color: '#2f6b35', mano: -1, descartes: 1 },
+    { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
+    { id: 'amarillo', nombre: 'Mazo amarillo', titulo: 'Menos monedas', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
+    { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, sin Descartes', color: '#0f3d24', dificil: true,
+      cartas: 15, mano: -2, descartes: -3, factor: 0.8 },
   ];
 
   function nuevaPartida(seed, mazoId) {
     const mazo = MAZOS.find(m => m.id === mazoId) || MAZOS[0];
     const rand = rng(seed || Date.now());
+    // Mazo Quinze: cada partida arranca con 15 cartas al azar de la baraja completa.
+    const baraja = mazo.cartas ? shuffle(barajaInicial(), rand).slice(0, mazo.cartas).sort((a, b) => a.id - b.id) : barajaInicial();
     return {
-      rand, plaza: 1, ronda: 0, plata: 4, baraja: barajaInicial(),
+      rand, plaza: 1, ronda: 0, plata: 4, baraja,
       monos: [], huecos: 5, maldiciones: [], niveles: { pareja: 1, terna: 1, cuaterna: 1, escoba: 1 },
-      vales: { capturas: 0, descartes: mazo.descartes || 0, mano: mazo.mano || 0 }, glotonMult: 0, caciques: [],
+      vales: { capturas: 0, descartes: 0, mano: 0 }, glotonMult: 0, caciques: [],
+      ajuste: { capturas: mazo.capturas || 0, descartes: mazo.descartes || 0, mano: mazo.mano || 0 },
       mazo: mazo.id, factor: mazo.factor || 1, mitad: !!mazo.mitad, invertido: !!mazo.invertido,
     };
   }
@@ -211,6 +217,11 @@
   const activo = (run, id) => veces(run, id) > 0;
   const maldito = (run, id) => run.maldiciones.includes(id);
 
+  // Manos, Descartes y cartas en la mano por ronda: lo del mazo más las mejoras fijas.
+  const aj = (run, k) => (run.ajuste ? run.ajuste[k] || 0 : 0) + run.vales[k];
+  const manosRonda = run => Math.max(1, CAPTURAS + aj(run, 'capturas'));
+  const descartesRonda = run => maldito(run, 'suegra') ? 0 : Math.max(0, DESCARTES + aj(run, 'descartes') + (tiene(run, 'descartadora') ? 1 : 0));
+
   function empezarRonda(run) {
     if (run.ronda === 2) {
       const m = caciqueDePlaza(run, run.plaza);
@@ -219,14 +230,14 @@
     const r = {
       objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0,
       mazo: shuffle(run.baraja, run.rand), mano: [], capturadas: [],
-      capturas: CAPTURAS + run.vales.capturas,
-      descartes: maldito(run, 'suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
-      tamMano: MANO + run.vales.mano - (maldito(run, 'malojo') ? 1 : 0),
+      capturas: manosRonda(run), descartes: descartesRonda(run),
+      tamMano: MANO + aj(run, 'mano') - (maldito(run, 'malojo') ? 1 : 0),
       escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'jugando', jugadas: 0, descartados: 0,
     };
     if (maldito(run, 'ladron') && run.monos.length) r.anulado = run.monos[Math.floor(run.rand() * run.monos.length)].id;
     reponer(r);
     if (maldito(run, 'niebla')) r.mano.slice(0, 2).forEach(c => r.ocultas.add(c.id));
+    evaluar(run, r);
     run.r = r;
     return r;
   }
@@ -235,7 +246,7 @@
   function mesaPrevia(run) {
     const jefe = run.ronda === 2 ? caciqueDePlaza(run, run.plaza) : null, mal = id => maldito(run, id) || jefe === id;
     return { objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0, mazo: run.baraja.slice(), mano: [], capturadas: [],
-      capturas: CAPTURAS + run.vales.capturas, descartes: mal('suegra') ? 0 : DESCARTES + run.vales.descartes + (tiene(run, 'descartadora') ? 1 : 0),
+      capturas: manosRonda(run), descartes: mal('suegra') ? 0 : Math.max(0, DESCARTES + aj(run, 'descartes') + (tiene(run, 'descartadora') ? 1 : 0)),
       tamMano: 0, escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'previa', jugadas: 0, descartados: 0 };
   }
   function reponer(r) {
@@ -439,7 +450,23 @@
     if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
     if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin manos'; return; }
     const puedeDescartar = r.descartes > 0 && r.mano.length > 0 && r.mazo.length > 0;
-    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
+    r.atascada = false;
+    if (!puedeDescartar && opciones(run, r).length === 0) {
+      // Sin jugadas ni Descartes: si quedan Manos y cartas en el mazo, podés cambiar la mano por 1 Mano.
+      if (r.capturas > 1 && r.mazo.length) { r.atascada = true; return; }
+      r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes';
+    }
+  }
+
+  // Cambiar la mano (solo atascado): la mano vuelve al mazo, se mezcla, robás de nuevo y gastás 1 Mano.
+  function cambiarMano(run, r) {
+    if (!r.atascada) return { error: 'Todavía tenés jugadas' };
+    r.capturas--; r.atascada = false;
+    r.mazo = shuffle(r.mazo.concat(r.mano), run.rand); r.mano = []; r.ocultas.clear();
+    r.log.unshift('Cambiaste la mano (−1 Mano)');
+    reponer(r);
+    evaluar(run, r);
+    return { ok: true };
   }
 
   // Devuelve el detalle del cobro para mostrarlo paso a paso.
@@ -752,6 +779,6 @@
     return run;
   }
 
-  const api = { esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { cambiarMano, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

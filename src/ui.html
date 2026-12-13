@@ -111,6 +111,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mazo-grande .candado svg{width:40%;height:auto;stroke-width:1.6}
 .mazo-ef{font:800 26px/1.1 var(--num);color:var(--papel);min-height:30px;text-align:center;padding:0 8px}
 .mazo-ef.bloq{color:var(--apagado)}
+.mazo-ef span{white-space:nowrap;display:inline-block}
+.mazo-dif{font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);text-align:center;margin-top:-4px}
 .puntos{display:flex;gap:10px;justify-content:center}
 .puntos i{width:10px;height:10px;border-radius:50%;background:#ffffff33}
 .puntos i.on{background:var(--papel)}
@@ -745,7 +747,6 @@ function revisarLogros() {
 const anotarMono = id => { stats.monos[id] = (stats.monos[id] || 0) + 1; guardarStats(); revisarLogros(); };
 
 /* ---------- Textos cortos ---------- */
-const MAZO_CORTO = { rojo: 'Clásico', azul: '+1 Descarte', verde: '+1 carta en la mano', amarillo: 'Mitad de monedas', negro: 'Menos cartas, más puntos' };
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
 const BLOQUEA = { viuda: 'Sin reyes', comisario: 'Máximo 4 cartas', inflacion: 'Tiene que sumar 10', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
 // Íconos de Monos y Maldiciones (en vez de la inicial).
@@ -1297,12 +1298,16 @@ let run = null, sel = new Set(), ofertas = [], tiradas = 0, ocupado = false, rap
 function pintarMazos() {
   const libres = desbloqueados(), m = Core.MAZOS[mazoVista], ok = libres.includes(m.id), a = arte('mazo-' + m.id);
   $('carrusel').innerHTML = `<div class="mazo-grande"><span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>${ok ? '' : `<span class="candado">${ico('candado')}</span>`}</div>
-    <div class="mazo-ef ${ok ? '' : 'bloq'}">${ok ? esc(MAZO_CORTO[m.id]) : '???'}</div>
+    <div class="mazo-ef ${ok ? '' : 'bloq'}"><span>${ok ? esc(m.titulo) : '???'}</span></div>${ok && m.dificil ? '<div class="mazo-dif">Difícil</div>' : ''}
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
   $('empezar').disabled = !ok;
   $('mazoAnt').style.visibility = mazoVista > 0 ? '' : 'hidden';
   $('mazoSig').style.visibility = mazoVista < Core.MAZOS.length - 1 ? '' : 'hidden';
+  // El título va en un solo renglón: si no entra, se achica la letra.
+  const ef = $('carrusel').querySelector('.mazo-ef'), t = ef.firstElementChild;
+  ef.style.fontSize = '';
+  for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
 }
 const moverMazo = d => { const n = mazoVista + d; if (n < 0 || n >= Core.MAZOS.length) return; mazoVista = n; Sonido.fx.tocar(); pintarMazos(); };
 $('mazoAnt').onclick = () => moverMazo(-1);
@@ -1635,7 +1640,10 @@ function pintar() {
   pintarPuntos(); pintarPlata();
   $('caps').textContent = r.capturas; $('dess').textContent = r.descartes; $('mazoN').textContent = r.mazo.length;
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
-  $('btnDes').setAttribute('aria-label', `Descartar, quedan ${r.descartes}`);
+  $('btnDes').setAttribute('aria-label', r.atascada ? 'Sin jugadas: cambiar la mano por 1 Mano' : `Descartar, quedan ${r.descartes}`);
+  $('btnDes').querySelector('span').textContent = r.atascada ? 'Cambiar mano' : 'Descartar';
+  $('dess').textContent = r.atascada ? '−1' : r.descartes;
+  $('btnDes').classList.toggle('pista', !!r.atascada);
   $('pila').setAttribute('aria-label', `${r.mazo.length} cartas en el mazo`);
   const extra = [...(tormentaVista ? [tormentaVista] : []), ...(skibidiVista || [])];
   const mano = manoOrdenada(extra.length ? { ...r, mano: (skibidiVista ? [] : r.mano).concat(extra) } : r).filter(c => skibidiVista ? true : !retenidas || !retenidas.has(c.id));
@@ -1686,7 +1694,7 @@ function vista() {
     $('arco').setAttribute('stroke-dasharray', '0 400'); $('suma').textContent = '??'; $('suma').classList.remove('vacio');
     $('sobra').textContent = ''; an.classList.remove('ok', 'pasado');
     $('btnCap').disabled = !(cartas.length >= 2 && r.capturas > 0);
-    $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+    $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
     $('aviso').textContent = ''; $('jugada').innerHTML = ''; $('calc').classList.add('hide');
     return;
   }
@@ -1698,7 +1706,7 @@ function vista() {
   const err = cartas.length >= 2 ? Core.errorCaptura(run, r, cartas) : 'pocas';
   an.classList.toggle('ok', !err);
   $('btnCap').disabled = !!err;
-  $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+  $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
   $('aviso').textContent = ''; $('jugada').innerHTML = ''; $('calc').classList.add('hide');
   if (err && err !== 'pocas' && !err.startsWith('Suma')) {
     const culpa = Core.MALDICIONES.find(m => err.includes(m.nombre));
@@ -1785,8 +1793,17 @@ $('btnCap').onclick = async () => {
   finRonda();
 };
 function pintarSinVista() { const o = ocupado; ocupado = true; pintar(); ocupado = o; }
-$('btnDes').onclick = () => {
+$('btnDes').onclick = async () => {
   if (ocupado) return;
+  if (run.r.atascada) {
+    // Sin jugadas ni Descartes: la mano vuelve al mazo y robás otra, a cambio de 1 Mano.
+    ocupado = true; sel = new Set(); cerrarTip(); Sonido.fx.barajar(); vibrar(10);
+    $$('#mano .carta').forEach((el, i) => { el.style.animationDelay = i * 40 + 'ms'; el.classList.add('skibidi-sale'); });
+    vivo('Cambiaste la mano'); await esperar(650);
+    Core.cambiarMano(run, run.r); ocupado = false;
+    Sonido.fx.robar(run.r.mano.length); entrantes = run.r.mano.map(c => c.id);
+    pintar(); finRonda(); return;
+  }
   const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
   if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; if (res.error.startsWith('El Contrabandista')) avisarMal('contrabandista'); return; }
   Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set();
