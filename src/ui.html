@@ -408,6 +408,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tabla .f{color:var(--fichas)}.tabla .m{color:#a82a22}
 .lista{display:grid;gap:10px;width:100%}
 .jugadas{width:100%;display:grid;gap:2px}
+.tit-m{margin:0;font:800 22px/1.1 var(--num);color:var(--tinta);text-align:center}
+.jugadas.mazo .jug{grid-template-columns:96px 1fr auto;gap:12px;min-height:32px;padding:0 6px;text-align:left}
+@media (max-height:720px){.jugadas.mazo .jug{min-height:28px}.jugadas.mazo .manito{height:28px;width:auto}.hoja .baraja{gap:4px}.hoja .baraja .bc{height:28px}.tit-m{font-size:19px}.perm span{padding:2px 8px 2px 5px;font-size:13px}}
 .jug{display:grid;grid-template-columns:1fr auto 92px;align-items:center;gap:10px;min-height:44px;padding:2px 6px;border-radius:10px;font:700 17px var(--cond);color:var(--tinta);text-align:right}
 .jug:active,.jug[aria-expanded=true]{background:#0000000f}
 .jug .manito{justify-self:start}
@@ -435,7 +438,10 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
 .ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - var(--th,150px)) / 2 * .69 - 10px),104px)}
 .ofertas .estante{display:flex;justify-content:center;gap:clamp(8px,3cqw,16px)}
-.ofertas .estante.monos{padding-bottom:clamp(12px,3cqh,24px);border-bottom:1px solid #f3ead61f}
+.ofertas .seccion{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ofertas .rot{font:700 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#f3ead6a6}
+.ofertas .seccion.mejoras{padding:8px 12px 10px;border-radius:14px;background:#00000038;box-shadow:inset 0 0 0 1.5px #e8c27a40}
+.ofertas .seccion.mejoras .rot{color:var(--dorado1)}
 .oferta .carta{width:var(--mw)}
 .oferta .carta .mej{pointer-events:none}
 .oferta{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -471,7 +477,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 }
 @media (orientation:landscape){
   .ofertas{flex-direction:row;--mw:min(10.5cqw,calc((100cqh - 90px) * .69),110px)}
-  .ofertas .estante.monos{padding:0 clamp(12px,2cqw,24px) 0 0;border-bottom:0;border-right:1px solid #f3ead61f}
+  .ofertas .seccion.monos{padding:0 clamp(8px,1.5cqw,16px) 0 0}
 }
 
 /* ---------- cómo jugar ---------- */
@@ -805,7 +811,7 @@ function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
     const fig = FIG[c.valor];
     // Sota, caballo y rey: los dibujos de Joaquín (FIGURAS); si faltan, la silueta provisoria.
     const figImg = fig && FIGURAS[`${c.palo}-${FIGN[c.valor]}`];
-    const dentro = figImg ? `<image href="${figImg}" x="11" y="35" width="80" height="99" preserveAspectRatio="xMidYMax meet"/>`
+    const dentro = figImg ? `<image href="${figImg}" x="22" y="24" width="72" height="104" preserveAspectRatio="xMidYMid meet"/>`
       : fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
       : PIPS[c.valor].map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
     cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="14" y="30">${c.valor}</text></svg>`;
@@ -1547,6 +1553,7 @@ const GUIA = {
   jugar: { txt: '¡Suman 15! Ahora tocá Jugar mano.', foco: ['#btnCap'] },
   descartar: { txt: 'Podés descartar cartas para cambiarlas por otras del mazo. Elegí una y tocá Descartar.', foco: ['#mano', '#btnDes'] },
   contadores: { txt: 'El número de cada botón es lo que te queda en esta ronda: Manos para jugar y Descartes.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
+  mazo: { txt: 'Tocá el mazo para ver tus juegos, su rango y las cartas que quedan.', foco: ['#pila'] },
   meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos. ¡Suerte!', foco: ['.marcador'], sig: 'Jugar' },
   t_ofertas: { txt: 'Comprá una mejora: tocala y después tocá Comprar.', foco: ['#ofertas'] },
   t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, aparece en Eliminar: tocala para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
@@ -1557,7 +1564,7 @@ const GUIA = {
   a_orden: { txt: 'Tus Monos se aplican de izquierda a derecha. Arrastralos para cambiar el orden.', foco: ['#monos'], sig: 'Entendido' },
   saltar: { txt: 'Podés Saltar esta ronda: no la jugás y te llevás este premio. Tocalo para verlo. Al Jefe no se lo puede saltar.', foco: ['#premio', '#saltar'], sig: 'Entendido' },
 };
-const SIG_GUIA = { a_mal: null, a_cons: null, a_mej: null, a_orden: null, intro: 'elegir', contadores: 'meta', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
+const SIG_GUIA = { a_mal: null, a_cons: null, a_mej: null, a_orden: null, intro: 'elegir', contadores: 'mazo', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
 function guiaEmpezar() { if (aj.tutorial || !run || !run.r) return; guia = { paso: 'intro' }; guiaPintar(); }
 function guiaTienda() { if (aj.tutoTienda) return; guia = { paso: 't_ofertas', tienda: true }; guiaPintar(); }
 // Explicaciones cortas la primera vez que aparece algo nuevo (una sola vez cada una).
@@ -1595,6 +1602,7 @@ function guiaPintar() {
       guia.sug.filter(id => !sel.has(id)).forEach(id => { const el = document.querySelector(`#mano .carta[data-id="${id}"]`); if (el) el.classList.add('pista'); });
     }
     if (guia.paso === 'jugar') $('btnCap').classList.add('pista');
+    if (guia.paso === 'mazo') $('pila').classList.add('pista');
     if (guia.paso === 'descartar') {
       if (!(r.descartes > 0 && r.mazo.length > 0)) { guia.paso = 'contadores'; }
       else if (!sel.size) {
@@ -1940,14 +1948,7 @@ $('hoja').addEventListener('keydown', e => {
 
 function menuPausa() {
   if (!run || ocupado || (pantalla === 'juego' && !run.r)) return;
-  const PALOS4 = ['oros', 'copas', 'espadas', 'bastos'];
-  const manito = (n, palo, mas) => { const w = 18, h = 26, paso = 12, W = w + paso * (n - 1) + (mas ? 12 : 0);
-    return `<svg class="manito" viewBox="0 0 ${W} ${h + 2}" width="${W * 1.25}" height="${(h + 2) * 1.25}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<g transform="translate(${i * paso} 1)"><rect width="${w}" height="${h}" rx="2.5" fill="#fffaf0" stroke="#6b5a45" stroke-width="1"/><svg x="3" y="7" width="12" height="12" viewBox="0 0 48 48">${SIMBOLO[palo || PALOS4[i % 4]]}</svg></g>`).join('')}${mas ? `<text x="${W - 5}" y="18" font-size="14" font-weight="700" fill="#6b5a45" text-anchor="middle">+</text>` : ''}</svg>`; };
-  const filas = Object.entries(Core.JUGADAS).map(([k, J], i) => {
-    const b = Core.base(run, k), l = b.lvl;
-    return `<button class="jug" data-tip="jug:${k}" aria-label="${J.nombre}, ${J.cartas} cartas, rango ${l + 1}">${manito(i + 2, null, k === 'escoba')}<span class="nv">${l ? 'R' + (l + 1) : ''}</span><span><b class="f">${b.fichas}</b> × <b class="m">${b.mult}</b></span></button>`;
-  }).join('') + `<button class="jug" data-tip="jug:palo" aria-label="Mismo palo">${manito(3, 'copas')}<span class="nv"></span><span><b class="f">+${Core.BONO_PALO.fichas}</b> · <b class="m">+${Core.BONO_PALO.mult}</b></span></button>`;
-  hoja(`<h2>Pausa</h2><div class="jugadas" role="list" aria-label="Jugadas">${filas}</div>
+  hoja(`<h2>Pausa</h2>
     <div class="lista"><button class="btn main" id="pSeguir">Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Salir</button></div></div>`, 'Pausa');
   $('pSeguir').onclick = cerrarHoja;
   $('pAjustes').onclick = () => { cerrarHoja(); ir('ajustes'); };
@@ -2019,6 +2020,25 @@ function finRonda() {
 /* ---------- Tienda ---------- */
 function abrirTienda() { ofertas = Core.entrarTienda(run); tiradas = 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); guiaTienda();
   if (ofertas.some(o => o.destacado)) setTimeout(() => Sonido.fx.brillo(), 350); }
+// Los juegos con su puntaje y su rango actual (se ven al tocar el mazo).
+function juegosHTML() {
+  const PALOS4 = ['oros', 'copas', 'espadas', 'bastos'];
+  const manito = (n, palo) => { const w = 18, h = 26, paso = 12, W = w + paso * (n - 1);
+    return `<svg class="manito" viewBox="0 0 ${W} ${h + 2}" width="${W * 1.15}" height="${(h + 2) * 1.15}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<g transform="translate(${i * paso} 1)"><rect width="${w}" height="${h}" rx="2.5" fill="#fffaf0" stroke="#6b5a45" stroke-width="1"/><svg x="3" y="7" width="12" height="12" viewBox="0 0 48 48">${SIMBOLO[palo || PALOS4[i % 4]]}</svg></g>`).join('')}</svg>`; };
+  return Object.entries(Core.JUGADAS).map(([k, J], i) => {
+    const b = Core.base(run, k), l = b.lvl + 1;
+    return `<button class="jug" data-tip="jug:${k}" aria-label="${J.nombre}, ${J.cartas} cartas, rango ${l}">${manito(i + 2)}<span><b class="f">${b.fichas}</b> × <b class="m">${b.mult}</b></span><span class="nv">Rango ${l}</span></button>`;
+  }).join('') + `<button class="jug" data-tip="jug:palo" aria-label="Mismo palo">${manito(3, 'copas')}<span><b class="f">+${Core.BONO_PALO.fichas}</b> · <b class="m">+${Core.BONO_PALO.mult}</b></span><span class="nv"></span></button>`;
+}
+// Mejoras permanentes unificadas: las repetidas se suman ("+1 Descarte" x2 = "+2 Descartes"). Los rangos ya se ven en Juegos.
+function permanentesHTML() {
+  const cuenta = new Map();
+  for (const x of run.permanentes || []) { if (x.ico === 'refran') continue; const c = cuenta.get(x.txt) || { ...x, n: 0 }; c.n++; cuenta.set(x.txt, c); }
+  const PL = { Mano: 'Manos', Descarte: 'Descartes', carta: 'cartas', lugar: 'lugares' };
+  const txt = ({ txt, n }) => n === 1 ? txt : /^[+−-]\d/.test(txt)
+    ? txt.replace(/([+−-])(\d+) (\S+)/g, (_, s, d, w) => `${s}${d * n} ${PL[w] || w}`) : `${txt} ×${n}`;
+  return [...cuenta.values()].map(x => `<span>${ico(OBJ_ICO[x.ico] || 'estampa')}${esc(txt(x))}</span>`).join('');
+}
 function verBaraja() {
   if (!run) return;
   const r = pantalla === 'juego' && run.r ? run.r : null, enMazo = r ? new Set(r.mazo.map(c => c.id)) : null;
@@ -2026,10 +2046,11 @@ function verBaraja() {
     const cs = run.baraja.filter(c => c.palo === palo).sort((a, b) => a.valor - b.valor);
     return `<div class="palo"><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[palo]}</svg><div class="cs">${cs.map(c => `<span class="bc ${palo} ${c.mejora || ''} ${enMazo && !enMazo.has(c.id) ? 'fuera' : ''}" aria-label="${esc(nombreCarta(c) + (c.mejora ? ', ' + c.mejora : ''))}">${c.valor}${c.mejora ? `<i class="${c.mejora}"></i>` : ''}</span>`).join('')}</div></div>`;
   }).join('');
-  const titulo = r ? `${r.mazo.length} cartas en el mazo` : `${run.baraja.length} cartas en tu baraja`;
-  const perm = (run.permanentes || []).length ? `<div class="perm">${run.permanentes.map(x => `<span>${ico(OBJ_ICO[x.ico] || 'estampa')}${esc(x.txt)}</span>`).join('')}</div>` : '';
-  hoja(`<div class="sub">${r ? 'En el mazo' : 'Tu baraja'}</div><h2 style="font-size:26px">${titulo}</h2>${perm}<div class="baraja">${filas}</div>
-    <small style="color:var(--tinta2)">${r ? 'Apagadas: ya están en tu mano o se jugaron. ' : ''}<span class="t-p">Dorada</span> · <span class="t-m">Marcada</span> · <span class="t-f">Bordada</span></small><div class="botones"><button class="btn main" id="bCerrar">Listo</button></div>`, titulo);
+  const n = r ? r.mazo.length : run.baraja.length, titulo = `${n} cartas${r ? ' restantes' : ''}`, perm = permanentesHTML();
+  hoja(`<h3 class="tit-m">Juegos</h3><div class="jugadas mazo" role="list" aria-label="Juegos">${juegosHTML()}</div>${perm ? `<div class="perm">${perm}</div>` : ''}
+    <h3 class="tit-m">${titulo}</h3><div class="baraja">${filas}</div>
+    <small style="color:var(--tinta2)"><span class="t-p">Dorada</span> · <span class="t-m">Marcada</span> · <span class="t-f">Bordada</span></small><div class="botones"><button class="btn main" id="bCerrar">Listo</button></div>`, 'Mazo');
+  if (guia && guia.paso === 'mazo') guia.paso = 'meta';
   $('bCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
   Sonido.fx.tocar();
 }
@@ -2052,7 +2073,8 @@ function pintarTienda() {
     return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''} ${o.destacado && !o.vendida ? 'destacado' : ''}">${dest}${x}<span class="precio">${plata(o.precio)}</span></div>`;
   };
   const idx = ofertas.map((o, i) => [o, i]);
-  $('ofertas').innerHTML = `<div class="estante monos">${idx.filter(([o]) => o.tipo === 'mono').map(([o, i]) => una(o, i)).join('')}</div><div class="estante">${idx.filter(([o]) => o.tipo !== 'mono').map(([o, i]) => una(o, i)).join('')}</div>`;
+  // Monos arriba, sueltos sobre el paño; mejoras abajo, en una bandeja propia: así se ve que no ocupan lugar de Mono.
+  $('ofertas').innerHTML = `<div class="seccion monos"><span class="rot">Monos</span><div class="estante monos">${idx.filter(([o]) => o.tipo === 'mono').map(([o, i]) => una(o, i)).join('')}</div></div><div class="seccion mejoras"><span class="rot">Mejoras</span><div class="estante">${idx.filter(([o]) => o.tipo !== 'mono').map(([o, i]) => una(o, i)).join('')}</div></div>`;
   let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
   // Sector Eliminar: tus Maldiciones con su precio, para que se vea cómo sacarlas (una por tienda).
@@ -2069,7 +2091,7 @@ function pintarTienda() {
   const jf = MAL(Core.caciqueDePlaza(run, run.plaza));
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
-  $('ofertas').style.setProperty('--th', `${70 + 80 * $('tuyos').children.length}px`);
+  $('ofertas').style.setProperty('--th', `${120 + 80 * $('tuyos').children.length}px`);
   $('renovar').innerHTML = `${ico('descartar')}Barajar ${plata(costo)}`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
