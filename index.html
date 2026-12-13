@@ -1561,13 +1561,19 @@ const IconosClasicos = (() => {
   // Un naipe centrado en (0,0), de 36 × 52. c: { palo, n, dorso, fig, rey, mejora, comodin, color, dibujo }
   function naipe(c = {}) {
     const w = 36, h = 52, x = -w / 2, y = -h / 2;
+    // Dorso: el mismo del mazo rojo del juego (borde papel y rayas en diagonal).
+    // Post MVP: el dorso del mazo que se está usando.
     if (c.dorso) {
-      // Dorso rojo, como el mazo rojo. (Post MVP: el del mazo que se está usando.)
-      const col = c.dorso === true ? '#9e2a22' : c.dorso;
-      return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="${col}" stroke="${T}" stroke-width="2.2"/>`
-        + `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="2.5" fill="none" stroke="#f3ead6" stroke-width="1.4" opacity=".85"/>`
-        + `<path d="M0 -13L8 0L0 13L-8 0Z" fill="#f3ead6" opacity=".9"/><path d="M0 -7L4 0L0 7L-4 0Z" fill="${col}"/>`
-        + `<circle cx="-9" cy="-17" r="1.6" fill="#f3ead6" opacity=".8"/><circle cx="9" cy="17" r="1.6" fill="#f3ead6" opacity=".8"/></g>`;
+      const col = c.dorso === true ? '#a83d35' : c.dorso, ix = x + 3, iy = y + 3, iw = w - 6, ih = h - 6;
+      let rayas = '';
+      for (let k = -ih; k < iw; k += 5) {
+        // recta x - ix - k = y - iy, recortada al rectángulo de adentro
+        const x1 = ix + Math.max(k, 0), y1 = iy + Math.max(-k, 0), L = Math.min(iw - Math.max(k, 0), ih - Math.max(-k, 0));
+        if (L > 0) rayas += `M${x1.toFixed(1)} ${y1.toFixed(1)}l${L.toFixed(1)} ${L.toFixed(1)}`;
+      }
+      return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="#fbf6ea" stroke="${T}" stroke-width="1.8"/>`
+        + `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="3" fill="${col}"/>`
+        + `<path d="${rayas}" stroke="#8f241d" stroke-width="2" opacity=".7"/></g>`;
     }
     const borde = c.mejora === 'dorada' ? '#d29a1f' : c.mejora === 'marcada' ? '#c23a2c' : c.mejora === 'bordada' ? '#2f63a6' : T;
     let s = `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="${PAPEL}" stroke="${borde}" stroke-width="${c.mejora ? 3.6 : 2.2}"/>`;
@@ -3297,7 +3303,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-13 20:33' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-13 20:40' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
