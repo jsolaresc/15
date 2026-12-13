@@ -805,10 +805,10 @@ function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
     const fig = FIG[c.valor];
     // Sota, caballo y rey: los dibujos de Joaquín (FIGURAS); si faltan, la silueta provisoria.
     const figImg = fig && FIGURAS[`${c.palo}-${FIGN[c.valor]}`];
-    const dentro = figImg ? `<image href="${figImg}" x="17" y="34" width="66" height="90" preserveAspectRatio="xMidYMid meet"/>`
+    const dentro = figImg ? `<image href="${figImg}" x="11" y="35" width="80" height="99" preserveAspectRatio="xMidYMax meet"/>`
       : fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
       : PIPS[c.valor].map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
-    cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="14" y="30">${c.valor}</text><text class="esq" x="14" y="30" transform="rotate(180 50 72.5)">${c.valor}</text></svg>`;
+    cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="14" y="30">${c.valor}</text></svg>`;
   } else if (!img) {
     cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}</svg><span class="n" aria-hidden="true">${c.valor}</span><svg class="pinta" viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[c.palo]}</svg>`;
   }
