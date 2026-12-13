@@ -22,9 +22,12 @@ const IconosClasicos = (() => {
         const x1 = ix + Math.max(k, 0), y1 = iy + Math.max(-k, 0), L = Math.min(iw - Math.max(k, 0), ih - Math.max(-k, 0));
         if (L > 0) rayas += `M${x1.toFixed(1)} ${y1.toFixed(1)}l${L.toFixed(1)} ${L.toFixed(1)}`;
       }
-      return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="#fbf6ea" stroke="${T}" stroke-width="1.8"/>`
-        + `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="3" fill="${col}"/>`
-        + `<path d="${rayas}" stroke="#8f241d" stroke-width="2" opacity=".7"/></g>`;
+      // Las rayas van primero y el borde papel encima (marco con agujero): así nunca se pasan del borde.
+      const rr = (X, Y, W, H, r) => `M${X + r} ${Y}H${X + W - r}a${r} ${r} 0 0 1 ${r} ${r}V${Y + H - r}a${r} ${r} 0 0 1 ${-r} ${r}H${X + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${Y + r}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+      return `<g><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="3" fill="${col}"/>`
+        + `<path d="${rayas}" stroke="#8f241d" stroke-width="2" opacity=".7"/>`
+        + `<path d="${rr(x, y, w, h, 4.5)}${rr(ix, iy, iw, ih, 3)}" fill="#fbf6ea" fill-rule="evenodd"/>`
+        + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="none" stroke="${T}" stroke-width="1.8"/></g>`;
     }
     const borde = c.mejora === 'dorada' ? '#d29a1f' : c.mejora === 'marcada' ? '#c23a2c' : c.mejora === 'bordada' ? '#2f63a6' : T;
     let s = `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="${PAPEL}" stroke="${borde}" stroke-width="${c.mejora ? 3.6 : 2.2}"/>`;
@@ -47,9 +50,13 @@ const IconosClasicos = (() => {
     return s + '</g>';
   }
   // Figura (sota, caballo o rey) con los dibujos de Joaquín; si no están, un busto simple.
-  function figura(f, palo = 'oros') {
-    const img = typeof FIGURAS !== 'undefined' && FIGURAS[`${palo}-${f}`];
-    if (img) return `<image href="${img}" x="-16" y="-23" width="32" height="46" preserveAspectRatio="xMidYMid meet"/>`;
+  // Caras genéricas de Joaquín (sin palo): figuras/gen-<nombre>.webp
+  const gen = n => typeof FIGURAS !== 'undefined' && FIGURAS[`gen-${n}`];
+  // Con palo: la figura entera del palo. Sin palo (lo que habla de "figuras" en general): la cara genérica.
+  function figura(f, palo) {
+    if (!palo && gen(f)) return `<image href="${gen(f)}" x="-15" y="-15" width="30" height="37" preserveAspectRatio="xMidYMax meet"/>`;
+    const img = typeof FIGURAS !== 'undefined' && FIGURAS[`${palo || 'oros'}-${f}`];
+    if (img) return `<image href="${img}" x="-17" y="-24.5" width="34" height="49" preserveAspectRatio="xMidYMax meet"/>`;
     return `<path d="M-12 20c0-10 5-15 12-15s12 5 12 15z" fill="#c23a2c" stroke="${T}" stroke-width="1.6"/><circle cx="0" cy="-3" r="7" fill="#f0cfad" stroke="${T}" stroke-width="1.6"/>`
       + (f === 'rey' ? `<path d="M-8 -9l-1-9 4.5 4 4.5-6 4.5 6 4.5-4-1 9z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.4" stroke-linejoin="round"/>` : `<path d="M-9 -8c1-6 5-9 9-9s8 3 9 9z" fill="#2f63a6" stroke="${T}" stroke-width="1.4"/>`);
   }
@@ -69,7 +76,7 @@ const IconosClasicos = (() => {
   // Mono chiquito (para los Monos que actúan sobre otros Monos).
   const monito = (x, y, s, banda = '#8a5cc0', cara = true) => en(x, y, s, 0,
     `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#f3ead6" stroke="${T}" stroke-width="2"/><path d="M-15 -14v-3a4 4 0 0 1 4-4h22a4 4 0 0 1 4 4v3z" fill="${banda}"/>`
-    + (cara ? `<circle cx="0" cy="3" r="9" fill="#8a5a2b" stroke="${T}" stroke-width="1.4"/><ellipse cx="0" cy="6" rx="6" ry="4.5" fill="#e3b48f"/><circle cx="-3" cy="1" r="1.4" fill="${T}"/><circle cx="3" cy="1" r="1.4" fill="${T}"/><circle cx="-9.5" cy="2" r="3" fill="#8a5a2b" stroke="${T}" stroke-width="1.2"/><circle cx="9.5" cy="2" r="3" fill="#8a5a2b" stroke="${T}" stroke-width="1.2"/>` : ''));
+    + (cara ? (gen('mono') ? `<image href="${gen('mono')}" x="-14.5" y="-13" width="29" height="33" preserveAspectRatio="xMidYMax meet"/>` : `<circle cx="0" cy="3" r="9" fill="#8a5a2b" stroke="${T}" stroke-width="1.4"/><ellipse cx="0" cy="6" rx="6" ry="4.5" fill="#e3b48f"/><circle cx="-3" cy="1" r="1.4" fill="${T}"/><circle cx="3" cy="1" r="1.4" fill="${T}"/><circle cx="-9.5" cy="2" r="3" fill="#8a5a2b" stroke="${T}" stroke-width="1.2"/><circle cx="9.5" cy="2" r="3" fill="#8a5a2b" stroke="${T}" stroke-width="1.2"/>` ) : ''));
   const moneda = (x, y, r = 9) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#d98a48" stroke="#7a4418" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r * .58}" fill="none" stroke="#7a4418" stroke-width="1.4"/></g>`;
   const prohibido = (x, y, r = 20) => prohib(x + 18, y + 24, 14);
   const prohib = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#fff" stroke-width="10" opacity=".9"/><path d="M${-r * .7} ${-r * .7}L${r * .7} ${r * .7}" stroke="#fff" stroke-width="10"/><circle r="${r}" fill="none" stroke="#e23b2e" stroke-width="5.5"/><path d="M${-r * .7} ${-r * .7}L${r * .7} ${r * .7}" stroke="#e23b2e" stroke-width="5.5"/></g>`;
@@ -106,14 +113,14 @@ const IconosClasicos = (() => {
     manollena: () => abanico(dorsos(4), { cy: 56, s: .92, abre: 14 }) + mano(50, 86, .9) + valor('+1', 'm'),
     equilibrista: () => abanico(['oros', 'copas', 'espadas', 'bastos'].map(p => ({ palo: p })), { s: .95 }) + valor('×3', 'x'),
     abuelo: () => anteojos(50, C, 1.15) + valor('+1', 'n'),
-    patron: () => abanico([{ fig: 'sota', palo: 'oros' }, { fig: 'caballo', palo: 'copas' }, { fig: 'rey', palo: 'espadas' }]) + valor('+15', 'f'),
-    caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: 'caballo', palo: 'bastos' })) + valor('+4', 'm'),
+    patron: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('+15', 'f'),
+    caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: 'caballo' })) + valor('+4', 'm'),
     gloton: () => jugada('escoba') + valor('+1', 'm', { x: 44 }) + `<path d="M70 132v-20M62 119l8-8 8 8" fill="none" stroke="#2f8a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
     sietebello: () => en(50, C, 1.35, 0, naipe({ palo: 'oros', n: 7 })) + valor('×2', 'x'),
     dona: () => jugada('pareja') + valor('×3', 'x'),
-    corte: () => abanico([{ fig: 'sota', palo: 'copas' }, { fig: 'caballo', palo: 'oros' }, { fig: 'rey', palo: 'bastos' }]) + valor('= 5', 'n'),
-    rey: () => en(50, C, 1.35, 0, naipe({ fig: 'rey', palo: 'oros' })) + valor('×2', 'x'),
-    sota: () => abanico([{ fig: 'sota', palo: 'bastos' }, { fig: 'sota', palo: 'espadas' }, { fig: 'sota', palo: 'copas' }]) + valor('+1', 'n'),
+    corte: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('= 5', 'n'),
+    rey: () => en(50, C, 1.35, 0, naipe({ fig: 'rey' })) + valor('×2', 'x'),
+    sota: () => abanico([{ fig: 'sota' }, { fig: 'sota' }, { fig: 'sota' }]) + valor('+1', 'n'),
     margen: () => abanico([{ n: 14 }, { n: 16 }]) + valor('= 15', 'n'),
     padrino: () => monito(28, C, .85) + flecha(44, C, 56, C) + monito(72, C, .85, '#4a7fc1') + valor('×2', 'n'),
     imitador: () => monito(28, C, .85) + flecha(44, C, 56, C) + en(72, C, .85, 0, `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#f3ead6" stroke="${T}" stroke-width="2" stroke-dasharray="4 3"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="${T}" style="font-family:var(--num)">?</text>`) + valor('=', 'n'),
@@ -127,7 +134,7 @@ const IconosClasicos = (() => {
     buscavidas: () => monito(42, C, .95) + moneda(66, C + 14, 10) + valor('+2', 'm'),
     bandoneonista: () => en(50, C, 1, 0, `<rect x="-36" y="-18" width="13" height="36" rx="3" fill="#2a1d14" stroke="${T}" stroke-width="2"/><rect x="23" y="-18" width="13" height="36" rx="3" fill="#2a1d14" stroke="${T}" stroke-width="2"/><path d="M-23 -16L-15 -12L-7 -16L1 -12L9 -16L17 -12L23 -16V16L17 12L9 16L1 12L-7 16L-15 12L-23 16Z" fill="#c23a2c" stroke="${T}" stroke-width="2" stroke-linejoin="round"/><path d="M-15 -12V12M-7 -16V16M1 -12V12M9 -16V16M17 -12V12" stroke="${T}" stroke-width="1.2" opacity=".6"/><g fill="#f3ead6"><circle cx="-29.5" cy="-8" r="2"/><circle cx="-29.5" cy="0" r="2"/><circle cx="-29.5" cy="8" r="2"/><circle cx="29.5" cy="-8" r="2"/><circle cx="29.5" cy="0" r="2"/><circle cx="29.5" cy="8" r="2"/></g>`) + valor('+10', 'm'),
     abuela: () => abanico([{ n: 3 }, { n: 5 }, { n: 7 }]) + valor('+15', 'f'),
-    elmono: () => en(50, C, 1.25, 0, `<circle cx="-17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="-17" cy="0" r="4" fill="#e3b48f"/><circle cx="17" cy="0" r="4" fill="#e3b48f"/><circle cx="0" cy="0" r="18" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><path d="M-12 4c0-8 5-10 12-10s12 2 12 10c0 8-6 12-12 12s-12-4-12-12z" fill="#e3b48f"/><circle cx="-6" cy="-5" r="2.4" fill="${T}"/><circle cx="6" cy="-5" r="2.4" fill="${T}"/><path d="M-5 8q5 4 10 0" stroke="${T}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-12 -20l4-4 4 3 4-5 4 5 4-3 4 4-2 4h-20z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.5"/>`) + valor('×4', 'x'),
+    elmono: () => (gen('monorey') ? `<image href="${gen('monorey')}" x="18" y="14" width="64" height="76" preserveAspectRatio="xMidYMax meet"/>` + valor('×4', 'x') : en(50, C, 1.25, 0, `<circle cx="-17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="-17" cy="0" r="4" fill="#e3b48f"/><circle cx="17" cy="0" r="4" fill="#e3b48f"/><circle cx="0" cy="0" r="18" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><path d="M-12 4c0-8 5-10 12-10s12 2 12 10c0 8-6 12-12 12s-12-4-12-12z" fill="#e3b48f"/><circle cx="-6" cy="-5" r="2.4" fill="${T}"/><circle cx="6" cy="-5" r="2.4" fill="${T}"/><path d="M-5 8q5 4 10 0" stroke="${T}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-12 -20l4-4 4 3 4-5 4 5 4-3 4 4-2 4h-20z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.5"/>`) + valor('×4', 'x')),
     seissiete: () => abanico([{ n: 6 }, { n: 7 }]) + valor('= 15', 'n'),
   };
   function mono(m) {
@@ -154,11 +161,11 @@ const IconosClasicos = (() => {
     malojo: () => en(50, CM, 1, 0, `<ellipse rx="34" ry="20" fill="#fff" stroke="${T}" stroke-width="2.4"/><circle r="15" fill="#2f63a6"/><circle r="9" fill="#9fd0ff"/><circle r="5" fill="${T}"/><circle cx="-3" cy="-4" r="2.4" fill="#fff"/>`) + vm('−1'),
     mojada: () => en(50, CM, 1.3, 0, naipe({ n: 7 })) + gota(28, CM - 26, 1.1) + gota(74, CM - 10, .9) + gota(32, CM + 28, .8) + prohibido(50, CM, 22),
     inflacion: () => en(38, CM - 4, 1, -10, naipe({ n: 15, color: '#9a948a' })) + en(62, CM + 4, 1.05, 8, naipe({ n: 10, color: '#c23a2c' })) + vm('= 10'),
-    ladron: () => monito(50, CM + 2, 1.15, '#8a5cc0', true) + en(50, CM + 3, 1.15, 0, `<path d="M-14 -4c5-4 10-3 14 0 4-3 9-4 14 0l-2 6c-4 3-8 2-12-1-4 3-8 4-12 1z" fill="${T}"/><circle cx="-6" cy="-1" r="1.8" fill="#fff"/><circle cx="6" cy="-1" r="1.8" fill="#fff"/>`) + vm('?'),
+    ladron: () => monito(50, CM + 2, 1.15, '#8a5cc0', true) + en(50, CM + 9, 1.15, 0, `<path d="M-14 -4c5-4 10-3 14 0 4-3 9-4 14 0l-2 6c-4 3-8 2-12-1-4 3-8 4-12 1z" fill="${T}"/><circle cx="-6" cy="-1" r="1.8" fill="#fff"/><circle cx="6" cy="-1" r="1.8" fill="#fff"/>`) + vm('?'),
     tormenta: () => nube(50, CM - 18, 1.3, '#8a96a3') + rayo(46, CM + 12, 1) + en(76, CM + 22, .55, 30, naipe({ dorso: true })),
     fiscal: () => en(50, CM, 1, 0, `<path d="M-20 -28h30l10 10v46h-40z" fill="#f3ead6" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 -28v10h10" fill="none" stroke="${T}" stroke-width="2"/><path d="M-13 -14h18M-13 -6h26M-13 2h26M-13 10h14" stroke="#9a948a" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="17" r="9" fill="#c23a2c" stroke="#6b1a12" stroke-width="2"/>`) + vm('1ª = 0'),
     avaro: () => en(50, CM, 1.3, 0, naipe({ mejora: 'dorada', palo: 'oros' })) + prohibido(50, CM, 24),
-    viuda: () => en(50, CM, 1.3, 0, naipe({ fig: 'rey', palo: 'copas' })) + en(50, CM, 1.15, 0, `<path d="M-18 -26h36v30l-6-4-6 5-6-5-6 5-6-5-6 4z" fill="#111" opacity=".55"/>`) + prohibido(50, CM, 24),
+    viuda: () => en(50, CM, 1.3, 0, naipe({ fig: 'rey' })) + en(50, CM, 1.15, 0, `<path d="M-18 -26h36v30l-6-4-6 5-6-5-6 5-6-5-6 4z" fill="#111" opacity=".55"/>`) + prohibido(50, CM, 24),
     comisario: () => jugada('cuaterna', { cy: CM }) + vm('máx'),
     contrabandista: () => en(50, CM, 1.15, -14, naipe({ dorso: true })) + moneda(70, CM + 18, 11) + vm('−1', '#f0a36a'),
     skibidi: () => abanico(dorsos(3), { cy: CM }) + en(50, CM + 4, 1, 0, `<path d="M0 0a4 4 0 0 1 8 0 8 8 0 0 1-16 0 12 12 0 0 1 24 0 16 16 0 0 1-32 0" fill="none" stroke="#c06bff" stroke-width="4" stroke-linecap="round"/>`),
