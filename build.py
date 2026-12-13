@@ -43,6 +43,9 @@ ui = ui.replace('/*MARCO*/', ':root{' + ''.join(f'--m-{f.stem}:url({datauri(f)})
 import datetime
 analitica = (raiz / 'src/analitica.js').read_text(encoding='utf-8').replace('VERSION_BUILD', datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
 ui = ui.replace('/*ANALITICA*/', analitica)
+# Figuras (sota, caballo, rey) por palo: figuras/<palo>-<figura>.webp, dibujos de Joaquín.
+figuras = {f.stem: f'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((raiz / 'figuras').glob('*.webp'))}
+ui = ui.replace('/*FIGURAS*/', 'const FIGURAS = ' + json.dumps(figuras) + ';')
 html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*ICONOS*/', iconos).replace('/*CORE*/', core)
 (raiz / 'index.html').write_text(html, encoding='utf-8')
 print(f'index.html listo ({len(arte_figma)} archivos de arte propio)')

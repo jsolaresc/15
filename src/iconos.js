@@ -13,7 +13,8 @@ const IconosClasicos = (() => {
   function naipe(c = {}) {
     const w = 36, h = 52, x = -w / 2, y = -h / 2;
     if (c.dorso) {
-      const col = c.dorso === true ? '#2a4f8f' : c.dorso;
+      // Dorso rojo, como el mazo rojo. (Post MVP: el del mazo que se está usando.)
+      const col = c.dorso === true ? '#9e2a22' : c.dorso;
       return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="${col}" stroke="${T}" stroke-width="2.2"/>`
         + `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="2.5" fill="none" stroke="#f3ead6" stroke-width="1.4" opacity=".85"/>`
         + `<path d="M0 -13L8 0L0 13L-8 0Z" fill="#f3ead6" opacity=".9"/><path d="M0 -7L4 0L0 7L-4 0Z" fill="${col}"/>`
@@ -23,28 +24,28 @@ const IconosClasicos = (() => {
     let s = `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4.5" fill="${PAPEL}" stroke="${borde}" stroke-width="${c.mejora ? 3.6 : 2.2}"/>`;
     if (c.mejora) s += `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="2.5" fill="none" stroke="${borde}" stroke-width="1.2" opacity=".6"/>`;
     // En abanico el palo y el número van en la esquina, como en la mano: así se ven aunque se tapen.
+    if (c.fig) return s + figura(c.fig, c.palo) + '</g>';
     if (c.esquina) {
       if (c.n != null) s += `<text x="${x + 3.5}" y="${y + 15}" font-size="${String(c.n).length > 1 ? 13 : 16}" font-weight="800" fill="${c.color || T}" style="font-family:var(--num)" letter-spacing="-1">${c.n}</text>`;
-      if (c.palo) s += `<svg x="${x + 2}" y="${y + (c.n != null ? 16 : 3)}" width="15" height="15" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
-      if (c.palo && c.n == null) s += `<svg x="-8" y="-4" width="20" height="20" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
-      if (c.fig || c.rey) s += figura(c.rey);
+      // Un solo palo por carta: la de adelante lo lleva al centro, las de atrás arriba a la izquierda (lo que se ve).
+      if (c.palo && c.n != null) s += `<svg x="${x + 2}" y="${y + 16}" width="15" height="15" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
+      else if (c.palo && c.frente) s += `<svg x="-12" y="-12" width="24" height="24" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
+      else if (c.palo) s += `<svg x="${x + 1}" y="${y + 3}" width="18" height="18" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
       return s + (c.dibujo || '') + '</g>';
     }
     if (c.palo && c.n == null) s += `<svg x="-14" y="-14" width="28" height="28" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
     if (c.palo && c.n != null) s += `<text x="${x + 4}" y="${y + 13}" font-size="12" font-weight="800" fill="${T}" style="font-family:var(--num)">${c.n}</text><svg x="-11" y="-6" width="22" height="22" viewBox="0 0 48 48">${SIMBOLO[c.palo]}</svg>`;
     if (!c.palo && c.n != null) s += `<text x="0" y="${String(c.n).length > 1 ? 9 : 10}" text-anchor="middle" font-size="${String(c.n).length > 1 ? 22 : 28}" font-weight="800" fill="${c.color || T}" style="font-family:var(--num)" letter-spacing="-1">${c.n}</text>`;
-    if (c.fig || c.rey) s += figura(c.rey);
     if (c.comodin) s += `<path d="M0 -16l4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L0 5.6l-8.4 4.4 1.6-9.4-6.8-6.6 9.4-1.4z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.6" stroke-linejoin="round"/>`;
     if (c.dibujo) s += c.dibujo;
     return s + '</g>';
   }
-  // Busto de figura (sota, caballo o rey): cabeza, capa y sombrero o corona.
-  function figura(rey) {
-    return `<path d="M-12 20c0-10 5-15 12-15s12 5 12 15z" fill="#c23a2c" stroke="${T}" stroke-width="1.6"/>`
-      + `<path d="M-3 6l3 6 3-6" fill="none" stroke="#e8b33a" stroke-width="2"/>`
-      + `<circle cx="0" cy="-3" r="7" fill="#f0cfad" stroke="${T}" stroke-width="1.6"/>`
-      + (rey ? `<path d="M-8 -9l-1-9 4.5 4 4.5-6 4.5 6 4.5-4-1 9z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.4" stroke-linejoin="round"/>`
-        : `<path d="M-9 -8c1-6 5-9 9-9s8 3 9 9z" fill="#2f63a6" stroke="${T}" stroke-width="1.4"/><path d="M5 -14c4-3 8-4 11-3-3 2-6 4-10 5z" fill="#f3ead6" stroke="${T}" stroke-width="1"/>`);
+  // Figura (sota, caballo o rey) con los dibujos de Joaquín; si no están, un busto simple.
+  function figura(f, palo = 'oros') {
+    const img = typeof FIGURAS !== 'undefined' && FIGURAS[`${palo}-${f}`];
+    if (img) return `<image href="${img}" x="-16" y="-23" width="32" height="46" preserveAspectRatio="xMidYMid meet"/>`;
+    return `<path d="M-12 20c0-10 5-15 12-15s12 5 12 15z" fill="#c23a2c" stroke="${T}" stroke-width="1.6"/><circle cx="0" cy="-3" r="7" fill="#f0cfad" stroke="${T}" stroke-width="1.6"/>`
+      + (f === 'rey' ? `<path d="M-8 -9l-1-9 4.5 4 4.5-6 4.5 6 4.5-4-1 9z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.4" stroke-linejoin="round"/>` : `<path d="M-9 -8c1-6 5-9 9-9s8 3 9 9z" fill="#2f63a6" stroke="${T}" stroke-width="1.4"/>`);
   }
   // Coloca algo en (x, y) con escala y giro.
   const en = (x, y, s, rot, cont) => `<g transform="translate(${x} ${y}) rotate(${rot || 0}) scale(${s})">${cont}</g>`;
@@ -55,7 +56,7 @@ const IconosClasicos = (() => {
     const paso = abre ?? ({ 1: 0, 2: 17, 3: 15, 4: 13, 5: 11 }[n] || 10), R = 58 * s;
     return cartas.map((c, i) => {
       const a = (i - (n - 1) / 2) * paso;
-      return `<g transform="translate(${cx} ${cy + R}) rotate(${a}) translate(0 ${-R}) scale(${s})">${naipe(n > 1 && !c.dorso ? { esquina: true, ...c } : c)}</g>`;
+      return `<g transform="translate(${cx} ${cy + R}) rotate(${a}) translate(0 ${-R}) scale(${s})">${naipe(n > 1 && !c.dorso ? { esquina: true, frente: i === n - 1, ...c } : c)}</g>`;
     }).join('');
   }
   const dorsos = n => Array.from({ length: n }, () => ({ dorso: true }));
@@ -85,8 +86,8 @@ const IconosClasicos = (() => {
   const JUG_N = { pareja: 2, terna: 3, cuaterna: 4, escoba: 5 };
   const signo = (t, v) => t === 'f' || t === 'm' ? `+${fmt(v)}` : `×${fmt(v)}`;
   const tVal = t => t === 'xc' ? 'x' : t;
-  // Abanico de dorsos de una jugada; la Escoba lleva un "+" (5 o más cartas).
-  const jugada = (j, o = {}) => abanico(dorsos(JUG_N[j]), o) + (j === 'escoba' ? `<g transform="translate(${(o.cx || 50) + 31} ${(o.cy || 64) - 30})"><circle r="8" fill="#f3ead6" stroke="${T}" stroke-width="2"/><path d="M-4 0h8M0 -4v8" stroke="${T}" stroke-width="2.6" stroke-linecap="round"/></g>` : '');
+  // Abanico de dorsos de una jugada (la Escoba, 5 cartas).
+  const jugada = (j, o = {}) => abanico(dorsos(JUG_N[j]), o);
 
   // ---------- Monos ----------
   const C = 66; // centro del dibujo en los Monos (debajo de la banda de rareza)
@@ -99,14 +100,14 @@ const IconosClasicos = (() => {
     manollena: () => abanico(dorsos(4), { cy: 56, s: .92, abre: 14 }) + mano(50, 86, .9) + valor('+1', 'm'),
     equilibrista: () => abanico(['oros', 'copas', 'espadas', 'bastos'].map(p => ({ palo: p })), { s: .95 }) + valor('×3', 'x'),
     abuelo: () => anteojos(50, C, 1.15) + valor('+1', 'n'),
-    patron: () => en(50, C, 1.35, 0, naipe({ fig: true })) + valor('+15', 'f'),
-    caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: true })) + valor('+4', 'm'),
+    patron: () => abanico([{ fig: 'sota', palo: 'oros' }, { fig: 'caballo', palo: 'copas' }, { fig: 'rey', palo: 'espadas' }]) + valor('+15', 'f'),
+    caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: 'caballo', palo: 'bastos' })) + valor('+4', 'm'),
     gloton: () => jugada('escoba') + valor('+1', 'm', { x: 44 }) + `<path d="M70 132v-20M62 119l8-8 8 8" fill="none" stroke="#2f8a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
     sietebello: () => en(50, C, 1.35, 0, naipe({ palo: 'oros', n: 7 })) + valor('×2', 'x'),
     dona: () => jugada('pareja') + valor('×3', 'x'),
-    corte: () => en(50, C, 1.35, 0, naipe({ fig: true })) + valor('= 5', 'n'),
-    rey: () => en(50, C, 1.35, 0, naipe({ rey: true })) + valor('×2', 'x'),
-    sota: () => abanico([{ fig: true }, { fig: true }, { fig: true }]) + valor('+1', 'n'),
+    corte: () => abanico([{ fig: 'sota', palo: 'copas' }, { fig: 'caballo', palo: 'oros' }, { fig: 'rey', palo: 'bastos' }]) + valor('= 5', 'n'),
+    rey: () => en(50, C, 1.35, 0, naipe({ fig: 'rey', palo: 'oros' })) + valor('×2', 'x'),
+    sota: () => abanico([{ fig: 'sota', palo: 'bastos' }, { fig: 'sota', palo: 'espadas' }, { fig: 'sota', palo: 'copas' }]) + valor('+1', 'n'),
     margen: () => abanico([{ n: 14 }, { n: 16 }]) + valor('= 15', 'n'),
     padrino: () => monito(28, C, .85) + flecha(44, C, 56, C) + monito(72, C, .85, '#4a7fc1') + valor('×2', 'n'),
     imitador: () => monito(28, C, .85) + flecha(44, C, 56, C) + en(72, C, .85, 0, `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#f3ead6" stroke="${T}" stroke-width="2" stroke-dasharray="4 3"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="${T}" style="font-family:var(--num)">?</text>`) + valor('=', 'n'),
@@ -151,7 +152,7 @@ const IconosClasicos = (() => {
     tormenta: () => nube(50, CM - 18, 1.3, '#8a96a3') + rayo(46, CM + 12, 1) + en(76, CM + 22, .55, 30, naipe({ dorso: true })),
     fiscal: () => en(50, CM, 1, 0, `<path d="M-20 -28h30l10 10v46h-40z" fill="#f3ead6" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 -28v10h10" fill="none" stroke="${T}" stroke-width="2"/><path d="M-13 -14h18M-13 -6h26M-13 2h26M-13 10h14" stroke="#9a948a" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="17" r="9" fill="#c23a2c" stroke="#6b1a12" stroke-width="2"/>`) + vm('1ª = 0'),
     avaro: () => en(50, CM, 1.3, 0, naipe({ mejora: 'dorada', palo: 'oros' })) + prohibido(50, CM, 24),
-    viuda: () => en(50, CM, 1.3, 0, naipe({ rey: true })) + en(50, CM, 1.15, 0, `<path d="M-18 -26h36v30l-6-4-6 5-6-5-6 5-6-5-6 4z" fill="#111" opacity=".55"/>`) + prohibido(50, CM, 24),
+    viuda: () => en(50, CM, 1.3, 0, naipe({ fig: 'rey', palo: 'copas' })) + en(50, CM, 1.15, 0, `<path d="M-18 -26h36v30l-6-4-6 5-6-5-6 5-6-5-6 4z" fill="#111" opacity=".55"/>`) + prohibido(50, CM, 24),
     comisario: () => jugada('cuaterna', { cy: CM }) + vm('máx'),
     contrabandista: () => en(50, CM, 1.15, -14, naipe({ dorso: true })) + moneda(70, CM + 18, 11) + vm('−1', '#f0a36a'),
     skibidi: () => abanico(dorsos(3), { cy: CM }) + en(50, CM + 4, 1, 0, `<path d="M0 0a4 4 0 0 1 8 0 8 8 0 0 1-16 0 12 12 0 0 1 24 0 16 16 0 0 1-32 0" fill="none" stroke="#c06bff" stroke-width="4" stroke-linecap="round"/>`),

@@ -700,6 +700,7 @@ const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
 /* ---------- Arte reemplazable (carpeta arte/, ver arte/LEEME.md) ---------- */
 /*ARTE_FIGMA*/
+/*FIGURAS*/
 const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWith('-' + k)); return hit ? ARTE[hit] : null; };
 const fondo = u => u ? ` style="background-image:url('${u}')"` : '';
@@ -789,6 +790,7 @@ const FIG = {
   9: '<path d="M30 122l5-36c-3-16 5-34 22-38l7-9 3 11c8 6 11 17 6 24l-9-2c-5 10-3 30 2 50Z"/><circle cx="62" cy="58" r="1.8"/>',
   10: '<circle cx="50" cy="60" r="9"/><path d="M33 122C33 94 40 74 50 74S67 94 67 122Z"/><path d="M39 49l2-11 5 6 4-8 4 8 5-6 2 11Z"/>',
 };
+const FIGN = { 8: 'sota', 9: 'caballo', 10: 'rey' };
 const nombreCarta = c => Core.nombreCarta(c);
 // Lo que da cada mejora, con el color de lo que suma: azul fichas, rojo mult, dorado monedas.
 const MEJ_MARCA = { dorada: '+2', marcada: '+4', bordada: '+30' };
@@ -801,7 +803,10 @@ function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
   let cuerpo = '';
   if (!img && reales) {
     const fig = FIG[c.valor];
-    const dentro = fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
+    // Sota, caballo y rey: los dibujos de Joaquín (FIGURAS); si faltan, la silueta provisoria.
+    const figImg = fig && FIGURAS[`${c.palo}-${FIGN[c.valor]}`];
+    const dentro = figImg ? `<image href="${figImg}" x="17" y="34" width="66" height="90" preserveAspectRatio="xMidYMid meet"/>`
+      : fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
       : PIPS[c.valor].map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
     cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="14" y="30">${c.valor}</text><text class="esq" x="14" y="30" transform="rotate(180 50 72.5)">${c.valor}</text></svg>`;
   } else if (!img) {
