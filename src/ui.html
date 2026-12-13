@@ -234,7 +234,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .barrita i{display:block;height:100%;width:0;background:var(--ocre);transition:width .35s}
 .plata{font:800 24px/1 var(--num);color:var(--papel);white-space:nowrap;display:flex;align-items:center}
 .izq{grid-area:izq;display:flex;flex-direction:column;gap:6px;min-height:0}
-.extras{display:flex;align-items:center;gap:10px;--mw:clamp(36px,11.5vw,52px)}
+.extras{display:flex;align-items:center;gap:10px;--mw:min(clamp(36px,11.5vw,52px),var(--mwj,999px))}
 .slots{display:flex;gap:5px;align-items:center}
 .cuenta{font:700 15px var(--cond);color:var(--apagado);letter-spacing:.03em}
 .cuenta.lleno{color:var(--ocre)}
@@ -433,7 +433,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .bc i{position:absolute;left:-1px;top:-3px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 .bc i.dorada{background:var(--dorado2)}.bc i.marcada{background:var(--mult)}.bc i.bordada{background:var(--fichas)}
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
-.ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - 150px) / 2 * .69 - 10px),104px)}
+.ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - var(--th,150px)) / 2 * .69 - 10px),104px)}
 .ofertas .estante{display:flex;justify-content:center;gap:clamp(8px,3cqw,16px)}
 .ofertas .estante.monos{padding-bottom:clamp(12px,3cqh,24px);border-bottom:1px solid #f3ead61f}
 .oferta .carta{width:var(--mw)}
@@ -449,7 +449,17 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .oferta.vendida .mini,.oferta.vendida .carta{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
 .oferta.caro .precio{color:#ffffff59}
-.tuyos{display:flex;align-items:center;gap:8px;justify-content:center;align-self:center;--mw:min(clamp(36px,6vh,64px),calc((100vw - 40px - (var(--n,5) - 1) * 6px) / var(--n,5)));gap:6px;max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#00000030}
+/* Lo tuyo en la tienda: arriba tus Monos; abajo tus consumibles y el sector Eliminar con tus Maldiciones.
+   Cada fila calcula su tamaño con la cantidad de cartas (--n), así nunca se sale de la pantalla. */
+.tuyos{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:stretch;max-width:100%;box-sizing:border-box}
+.tuyos .fila-t{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;background:#00000030;--mw:min(clamp(36px,6.4vh,62px),calc((100cqw - 20px - (var(--n,5) - 1) * 6px) / var(--n,5)))}
+.tuyos .fila-b{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;--mw:min(clamp(36px,6.4vh,62px),calc((100cqw - 28px - var(--extra,0px) - (var(--n,5) - 1) * 6px) / var(--n,5)))}
+.tuyos .fila-b .fila-t{--mw:inherit}
+.eliminar{background:#5a1a1466!important;box-shadow:inset 0 0 0 1.5px #e05a4a55}
+.eliminar .et{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:58px;font:700 13px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;color:#ffb3a5;text-align:center}
+.eliminar .et b{display:flex;align-items:center;gap:1px;font:800 17px/1 var(--num);color:var(--papel)}.eliminar .et b svg{width:16px;height:16px}
+.eliminar.usada .et{opacity:.45}
+.eliminar.usada .mini{filter:saturate(.6)}
 #tienda .pie .btn{min-width:0;flex:1;max-width:240px}
 #tienda .pie{align-items:center}#tienda .pie .baraja-b{flex:none;width:40px;height:54px;margin-right:6px}
 @media (orientation:landscape) and (max-height:600px){
@@ -690,6 +700,7 @@ const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
 /* ---------- Arte reemplazable (carpeta arte/, ver arte/LEEME.md) ---------- */
 /*ARTE_FIGMA*/
+/*FIGURAS*/
 const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWith('-' + k)); return hit ? ARTE[hit] : null; };
 const fondo = u => u ? ` style="background-image:url('${u}')"` : '';
@@ -698,6 +709,7 @@ const MONEDA = arte('moneda') ? `<img class="moneda" src="${arte('moneda')}" alt
 const plata = n => `${MONEDA}${n}`;
 
 /*ARTE*/
+/*ICONOS*/
 
 /* ---------- Guardado local ---------- */
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
@@ -778,6 +790,7 @@ const FIG = {
   9: '<path d="M30 122l5-36c-3-16 5-34 22-38l7-9 3 11c8 6 11 17 6 24l-9-2c-5 10-3 30 2 50Z"/><circle cx="62" cy="58" r="1.8"/>',
   10: '<circle cx="50" cy="60" r="9"/><path d="M33 122C33 94 40 74 50 74S67 94 67 122Z"/><path d="M39 49l2-11 5 6 4-8 4 8 5-6 2 11Z"/>',
 };
+const FIGN = { 8: 'sota', 9: 'caballo', 10: 'rey' };
 const nombreCarta = c => Core.nombreCarta(c);
 // Lo que da cada mejora, con el color de lo que suma: azul fichas, rojo mult, dorado monedas.
 const MEJ_MARCA = { dorada: '+2', marcada: '+4', bordada: '+30' };
@@ -790,7 +803,10 @@ function naipe(c, { oculta = false, sel = false, tag = 'button' } = {}) {
   let cuerpo = '';
   if (!img && reales) {
     const fig = FIG[c.valor];
-    const dentro = fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
+    // Sota, caballo y rey: los dibujos de Joaquín (FIGURAS); si faltan, la silueta provisoria.
+    const figImg = fig && FIGURAS[`${c.palo}-${FIGN[c.valor]}`];
+    const dentro = figImg ? `<image href="${figImg}" x="17" y="34" width="66" height="90" preserveAspectRatio="xMidYMid meet"/>`
+      : fig ? `<g class="fig">${fig}</g>${pip(c.palo, c.valor === 9 ? 36 : 66, c.valor === 9 ? 104 : 98, 22)}`
       : PIPS[c.valor].map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
     cuerpo = `<svg class="dib" viewBox="0 0 100 145" aria-hidden="true">${marco(c.palo)}${dentro}<text class="esq" x="14" y="30">${c.valor}</text><text class="esq" x="14" y="30" transform="rotate(180 50 72.5)">${c.valor}</text></svg>`;
   } else if (!img) {
@@ -896,14 +912,16 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '', canda
   const l = label ? ` aria-label="${esc(label)}"` : '';
   if (tipo === 'vacio') return `<span class="mini vacio" aria-hidden="true"></span>`;
   if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">${candado ? ico('candado') : '?'}</span></${tag}>`;
-  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}<span class="banda r-${RAREZA[x.rareza]}"></span>${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : x.id === 'seissiete' ? '<span class="fam" aria-hidden="true"><span class="n" style="font-size:46cqw">67</span></span>' : x.fam ? glifoFam(x.fam) : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
-  if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}>${a ? '' : USAR_DIBUJOS && DIB[x.id] ? dibujoDe('mal', x.id, ICO_MAL[x.id]) : ICO_MAL[x.id] ? ico(ICO_MAL[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
+  // Estilo Clásico: dibujo con lo que hace; Sencillo: los íconos de línea.
+  const clasico = aj.cartas === 'simples' || !['mono', 'mal', 'cons', 'obj', 'prom'].includes(tipo) ? '' : IconosClasicos.dibujar(tipo, x);
+  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}<span class="banda r-${RAREZA[x.rareza]}"></span>${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : clasico ? clasico : x.id === 'seissiete' ? '<span class="fam" aria-hidden="true"><span class="n" style="font-size:46cqw">67</span></span>' : x.fam ? glifoFam(x.fam) : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
+  if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}>${a ? '' : clasico ? clasico : USAR_DIBUJOS && DIB[x.id] ? dibujoDe('mal', x.id, ICO_MAL[x.id]) : ICO_MAL[x.id] ? ico(ICO_MAL[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mazo') { const a = arte('mazo-' + x.id); return `<${tag} class="mini dorso ${a ? 'img' : ''}"${t}${l} style="--dorso:${x.color};--dorso-img:url('${a || ''}')" ${extra}></${tag}>`; }
   const a = arte((tipo === 'prom' ? 'premio-' : 'objeto-') + x.id);
   // Subir una jugada no tiene nombre: la carta dice +1 y cuántas cartas lleva la jugada.
   const cuerpo = x.id === 'refran' && x.jugada ? `<span class="mas1">+${x.n || 1}</span><span class="cuantas">${Core.JUGADAS[x.jugada].cartas}</span>`
     : x.id === 'bolsa' && x.n ? `<span class="mas1" style="top:40%">${x.n}</span>${ico('bolsa')}` : ico(OBJ_ICO[x.id] || 'estampa');
-  return `<${tag} class="mini ${tipo} ${x.id === 'bolsa' && x.n ? 'bolsa' : ''} ${a ? 'conarte' : ''}"${t}${l}${fondo(a)} ${extra}>${cuerpo}</${tag}>`;
+  return `<${tag} class="mini ${tipo} ${x.id === 'bolsa' && x.n && !clasico ? 'bolsa' : ''} ${a ? 'conarte' : ''} ${clasico ? 'clasico' : ''}"${t}${l}${fondo(a)} ${extra}>${clasico || cuerpo}</${tag}>`;
 }
 const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc}`;
 const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
@@ -1179,9 +1197,9 @@ function contenidoTip(k, el) {
       const m = MAL(arg); let acc = '';
       if (pantalla === 'tienda' && run && run.limpieza && run.maldiciones.includes(arg)) {
         const l = run.limpieza;
-        if (l.usada) acc = `<div class="acc"><button class="btn" disabled>Ya quitaste una en esta tienda</button></div>`;
-        else if (run.plata < l.precio) acc = `<div class="acc"><button class="btn" disabled>Quitar: te falta ${plata(l.precio - run.plata)}</button></div>`;
-        else acc = `<div class="acc"><button class="btn main" data-acc="limpiar:${arg}">Quitar · ${plata(l.precio)}</button></div>`;
+        if (l.usada) acc = `<div class="acc"><button class="btn" disabled>Ya eliminaste una en esta tienda</button></div>`;
+        else if (run.plata < l.precio) acc = `<div class="acc"><button class="btn" disabled>Eliminar: te falta ${plata(l.precio - run.plata)}</button></div>`;
+        else acc = `<div class="acc"><button class="btn main" data-acc="limpiar:${arg}">Eliminar · ${plata(l.precio)}</button></div>`;
       }
       return cab(m.nombre, 'Maldición', m.desc) + acc;
     }
@@ -1259,7 +1277,7 @@ function accionTip(a, btn) {
   }
   if (k === 'limpiar') {
     // Segundo toque para confirmar: así no se quita una Maldición sin querer.
-    if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Quitarla por ${plata(run.limpieza.precio)}?`; return; }
+    if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Eliminarla por ${plata(run.limpieza.precio)}?`; return; }
     const m = MAL(i), res = Core.limpiar(run, i);
     if (res.error) { Sonido.fx.error(); return; }
     Sonido.fx.moneda(); vibrar(12); vivo(`Quitaste ${m.nombre}`); cerrarTip(); pintarTienda();
@@ -1390,7 +1408,7 @@ function rondasHTML(ronda) {
 }
 
 // El premio por saltar, con su propia carta: si es un Mono, ese Mono.
-function premioMini(p, opts) { return p.mono ? mini('mono', p.mono, opts) : mini('prom', { id: p.id, jugada: p.jugada, n: p.n }, opts); }
+function premioMini(p, opts) { return p.mono ? mini('mono', p.mono, opts) : mini('prom', { id: p.id, jugada: p.jugada, n: p.n, mejora: p.mejora }, opts); }
 function previaRonda() {
   ir('juego', { atras: true });
   Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego');
@@ -1531,7 +1549,7 @@ const GUIA = {
   contadores: { txt: 'El número de cada botón es lo que te queda en esta ronda: Manos para jugar y Descartes.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
   meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos. ¡Suerte!', foco: ['.marcador'], sig: 'Jugar' },
   t_ofertas: { txt: 'Comprá una mejora: tocala y después tocá Comprar.', foco: ['#ofertas'] },
-  t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, tocala acá para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
+  t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, aparece en Eliminar: tocala para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
   t_seguir: { txt: 'Barajar actualiza los objetos de la tienda por un costo. Continuar te lleva a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
   a_mal: { txt: 'Esto es una Maldición: te complica hasta que la quites en la tienda. Tocala para ver qué hace.', foco: ['#maldiciones'], sig: 'Entendido' },
   a_cons: { txt: 'Tus consumibles: tocá uno y Usar. Los que cambian una carta piden que elijas una de tu mano antes.', foco: ['#consum'], sig: 'Entendido' },
@@ -1661,6 +1679,11 @@ function pintar() {
   $('cMonos').setAttribute('aria-label', `Monos ${run.monos.length} de ${run.huecos}`);
   $('consum').innerHTML = consumiblesHTML();
   $('maldiciones').innerHTML = run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) })).join('');
+  // Con muchos Monos y Maldiciones las cartas se achican para que todo entre en una fila (en vertical).
+  const nMal = run.maldiciones.length, cuantas = run.huecos + (nMal ? 1 + .55 * (nMal - 1) : 0);
+  const ancho = $('juego').clientWidth - 24 - 56 - (nMal ? 10 : 0) - (run.huecos - 1) * 5;
+  if (innerWidth < innerHeight) $('juego').querySelector('.extras').style.setProperty('--mwj', Math.floor(ancho / cuantas) + 'px');
+  else $('juego').querySelector('.extras').style.removeProperty('--mwj');
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const { metas } = progresoRec();
   $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%"><i class="t">${ICO_REC[m.k]}</i></span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
@@ -1669,7 +1692,7 @@ function pintar() {
 }
 function consumiblesHTML() {
   const cs = run.consumibles || [];
-  let h = cs.map((it, i) => mini('cons', { id: 'c-' + it.id }, { tip: 'cons:' + i, label: it.desc })).join('');
+  let h = cs.map((it, i) => mini('cons', { id: 'c-' + it.id, item: it }, { tip: 'cons:' + i, label: it.desc })).join('');
   for (let i = cs.length; i < Core.lugaresCons(run); i++) h += '<span class="mini vacio cons" aria-hidden="true"></span>';
   return h;
 }
@@ -2023,8 +2046,8 @@ function pintarTienda() {
     const label = `${o.item.nombre}, ${o.precio} monedas. ${o.item.desc}`;
     const x = o.tipo === 'mono' ? mini('mono', o.item, { tip: 'tienda:' + i, label })
       : o.tipo === 'carta' ? naipe({ id: -1, ...o.item.carta }, { tag: 'span' }).replace('<span class="carta', `<span role="button" tabindex="0" data-tip="tienda:${i}" aria-label="${esc(label)}" class="carta`).replace(/ data-tip="mej:[a-z]+"/, '')
-      : o.tipo === 'consumible' ? mini('cons', { id: 'c-' + o.item.id }, { tip: 'tienda:' + i, label })
-      : mini('obj', { id: o.tipo === 'niveles' || o.tipo === 'favorita' ? 'refran' : o.tipo, jugada: ['refran', 'niveles', 'favorita'].includes(o.tipo) ? o.item.id : null, n: o.tipo === 'niveles' ? 3 : o.tipo === 'favorita' ? 2 : 1 }, { tip: 'tienda:' + i, label });
+      : o.tipo === 'consumible' ? mini('cons', { id: 'c-' + o.item.id, item: o.item }, { tip: 'tienda:' + i, label })
+      : mini('obj', { id: o.tipo === 'niveles' || o.tipo === 'favorita' ? 'refran' : o.tipo, jugada: ['refran', 'niveles', 'favorita'].includes(o.tipo) ? o.item.id : null, n: o.tipo === 'niveles' ? 3 : o.tipo === 'favorita' ? 2 : 1, item: o.item }, { tip: 'tienda:' + i, label });
     const dest = o.destacado && !o.vendida ? `<span class="chip-dest">${o.destacado === 'raro' ? 'Raro' : 'Recomendado'}</span>` : '';
     return `<div class="oferta ${o.vendida ? 'vendida' : ''} ${run.plata < o.precio ? 'caro' : ''} ${o.rebaja ? 'rebaja' : ''} ${o.destacado && !o.vendida ? 'destacado' : ''}">${dest}${x}<span class="precio">${plata(o.precio)}</span></div>`;
   };
@@ -2032,13 +2055,21 @@ function pintarTienda() {
   $('ofertas').innerHTML = `<div class="estante monos">${idx.filter(([o]) => o.tipo === 'mono').map(([o, i]) => una(o, i)).join('')}</div><div class="estante">${idx.filter(([o]) => o.tipo !== 'mono').map(([o, i]) => una(o, i)).join('')}</div>`;
   let s = run.monos.map(m => mini('mono', m, { tip: 'mono:' + m.id, label: etiquetaMono(m) })).join('');
   for (let i = run.monos.length; i < run.huecos; i++) s += mini('vacio');
-  s += consumiblesHTML();
-  s += run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) + (run.limpieza && !run.limpieza.usada ? '. Tocá para ver y quitarla' : '') })).join('');
-  $('tuyos').innerHTML = s;
+  // Sector Eliminar: tus Maldiciones con su precio, para que se vea cómo sacarlas (una por tienda).
+  const l = run.limpieza, nMal = run.maldiciones.length, usada = l && l.usada;
+  const elim = nMal ? `<div class="fila-t eliminar ${usada ? 'usada' : ''}" aria-label="Eliminar Maldiciones"><span class="et">${usada ? 'Ya usado' : `Eliminar<b>${plata(l.precio)}</b>`}</span>${run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) + (!usada ? `. Tocá para eliminarla por ${l.precio} monedas` : '') })).join('')}</div>` : '';
+  const nCons = Core.lugaresCons(run);
+  // Filas: Monos y consumibles juntos si entran; el sector Eliminar comparte fila o va solo si hay muchas.
+  const juntos = run.huecos + nCons <= (nMal ? 8 : 7), elimSolo = nMal && (juntos || nCons + nMal > 6);
+  const filaB = (n, extra, html) => `<div class="fila-b" style="--n:${n};--extra:${extra}px">${html}</div>`;
+  let filas = juntos ? `<div class="fila-t" style="--n:${run.huecos + nCons}">${s}${consumiblesHTML()}</div>` : `<div class="fila-t" style="--n:${run.huecos}">${s}</div>`;
+  if (elimSolo) filas += (juntos ? '' : filaB(nCons, 0, `<div class="fila-t">${consumiblesHTML()}</div>`)) + filaB(nMal, 64, elim);
+  else if (!juntos) filas += filaB(nCons + nMal, nMal ? 92 : 0, `<div class="fila-t">${consumiblesHTML()}</div>${elim}`);
+  $('tuyos').innerHTML = filas;
   const jf = MAL(Core.caciqueDePlaza(run, run.plaza));
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
-  $('tuyos').classList.toggle('limpiable', !!(run.limpieza && !run.limpieza.usada && run.maldiciones.length)); $('tuyos').style.setProperty('--n', run.huecos + Core.lugaresCons(run) + run.maldiciones.length);
+  $('ofertas').style.setProperty('--th', `${70 + 80 * $('tuyos').children.length}px`);
   $('renovar').innerHTML = `${ico('descartar')}Barajar ${plata(costo)}`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
@@ -2095,7 +2126,7 @@ function pintarAjustes() {
   const llave = (k, l, sub = '') => `<div class="fila"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><button class="llave" role="switch" aria-checked="${!!aj[k]}" data-k="${k}" aria-label="${l}"></button></div>`;
   const fs = document.fullscreenEnabled;
   $('ajustesLista').innerHTML = `
-    <div class="fila"><span>Cartas</span><div class="seg" role="group"><button class="txt" data-k="cartas" data-v="reales" aria-pressed="${aj.cartas === 'reales'}">Reales</button><button class="txt" data-k="cartas" data-v="simples" aria-pressed="${aj.cartas === 'simples'}">Simples</button></div></div>
+    <div class="fila"><span>Estilo</span><div class="seg" role="group"><button class="txt" data-k="cartas" data-v="reales" aria-pressed="${aj.cartas === 'reales'}">Clásico</button><button class="txt" data-k="cartas" data-v="simples" aria-pressed="${aj.cartas === 'simples'}">Sencillo</button></div></div>
     <div class="fila"><span>Orientación</span>${seg('orientacion', [['auto', 'auto', 'Automática'], ['vertical', 'vertical', 'Vertical'], ['apaisado', 'apaisado', 'Apaisado']])}</div>
     ${vol('general', 'Volumen')}${vol('musica', 'Música')}${vol('efectos', 'Efectos')}
     ${navigator.vibrate ? llave('vibracion', 'Vibración') : ''}
