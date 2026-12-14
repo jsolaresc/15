@@ -504,8 +504,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .paso .obj-ilus{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(260px,70vw)}.paso .obj-ilus .barrita{width:100%;height:12px;border-radius:6px}
 .paso .meta-n{display:flex;align-items:baseline;gap:6px;font:700 16px var(--cond);color:var(--apagado);text-transform:uppercase;letter-spacing:.04em}
 .paso .meta-n b{font:800 30px/1 var(--num);color:var(--claro)}
-.paso .meta-q{font:700 14px var(--cond);color:var(--apagado);text-transform:uppercase;letter-spacing:.05em;margin-top:-4px}
-.paso .meta-q::before{content:'↑ ';color:var(--dorado1)}
+.paso .meta-q{font:700 14px var(--cond);color:var(--apagado);text-transform:uppercase;letter-spacing:.05em;margin-bottom:-4px}
+.paso .meta-q::after{content:' ↓';color:var(--dorado1)}
 .paso .obj-ilus .btn .badge{box-shadow:0 0 0 3px var(--dorado1)}
 .paso .chips .naipes{display:flex;gap:3px;align-items:center;justify-self:end}
 .paso .chips .naipes i{width:13px;height:19px;border-radius:2.5px;background:var(--papel);box-shadow:0 1px 0 #0006}
@@ -2529,6 +2529,7 @@ function previaRonda() {
   if (stats.plazaMax < run.plaza) { stats.plazaMax = run.plaza; guardarStats(); revisarLogros(); }
   if (prom && !aj.tutorial && run.plaza === 1 && run.ronda === 0) { guia = { paso: 'previa', previa: true }; guiaPintar(); }
   else if (prom && !aj.tutoSaltar && (run.plaza > 1 || run.ronda > 0)) { guia = { paso: 'saltar', previa: true }; guiaPintar(); }
+  else if (esJefe && !(aj.vistos || {}).jefe) { guia = { paso: 'jefe', previa: true, aviso: true }; guiaPintar(); }
 }
 
 // Orden de la mano: por número, por palo o a mano (arrastrando).
@@ -2648,24 +2649,25 @@ let ultimoMal = 0;
 function avisarMal(id) { const el = malEl(id); if (el) { el.classList.remove('castigo'); void el.offsetWidth; el.classList.add('castigo'); } if (performance.now() - ultimoMal > 250) { Sonido.fx.maldicion(); vibrar(25); } ultimoMal = performance.now(); }
 // Pasos: los de acción esperan que el jugador lo haga; los de explicación tienen "Siguiente".
 const GUIA = {
-  intro: { txt: 'Sumá puntos hasta llegar al objetivo de la ronda.', foco: ['.marcador'], sig: 'Siguiente' },
-  previa: { txt: 'Antes de cada ronda elegís: Jugar, o Saltar y llevarte un premio sin jugarla (tocá Saltar para verlo). Saltar te deja con menos mejoras para lo que viene: esta vez, jugala.', foco: ['#saltar', '#go'] },
-  elegir: { txt: 'Seleccioná cartas hasta sumar 15.', foco: ['#mano'] },
-  jugar: { txt: '¡Suman 15! Ahora tocá Jugar mano.', foco: ['#btnCap'] },
-  descartar: { txt: 'Podés descartar cartas para cambiarlas por otras del mazo. Elegí una y tocá Descartar.', foco: ['#mano', '#btnDes'] },
-  contadores: { txt: 'El número de cada botón es lo que te queda en esta ronda: Manos para jugar y Descartes.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
-  mazo: { txt: 'Tocá el mazo para ver tus juegos, su rango y las cartas que quedan.', foco: ['#pila'] },
-  meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos. ¡Suerte!', foco: ['.marcador'], sig: 'Jugar' },
-  t_ofertas: { txt: 'Comprá una mejora: tocala y después tocá Comprar.', foco: ['#ofertas'] },
-  t_tuyos: { txt: 'Acá quedan tus Monos y consumibles. Si un Jefe te deja una Maldición, aparece en Eliminar: tocala para quitarla.', foco: ['#tuyos'], sig: 'Siguiente' },
-  t_seguir: { txt: 'Barajar actualiza los objetos de la tienda por un costo. Continuar te lleva a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
-  a_mal: { txt: 'Esto es una Maldición: te complica hasta que la quites en la tienda. Tocala para ver qué hace.', foco: ['#maldiciones'], sig: 'Entendido' },
-  a_cons: { txt: 'Tus consumibles: tocá uno y Usar. Los que cambian una carta piden que elijas una de tu mano antes.', foco: ['#consum'], sig: 'Entendido' },
-  a_mej: { txt: 'Esta carta está mejorada: la pestaña y el borde muestran su bono. Tocá la pestaña para verlo.', foco: ['#mano .carta .mej'], sig: 'Entendido' },
-  a_orden: { txt: 'Tus Monos se aplican de izquierda a derecha. Arrastralos para cambiar el orden.', foco: ['#monos'], sig: 'Entendido' },
-  saltar: { txt: 'Podés Saltar esta ronda: no la jugás y te llevás este premio. Tocalo para verlo. Al Jefe no se lo puede saltar.', foco: ['#premio', '#saltar'], sig: 'Entendido' },
+  intro: { txt: 'Sumá puntos hasta llegar al objetivo.', foco: ['.marcador'], sig: 'Siguiente' },
+  previa: { txt: 'Jugá la ronda o saltala a cambio de un premio.', foco: ['#saltar', '#go'] },
+  elegir: { txt: 'Elegí cartas que sumen 15.', foco: ['#mano'] },
+  jugar: { txt: '¡15! Jugá la mano.', foco: ['#btnCap'] },
+  descartar: { txt: 'Descartá una carta para cambiarla.', foco: ['#mano', '#btnDes'] },
+  contadores: { txt: 'Manos y Descartes que te quedan.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
+  mazo: { txt: 'Tocá el mazo: tus juegos y las cartas que quedan.', foco: ['#pila'] },
+  meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos.', foco: ['.marcador'], sig: 'Jugar' },
+  t_ofertas: { txt: 'Comprá una mejora.', foco: ['#ofertas'] },
+  t_tuyos: { txt: 'Tus Monos y consumibles. Las Maldiciones se eliminan acá.', foco: ['#tuyos'], sig: 'Siguiente' },
+  t_seguir: { txt: 'Barajar cambia las ofertas. Continuar sigue a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
+  a_mal: { txt: 'Maldición: dura hasta que la elimines en la tienda.', foco: ['#maldiciones'], sig: 'Entendido' },
+  a_cons: { txt: 'Consumible: tocalo y Usar. Algunos piden elegir una carta.', foco: ['#consum'], sig: 'Entendido' },
+  a_mej: { txt: 'Carta mejorada: tocá la pestaña para ver su bono.', foco: ['#mano .carta .mej'], sig: 'Entendido' },
+  a_orden: { txt: 'Los Monos se aplican de izquierda a derecha. Arrastralos para ordenarlos.', foco: ['#monos'], sig: 'Entendido' },
+  saltar: { txt: 'Saltá esta ronda y llevate el premio. Al Jefe no se lo salta.', foco: ['#premio', '#saltar'], sig: 'Entendido' },
+  jefe: { txt: 'El Jefe trae una Maldición: dura hasta que la elimines en la tienda.', foco: ['#hoja .jefe-chip'], sig: 'Entendido' },
 };
-const SIG_GUIA = { a_mal: null, a_cons: null, a_mej: null, a_orden: null, intro: 'elegir', contadores: 'mazo', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null };
+const SIG_GUIA = { a_mal: null, a_cons: null, a_mej: null, a_orden: null, intro: 'elegir', contadores: 'mazo', meta: null, t_ofertas: 't_tuyos', t_tuyos: 't_seguir', t_seguir: null, saltar: null, jefe: null };
 function guiaEmpezar() { if (aj.tutorial || !run || !run.r) return; guia = { paso: 'intro' }; guiaPintar(); }
 function guiaTienda() { if (aj.tutoTienda) return; guia = { paso: 't_ofertas', tienda: true }; guiaPintar(); }
 // Explicaciones cortas la primera vez que aparece algo nuevo (una sola vez cada una).
@@ -3216,9 +3218,9 @@ $('seguir').onclick = () => { Sonido.fx.tocar(); if (guia && guia.tienda) guiaTe
 const C = (palo, valor) => ({ id: -1, palo, valor });
 const PASOS = [
   { ilus: () => `${naipe(C('copas', 7), { tag: 'span' })}<span class="op">+</span>${naipe(C('bastos', 8), { tag: 'span' })}<span class="op">=</span><span class="res">15</span>`, txt: 'Elegí cartas que sumen 15' },
-  { ilus: () => `<div class="chips">${Object.values(Core.JUGADAS).map(J => `<span class="naipes">${'<i></i>'.repeat(Math.min(J.cartas, 5))}${J.cartas >= 5 ? '<b>+</b>' : ''}</span><span class="calc"><span class="f">${J.fichas}</span><span class="x">×</span><span class="m">${J.mult}</span></span>`).join('')}</div>`, txt: 'Con más cartas y cartas más altas, sumás más puntos' },
+  { ilus: () => `<div class="chips">${Object.values(Core.JUGADAS).map(J => `<span class="naipes">${'<i></i>'.repeat(Math.min(parseInt(J.cartas), 5))}</span><span class="calc"><span class="f">${J.fichas}</span><span class="x">×</span><span class="m">${J.mult}</span></span>`).join('')}</div>`, txt: 'Con más cartas y cartas más altas, sumás más puntos' },
   { ilus: () => `<span class="btn" style="pointer-events:none">${ico('descartar')}Descartar <i class="badge">3</i></span>`, txt: 'Cambiá hasta 3 cartas por otras del mazo' },
-  { ilus: () => `<div class="obj-ilus"><div class="barrita"><i style="width:80%"></i></div><div class="meta-n"><span>Puntos</span><b>240</b><span>de</span><b>300</b></div><span class="btn main" style="pointer-events:none">Jugar mano <i class="badge">1</i></span><small class="meta-q">Manos que te quedan</small></div>`, txt: 'Llegá al objetivo antes de quedarte sin Manos' },
+  { ilus: () => `<div class="obj-ilus"><div class="barrita"><i style="width:80%"></i></div><div class="meta-n"><span>Puntos</span><b>240</b><span>de</span><b>300</b></div><small class="meta-q">Manos que te quedan</small><span class="btn main" style="pointer-events:none">Jugar mano <i class="badge">1</i></span></div>`, txt: 'Llegá al objetivo antes de quedarte sin Manos' },
   { ilus: () => `${mini('mono', Core.MONOS[0], { tag: 'span' })}${mini('mal', Core.MALDICIONES[0], { tag: 'span' })}`, txt: 'Comprá Monos. Cuidate de las Maldiciones' },
   { ilus: () => `<span class="rondas" style="gap:12px;transform:scale(1.8)">${rondasHTML(2)}</span>`, txt: '2 rondas y 1 Jefe por Nivel' },
 ];
@@ -3363,7 +3365,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-13 21:28' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 01:42' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
