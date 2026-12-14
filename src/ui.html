@@ -729,10 +729,11 @@ const plata = n => `${MONEDA}${n}`;
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} };
 
-const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 80, musica: 80, musicaV: 2, efectos: 70, vibracion: true, rapida: false, movimiento: false, datos: true };
+const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 100, musica: 100, musicaV: 3, efectos: 100, vibracion: true, rapida: false, movimiento: false, datos: true };
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 // La música ya viene más baja en el archivo: el 80% de ahora suena como el 30% de antes. Quien la tenía ajustada pasa al nuevo 80%.
-if (aj.musicaV !== 2) { aj.musica = 80; aj.musicaV = 2; try { localStorage.setItem('quince.ajustes', JSON.stringify(aj)); } catch (e) {} }
+// Volúmenes nuevos (14 dic): la escala va de 0 a 150 y el 100 suena como el 80 de antes. Esta vez se pasan todos a 100; después queda lo que cada uno elija.
+if (aj.musicaV !== 3) { aj.general = aj.musica = aj.efectos = 100; aj.musicaV = 3; try { localStorage.setItem('quince.ajustes', JSON.stringify(aj)); } catch (e) {} }
 let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
 // Datos del jugador para la Colección.
 const STATS0 = () => ({ mazos: {}, racha: 0, mejorRacha: 0, partidas: 0, ganadas: 0, manos: 0, cartas: {}, jugadas: {}, mejorMano: 0, monos: {}, plazaMax: 0 });
@@ -944,6 +945,8 @@ const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
 const MAL = id => Core.MALDICIONES.find(m => m.id === id);
 
 /* ---------- Sonido: efectos hechos con Web Audio y la música de Joaquín (musica/*.mp3) ---------- */
+// Volumen de 0 a 150: el 100 equivale al 80% de la escala vieja (curva al cuadrado); por encima de 100 amplifica.
+const volGanancia = v => (v * .8 / 100) ** 2;
 const Sonido = (() => {
   let ctx = null, master, bus = {}, ruidoBuf = null, pista = 'menu';
   const init = () => {
@@ -957,9 +960,9 @@ const Sonido = (() => {
   };
   const aplicar = () => {
     if (!ctx) return;
-    master.gain.value = (aj.general / 100) ** 2;
-    bus.musica.gain.value = (aj.musica / 100) ** 2;
-    bus.efectos.gain.value = (aj.efectos / 100) ** 2;
+    master.gain.value = volGanancia(aj.general);
+    bus.musica.gain.value = volGanancia(aj.musica);
+    bus.efectos.gain.value = volGanancia(aj.efectos);
     sonar();
   };
   const env = (g, t, vol, dur, ataque = .006) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
@@ -1027,7 +1030,7 @@ const Sonido = (() => {
     if (!LOCAL) { a.g = ctx.createGain(); ctx.createMediaElementSource(el).connect(a.g); a.g.connect(bus.musica); }
     return a;
   };
-  const volLocal = () => (aj.general / 100) ** 2 * (aj.musica / 100) ** 2;
+  const volLocal = () => volGanancia(aj.general) * volGanancia(aj.musica);
   // Suena la pista actual si hay volumen; si no, queda en pausa (sigue desde donde estaba).
   const sonar = () => {
     if (!ctx) return;
@@ -2232,7 +2235,7 @@ deslizar($('ayuda'), moverPaso);
 /* ---------- Configuración ---------- */
 function pintarAjustes() {
   const seg = (k, ops) => `<div class="seg" role="group">${ops.map(([v, ic, l]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${aj[k] === v}" aria-label="${l}" title="${l}">${ico(ic)}</button>`).join('')}</div>`;
-  const vol = (k, l) => `<div class="fila"><span>${l}</span><div class="vol"><input type="range" min="0" max="100" step="5" value="${aj[k]}" data-k="${k}" aria-label="${l}" style="--v:${aj[k]}%"><output>${aj[k]}</output></div></div>`;
+  const vol = (k, l) => `<div class="fila"><span>${l}</span><div class="vol"><input type="range" min="0" max="150" step="5" value="${aj[k]}" data-k="${k}" aria-label="${l}" style="--v:${aj[k] / 1.5}%"><output>${aj[k]}</output></div></div>`;
   const llave = (k, l, sub = '') => `<div class="fila"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><button class="llave" role="switch" aria-checked="${!!aj[k]}" data-k="${k}" aria-label="${l}"></button></div>`;
   const fs = document.fullscreenEnabled;
   $('ajustesLista').innerHTML = `
@@ -2248,7 +2251,7 @@ function pintarAjustes() {
     <div class="fila"><span>Progreso <small>${totales().tot}/${totales().max} en la colección</small></span><button class="btn" id="borrar">Borrar</button></div>`;
   $$('#ajustesLista .seg button').forEach(b => b.onclick = () => { aj[b.dataset.k] = b.dataset.v; guardarAj(); Sonido.fx.tocar(); pintarAjustes(); aplicarOrientacion(); });
   $$('#ajustesLista input[type=range]').forEach(inp => inp.oninput = () => {
-    aj[inp.dataset.k] = +inp.value; inp.style.setProperty('--v', inp.value + '%'); inp.nextElementSibling.textContent = inp.value;
+    aj[inp.dataset.k] = +inp.value; inp.style.setProperty('--v', inp.value / 1.5 + '%'); inp.nextElementSibling.textContent = inp.value;
     guardarAj(); Sonido.init(); Sonido.aplicar();
   });
   $$('#ajustesLista input[type=range]').forEach(inp => inp.onchange = () => Sonido.fx.tic(4));
