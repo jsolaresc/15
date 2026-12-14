@@ -2275,7 +2275,7 @@ function contenidoTip(k, el) {
     case 'saltar': { const p = run.promesaActual.p;
       if (!p) return '';
       return `<div class="tip-prom">${premioMini(p, { tag: 'span', label: p.nombre })}<div>${cab(p.nombre, 'Premio por saltar', p.desc + '. No jugás esta ronda.')}</div></div><div class="acc">${guia && guia.paso === 'previa' ? '<button class="btn" disabled>En el tutorial, jugala</button>' : '<button class="btn main" data-acc="saltar">Saltar</button>'}</div>`; }
-    case 'donde': return cab(`Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `2 rondas y 1 Jefe por Nivel. ${run.plaza > Core.BASES.length ? 'Modo sin fin.' : `Ganá los ${Core.BASES.length} niveles.`}`) + jefeAhora('Jefe');
+    case 'donde': return cab(`Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}`, '', `2 rondas y 1 Jefe por Nivel. ${run.plaza > Core.BASES.length ? 'Modo Infinito.' : `Ganá los ${Core.BASES.length} niveles.`}`) + jefeAhora('Jefe');
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
       const { rec, metas } = progresoRec();
@@ -2489,7 +2489,7 @@ function previaRonda() {
   // La mesa de fondo muestra la partida actual (Monos, consumibles, monedas, mazo completo), sin mano.
   run.r = Core.mesaPrevia(run);
   sel = new Set(); try { pintar(); } finally { run.r = null; }
-  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Sin fin · ' : ''}Nivel ${run.plaza}</div>
+  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Modo Infinito · ' : ''}Nivel ${run.plaza}</div>
     <div class="rondas" aria-label="Ronda ${run.ronda + 1} de 3: ${Core.NOMBRE_RONDA[run.ronda]}">${rondasHTML(run.ronda)}</div>
     <button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
@@ -3043,7 +3043,7 @@ $('hoja').addEventListener('keydown', e => {
 function menuPausa() {
   if (!run || ocupado || (pantalla === 'juego' && !run.r)) return;
   hoja(`<h2>Pausa</h2>
-    <div class="lista"><button class="btn main" id="pSeguir">Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Salir</button></div></div>`, 'Pausa');
+    <div class="lista"><button class="btn main" id="pSeguir">Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Inicio</button></div></div>`, 'Pausa');
   $('pSeguir').onclick = cerrarHoja;
   $('pAjustes').onclick = () => { cerrarHoja(); ir('ajustes'); };
   $('pReiniciar').onclick = () => {
@@ -3139,9 +3139,8 @@ function finRonda() {
       stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       hoja(`<div class="sub">Nivel ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
         ${nuevo ? `<div class="par"><div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div></div>` : ''}
-        <div class="botones"><button class="btn" id="otra">${ico('casa')}</button><button class="btn main" id="sigue">Sin fin</button></div>`, '¡Ganaste la partida!');
+        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
-      $('otra').setAttribute('aria-label', 'Volver al inicio');
       $('sigue').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
       $('otra').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
       return;
@@ -3165,12 +3164,12 @@ function finRonda() {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
     const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
-    // Récord de Sin fin: nivel más alto y puntos de la partida.
+    // Récord del Modo Infinito: nivel más alto y puntos de la partida.
     let record = '';
     if (run.plaza > Core.BASES.length) {
       const sf = stats.sinFin || { nivel: 0, puntos: 0 }, nuevo = run.plaza > sf.nivel || (run.plaza === sf.nivel && z.puntos > sf.puntos);
       if (nuevo) { stats.sinFin = { nivel: run.plaza, puntos: z.puntos }; guardarStats(); Sonido.fx.brillo(); }
-      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord de Sin fin!' : `Récord de Sin fin: Nivel ${sf.nivel} · ${num(sf.puntos)}`}</div>`;
+      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord del Modo Infinito!' : `Récord del Modo Infinito: Nivel ${sf.nivel} · ${num(sf.puntos)}`}</div>`;
     }
     const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
@@ -3178,7 +3177,7 @@ function finRonda() {
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
-      <div class="botones"><button class="btn" id="aInicio" aria-label="Volver al inicio">${ico('casa')}</button><button class="btn main" id="otra">Otra vez</button></div>`, 'Perdiste');
+      <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn main" id="otra">Otra vez</button></div>`, 'Perdiste');
     $('otra').onclick = () => { cerrarHoja(); const m = run.mazo; run = null; mazoVista = Core.MAZOS.findIndex(x => x.id === m); ir('mazos', { atras: true }); volverA = ['inicio']; };
     $('aInicio').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
   }
@@ -3394,7 +3393,7 @@ function datosHTML() {
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
     ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
     ${fila('Nivel más alto', stats.plazaMax || '—')}
-    ${stats.sinFin ? fila('Récord Sin fin', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
+    ${stats.sinFin ? fila('Récord Modo Infinito', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
     ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
     ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
     ${fila('Manos jugadas', num(stats.manos))}
@@ -3422,7 +3421,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 16:57' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 17:03' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
