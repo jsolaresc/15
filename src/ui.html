@@ -39,7 +39,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* ---------- pantallas ---------- */
 #app{position:fixed;inset:0;overflow:hidden}
-.pantalla{position:absolute;inset:0;padding:calc(10px + var(--sa-t)) calc(12px + var(--sa-r)) calc(10px + var(--sa-b)) calc(12px + var(--sa-l));display:flex;flex-direction:column;overflow:hidden}
+.pantalla{position:absolute;inset:0;margin:0 auto;max-width:min(100%,calc(100dvh * .62));padding:calc(10px + var(--sa-t)) calc(12px + var(--sa-r)) calc(10px + var(--sa-b)) calc(12px + var(--sa-l));display:flex;flex-direction:column;overflow:hidden}
 .pano{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
   radial-gradient(130% 100% at 50% 40%,var(--pano) 0%,var(--pano2) 65%,var(--borde) 100%)}
@@ -87,8 +87,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #inicio{--cw:clamp(64px,min(24vw,15vh),150px);padding-bottom:calc(var(--cw) * .8 + 8px + var(--sa-b))}
 .abanico{position:absolute;left:50%;bottom:0;width:0;height:0;z-index:0;pointer-events:none}
 .abanico .carta{position:absolute;width:var(--cw);left:calc(var(--cw) / -2);bottom:calc(var(--cw) * -.5);transform-origin:50% 170%;transform:rotate(var(--r));box-shadow:0 6px 14px #0008}
-@media (orientation:landscape) and (max-height:600px){.abanico{display:none}#inicio{padding-bottom:calc(10px + var(--sa-b))}}
-@media (max-height:700px) and (orientation:portrait){#inicio{--cw:clamp(52px,15vw,90px)}}
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){.abanico{display:none}#inicio{padding-bottom:calc(10px + var(--sa-b))}}
+@media (max-height:700px){#inicio{--cw:clamp(52px,15vw,90px)}}
 #logo{width:min(100%,560px);max-height:50dvh;height:auto;object-fit:contain;display:block;flex:0 1 auto;min-height:0}
 .menu{display:grid;gap:14px;width:min(100%,420px)}
 #jugar{min-height:64px;font-size:26px;border-radius:16px}
@@ -96,7 +96,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .menu-sec button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 6px 11px;border-radius:14px;color:var(--papel);font:600 14px/1.1 var(--cond);letter-spacing:.03em;min-height:76px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #f3ead630;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .menu-sec button:active{transform:translateY(1px);background:#ffffff1c}
 .menu-sec svg.i{width:24px;height:24px;color:var(--papel);opacity:.9;stroke-width:1.8}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   #inicio{flex-direction:row;gap:24px}
   #logo{width:auto;height:min(86dvh,480px);max-height:none;max-width:52vw}
   .menu{width:min(42vw,360px)}
@@ -125,7 +125,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* el botón queda por encima del adorno central del marco */
 .pie-marco{padding:14px 0 calc(64px * var(--s-marco,1))}
 #mazos,#ayuda,#tienda{--s-marco:1}@media (max-height:600px){#mazos,#ayuda,#tienda{--s-marco:.6}}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .mazo-grande{height:min(54cqh,300px)}
   .mazo-ef{font-size:22px}
 }
@@ -326,7 +326,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pila .dorso{position:absolute;inset:0;border-radius:5px;border-width:2px}
 .pila .dorso:nth-child(1){transform:translate(-3px,3px)}.pila .dorso:nth-child(2){transform:translate(-1.5px,1.5px)}
 .pila b{position:absolute;right:-10px;top:-10px;min-width:28px;height:28px;padding:0 5px;border-radius:14px;background:var(--papel);color:var(--tinta);font:700 15px/28px var(--cond);text-align:center}
-@media (orientation:landscape){
+@media (orientation:landscape) and (max-width:0px){
   #juego{grid-template-columns:minmax(170px,27%) minmax(0,1fr) clamp(170px,15vw,260px);grid-template-rows:auto minmax(0,1fr) minmax(96px,40%);
     grid-template-areas:"barra barra barra" "izq centro acciones" "mano mano acciones"}
   .barra-sup{grid-template-columns:44px auto minmax(140px,360px) auto;justify-content:space-between}
@@ -476,14 +476,14 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .eliminar.usada .mini{filter:saturate(.6)}
 #tienda .pie .btn{min-width:0;flex:1;max-width:240px}
 #tienda .pie{align-items:center}#tienda .pie .baraja-b{flex:none;width:40px;height:54px;margin-right:6px}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .papel{width:min(560px,100%);padding:14px 18px;gap:8px}
   .papel h2{font-size:26px}.papel .grande{font-size:40px}
   .par .mini{--mw:54px}
   .lista{grid-template-columns:repeat(3,1fr)}
   .tabla td{padding:3px 4px}
 }
-@media (orientation:landscape){
+@media (orientation:landscape) and (max-width:0px){
   .ofertas{flex-direction:row;--mw:min(10.5cqw,calc((100cqh - 90px) * .69),110px)}
   .ofertas .seccion.monos{padding:0 clamp(8px,1.5cqw,16px) 0 0}
 }
@@ -511,7 +511,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .paso .chips .naipes{display:flex;gap:3px;align-items:center;justify-self:end}
 .paso .chips .naipes i{width:13px;height:19px;border-radius:2.5px;background:var(--papel);box-shadow:0 1px 0 #0006}
 .paso .chips .naipes b{font:800 18px/1 var(--num);color:var(--dorado1);margin-left:2px}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .paso{flex-direction:row;gap:28px}
   .paso .ilus{--cw:clamp(48px,12vh,80px)}
 }
@@ -539,7 +539,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .llave[aria-checked=true]::after{transform:translateX(24px);background:var(--tinta)}
 .llave{min-height:32px}
 .fila .btn{min-height:42px;font-size:16px;padding:0 14px}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .ajustes{grid-template-columns:1fr 1fr;column-gap:28px;width:100%;max-width:900px}
   .fila{min-height:46px}
 }
@@ -729,7 +729,7 @@ const plata = n => `${MONEDA}${n}`;
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} };
 
-const AJ0 = { tutorial: false, cartas: 'reales', orientacion: 'auto', general: 100, musica: 100, musicaV: 3, efectos: 100, vibracion: true, rapida: false, movimiento: false, datos: true };
+const AJ0 = { tutorial: false, cartas: 'reales', general: 100, musica: 100, musicaV: 3, efectos: 100, vibracion: true, rapida: false, movimiento: false, datos: true };
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
 // La música ya viene más baja en el archivo: el 80% de ahora suena como el 30% de antes. Quien la tenía ajustada pasa al nuevo 80%.
 // Volúmenes nuevos (14 dic): la escala va de 0 a 150 y el 100 suena como el 80 de antes. Esta vez se pasan todos a 100; después queda lo que cada uno elija.
@@ -1061,16 +1061,13 @@ const QUIETO = matchMedia('(prefers-reduced-motion:reduce)');
 const quieto = () => aj.movimiento || QUIETO.matches;
 function aplicarMovimiento() { document.documentElement.classList.toggle('quieto', quieto()); }
 const TACTIL = matchMedia('(pointer:coarse)');
+// Por ahora el juego es siempre vertical (el modo apaisado queda para después del MVP): en el celular se traba
+// en vertical si el sistema lo permite, y si igual está acostado se pide girarlo.
 function aplicarOrientacion() {
-  const o = aj.orientacion;
-  try {
-    if (o === 'auto') screen.orientation?.unlock?.();
-    else screen.orientation?.lock?.(o === 'vertical' ? 'portrait' : 'landscape').catch(() => {});
-  } catch (e) {}
-  const apaisado = innerWidth > innerHeight;
-  const mal = TACTIL.matches && o !== 'auto' && (o === 'vertical') === apaisado;
-  $('girar').classList.toggle('hide', !mal);
-  $('girar').querySelector('use').setAttribute('href', o === 'vertical' ? '#i-vertical' : '#i-apaisado');
+  try { screen.orientation?.lock?.('portrait').catch(() => {}); } catch (e) {}
+  const acostado = TACTIL.matches && innerWidth > innerHeight;
+  $('girar').classList.toggle('hide', !acostado);
+  $('girar').querySelector('use').setAttribute('href', '#i-vertical');
 }
 addEventListener('resize', () => { aplicarOrientacion(); cerrarTip(); });
 
@@ -1694,11 +1691,10 @@ function pintar() {
   $('cMonos').setAttribute('aria-label', `Monos ${run.monos.length} de ${run.huecos}`);
   $('consum').innerHTML = consumiblesHTML();
   $('maldiciones').innerHTML = run.maldiciones.map(id => mini('mal', MAL(id), { tip: 'mal:' + id, label: etiquetaMal(MAL(id)) })).join('');
-  // Con muchos Monos y Maldiciones las cartas se achican para que todo entre en una fila (en vertical).
+  // Con muchos Monos y Maldiciones las cartas se achican para que todo entre en una fila.
   const nMal = run.maldiciones.length, cuantas = run.huecos + (nMal ? 1 + .55 * (nMal - 1) : 0);
   const ancho = $('juego').clientWidth - 24 - 56 - (nMal ? 10 : 0) - (run.huecos - 1) * 5;
-  if (innerWidth < innerHeight) $('juego').querySelector('.extras').style.setProperty('--mwj', Math.floor(ancho / cuantas) + 'px');
-  else $('juego').querySelector('.extras').style.removeProperty('--mwj');
+  $('juego').querySelector('.extras').style.setProperty('--mwj', Math.floor(ancho / cuantas) + 'px');
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const { metas } = progresoRec();
   $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%"><i class="t">${ICO_REC[m.k]}</i></span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
@@ -2240,7 +2236,6 @@ function pintarAjustes() {
   const fs = document.fullscreenEnabled;
   $('ajustesLista').innerHTML = `
     <div class="fila"><span>Estilo</span><div class="seg" role="group"><button class="txt" data-k="cartas" data-v="reales" aria-pressed="${aj.cartas === 'reales'}">Clásico</button><button class="txt" data-k="cartas" data-v="simples" aria-pressed="${aj.cartas === 'simples'}">Sencillo</button></div></div>
-    <div class="fila"><span>Orientación</span>${seg('orientacion', [['auto', 'auto', 'Automática'], ['vertical', 'vertical', 'Vertical'], ['apaisado', 'apaisado', 'Apaisado']])}</div>
     ${vol('general', 'Volumen')}${vol('musica', 'Música')}${vol('efectos', 'Efectos')}
     ${navigator.vibrate ? llave('vibracion', 'Vibración') : ''}
     ${llave('rapida', 'Cuenta rápida')}
@@ -2288,12 +2283,12 @@ function pintarColeccion() {
     if (lista.some(x => nuevos.includes(x.id))) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
   if (pestana === 'datos') { $('vitrina').innerHTML = datosHTML(); return; }
-  let items = '', cols = innerWidth > innerHeight ? 6 : 4;
+  let items = '', cols = 4;
   if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
   if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
   if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) || PRUEBA ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
   const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
-  if (n > 30) cols = innerWidth > innerHeight ? 10 : 6;
+  if (n > 30) cols = 6;
   const filas = Math.ceil(n / cols);
   // Lo recién desbloqueado brilla una vez; al mirar la pestaña deja de ser nuevo.
   const listaP = pestana === 'monos' ? Core.MONOS : pestana === 'maldiciones' ? Core.MALDICIONES : [];

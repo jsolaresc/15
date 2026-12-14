@@ -6,7 +6,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 
 ## Para quien prueba (QA)
 
-- Pensado primero para el celular, vertical o apaisado. Todo entra en una pantalla, sin scroll. En PC también anda (teclas: 1-9 eligen cartas, Enter juega, D descarta, Esc pausa).
+- Pensado primero para el celular, siempre en vertical (el modo apaisado queda para después del MVP; en PC se ve como una columna centrada). Todo entra en una pantalla, sin scroll. En PC también anda (teclas: 1-9 eligen cartas, Enter juega, D descarta, Esc pausa).
 - Monos, Maldiciones y objetos se leen tocándolos; tocar de nuevo o afuera cierra el detalle.
 - La Colección y la Configuración se guardan en el navegador. `#todos` al final de la dirección desbloquea todos los mazos.
 - Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué nivel y ronda estabas, y qué hiciste justo antes.
