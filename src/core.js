@@ -106,8 +106,9 @@
   const NOMJ = { pareja: 'Pareja', terna: 'Terna', cuaterna: 'Cuaterna', escoba: 'Escoba' };
   MONOS.forEach(m => {
     const f = m.fam; if (!f) return;
-    if (f.t === 'xc') m.desc = `x${String(f.v).replace('.', ',')} mult por cada ${SING[f.palo]} jugado`;
-    else if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} jugado` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} jugado` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
+    const JUG_G = palo => ['copas', 'espadas'].includes(palo) ? 'jugada' : 'jugado';
+    if (f.t === 'xc') m.desc = `x${String(f.v).replace('.', ',')} mult por cada ${SING[f.palo]} ${JUG_G(f.palo)}`;
+    else if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} ${JUG_G(f.palo)}` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} ${JUG_G(f.palo)}` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
     else m.desc = (f.t === 'f' ? `+${f.v} fichas` : f.t === 'm' ? `+${f.v} mult` : `x${f.v} mult`) + ` si la mano es ${f.jugada === 'escoba' ? 'una Escoba' : 'una ' + NOMJ[f.jugada]}`;
     if (m.logro && m.logro.startsWith('palo:')) { const [, pl, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} cartas de ${pl} (en todas tus partidas)`; }
     else if (m.logro) { const [, j, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} ${j === 'escoba' ? 'Escobas' : NOMJ[j] + 's'} (en todas tus partidas)`; }

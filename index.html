@@ -810,8 +810,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   const NOMJ = { pareja: 'Pareja', terna: 'Terna', cuaterna: 'Cuaterna', escoba: 'Escoba' };
   MONOS.forEach(m => {
     const f = m.fam; if (!f) return;
-    if (f.t === 'xc') m.desc = `x${String(f.v).replace('.', ',')} mult por cada ${SING[f.palo]} jugado`;
-    else if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} jugado` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} jugado` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
+    const JUG_G = palo => ['copas', 'espadas'].includes(palo) ? 'jugada' : 'jugado';
+    if (f.t === 'xc') m.desc = `x${String(f.v).replace('.', ',')} mult por cada ${SING[f.palo]} ${JUG_G(f.palo)}`;
+    else if (f.palo) m.desc = f.t === 'f' ? `+${f.v} fichas por cada ${SING[f.palo]} ${JUG_G(f.palo)}` : f.t === 'm' ? `+${f.v} mult por cada ${SING[f.palo]} ${JUG_G(f.palo)}` : `x${f.v} mult si la mano tiene 2 o más ${f.palo}`;
     else m.desc = (f.t === 'f' ? `+${f.v} fichas` : f.t === 'm' ? `+${f.v} mult` : `x${f.v} mult`) + ` si la mano es ${f.jugada === 'escoba' ? 'una Escoba' : 'una ' + NOMJ[f.jugada]}`;
     if (m.logro && m.logro.startsWith('palo:')) { const [, pl, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} cartas de ${pl} (en todas tus partidas)`; }
     else if (m.logro) { const [, j, n] = m.logro.split(':'); LOGROS[m.logro] = `Jugá ${n} ${j === 'escoba' ? 'Escobas' : NOMJ[j] + 's'} (en todas tus partidas)`; }
@@ -3401,7 +3402,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 16:28' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 16:36' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
