@@ -370,6 +370,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* ---------- hojas (modales) ---------- */
 #hoja{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--sa-t)) calc(12px + var(--sa-r)) calc(12px + var(--sa-b)) calc(12px + var(--sa-l));background:#000000a6}
+#hoja.triunfo{background:none}#hoja.triunfo .papel{z-index:1}
+.cascada{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .papel{width:min(440px,100%);max-height:100%;overflow:hidden;background:var(--papel);color:var(--tinta);border-radius:18px;padding:20px;box-shadow:0 20px 60px #000c;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;position:relative}
 .papel h2{margin:0;font:800 34px/1 var(--num)}
 .papel .sub{font:700 15px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
@@ -939,18 +941,14 @@ const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc
 const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
 const MAL = id => Core.MALDICIONES.find(m => m.id === id);
 
-/* ---------- Sonido: efectos y música hechos con Web Audio (provisorios, se reemplazan por los definitivos) ---------- */
+/* ---------- Sonido: efectos hechos con Web Audio y la música de Joaquín (musica/*.mp3) ---------- */
 const Sonido = (() => {
-  let ctx = null, master, bus = {}, ruidoBuf = null, pista = 'menu', prox = 0, paso = 0, reloj = null;
+  let ctx = null, master, bus = {}, ruidoBuf = null, pista = 'menu';
   const init = () => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
     for (const k of ['musica', 'efectos']) { bus[k] = ctx.createGain(); bus[k].connect(master); }
-    // Sala para la música: un eco corto y apagado que le da aire sin ensuciar.
-    const eco = ctx.createDelay(1), vuelta = ctx.createGain(), apagado = ctx.createBiquadFilter(), sala = ctx.createGain();
-    eco.delayTime.value = .27; vuelta.gain.value = .3; apagado.type = 'lowpass'; apagado.frequency.value = 2200; sala.gain.value = .25;
-    bus.musica.connect(eco); eco.connect(apagado); apagado.connect(vuelta); vuelta.connect(eco); apagado.connect(sala); sala.connect(master);
     ruidoBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     aplicar();
@@ -958,9 +956,9 @@ const Sonido = (() => {
   const aplicar = () => {
     if (!ctx) return;
     master.gain.value = (aj.general / 100) ** 2;
-    bus.musica.gain.value = (aj.musica / 100) ** 2 * .5;
+    bus.musica.gain.value = (aj.musica / 100) ** 2;
     bus.efectos.gain.value = (aj.efectos / 100) ** 2;
-    if (aj.musica > 0 && aj.general > 0) arrancar(); else parar();
+    sonar();
   };
   const env = (g, t, vol, dur, ataque = .006) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(vol, .0002), t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
   const nota = (f, t, dur, { tipo = 'triangle', vol = .2, bus: b = 'efectos', corte = 3200, ataque } = {}) => {
@@ -1014,61 +1012,39 @@ const Sonido = (() => {
     perder: () => { const t = ahora(); [64, 60, 57, 52].forEach((m, i) => nota(hz(m), t + i * .14, .5, { vol: .13, corte: 1500 })); },
   };
 
-  /* Tres músicas generadas: vals criollo para los menús, milonga para la partida y tango tenso para el Jefe. */
-  // Un poco de mano humana: el tiempo y la fuerza de cada nota varían apenas.
-  const humano = (t, o) => [t + (Math.random() - .5) * .014, Object.assign({}, o, { vol: (o && o.vol || .1) * (.85 + Math.random() * .3) })];
-  const M = (m, t, d, o) => { const [t2, o2] = humano(t, o); nota(hz(m), t2, d, Object.assign({ bus: 'musica' }, o2)); };
-  // Fuelle de bandoneón: dos voces apenas desafinadas, ataque suave y un vibrato lento.
-  const B = (m, t, d, vol = .05) => {
+  /* Música de Joaquín, en loop: "15" en menús, rondas y tienda; "15 Jefe" contra el Jefe; "15 Triunfo" al ganar la partida.
+     Cada pista pasa por la Web Audio (su propia ganancia y el bus de música), así el volumen de Configuración anda también en iPhone.
+     Abierto como archivo (file://) el navegador no deja mezclarla: ahí se usa el volumen del elemento. */
+  const ARCHIVO = { menu: 'musica/15.mp3', juego: 'musica/15.mp3', jefe: 'musica/15-jefe.mp3', triunfo: 'musica/15-triunfo.mp3' };
+  const LOCAL = location.protocol === 'file:', audios = {};
+  let sonando = null;
+  const audioDe = src => {
+    if (audios[src]) return audios[src];
+    const el = new Audio(src); el.loop = true; el.preload = 'auto';
+    const a = audios[src] = { el, g: null };
+    if (!LOCAL) { a.g = ctx.createGain(); ctx.createMediaElementSource(el).connect(a.g); a.g.connect(bus.musica); }
+    return a;
+  };
+  const volLocal = () => (aj.general / 100) ** 2 * (aj.musica / 100) ** 2;
+  // Suena la pista actual si hay volumen; si no, queda en pausa (sigue desde donde estaba).
+  const sonar = () => {
     if (!ctx) return;
-    const g = ctx.createGain(), fl = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), prof = ctx.createGain();
-    fl.type = 'lowpass'; fl.frequency.value = 1700; fl.Q.value = .7;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .07); g.gain.setValueAtTime(vol, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    lfo.frequency.value = 5.2; prof.gain.value = 4; lfo.connect(prof);
-    for (const det of [-7, 7]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det; prof.connect(o.detune); o.connect(fl); o.start(t); o.stop(t + d + .05); }
-    fl.connect(g); g.connect(bus.musica); lfo.start(t); lfo.stop(t + d + .05);
+    const a = audioDe(ARCHIVO[pista]), oir = aj.musica > 0 && aj.general > 0 && !document.hidden;
+    if (LOCAL) a.el.volume = Math.min(1, volLocal());
+    if (oir) { if (a.el.paused) a.el.play().catch(() => {}); } else a.el.pause();
   };
-  const PISTAS = {
-    menu: { bpm: 84, sub: 3, compases: 16, // vals en Re mayor, 3/4, un paso por negra; frase A y frase B
-      fn: (c, p, t, d) => { const ac = [[50, 54, 57], [45, 49, 52, 55], [50, 54, 57], [43, 47, 50], [50, 54, 57], [45, 49, 52, 55], [43, 47, 50], [45, 49, 52, 55]][c % 8];
-        if (p === 0) M(ac[0] - 12, t, d * 2.5, { vol: .2, corte: 800 });
-        else ac.slice(1).forEach((m, i) => M(m + 12, t + i * .012, d * .9, { vol: .04, corte: 2200 }));
-        const mel = c < 8 ? [[74, 0], [73, 0], [74, 1], [71, 0], [78, 0], [76, 1], [74, 0], [73, 2]] : [[81, 0], [79, 1], [78, 0], [76, 1], [74, 0], [76, 1], [73, 0], [74, 2]];
-        const [nm, ad] = mel[c % 8];
-        if (p === 0) B(nm, t, d * (ad === 2 ? 2.9 : 1.9), .045);
-        if (p === 2 && ad === 1) B(nm - 2, t, d * .95, .035); } },
-    juego: { bpm: 92, sub: 8, compases: 16, // milonga en La menor, 3-3-2; la segunda vuelta suma el bandoneón
-      fn: (c, p, t, d) => { const k = c % 8, ac = [[57, 60, 64], [57, 60, 64], [52, 56, 62], [52, 56, 62], [50, 57, 65], [50, 57, 65], [52, 56, 62], [57, 60, 64]][k], b = [45, 45, 40, 40, 38, 38, 40, 45][k];
-        if (p === 0 || p === 3 || p === 6) M(b + ({ 0: 0, 3: 7, 6: 12 })[p], t, d * 2.4, { vol: .22, corte: 900 });
-        else M(ac[(p + c) % 3] + 12, t, d * 1.6, { vol: .045, corte: 2400 });
-        if (c >= 8) { const mel = [[72, 71, 69], [71, 69, 68], [68, 69, 71], [74, 72, 71], [69, 72, 77], [76, 74, 72], [71, 68, 64], [69, 0, 0]][k];
-          const i = { 0: 0, 3: 1, 6: 2 }[p]; if (i !== undefined && mel[i]) B(mel[i], t, d * (i === 2 ? 1.8 : 2.8), .04); } } },
-    jefe: { bpm: 118, sub: 8, compases: 4, // tango marcato en Mi menor, bajo cromático y disonancia
-      fn: (c, p, t, d) => { const b = [40, 39, 38, 37][c];
-        if (p % 2 === 0) M(b, t, d * .8, { tipo: 'sawtooth', vol: .1, corte: 600 });
-        if (p === 0 || p === 4) { [64, 67, 70].forEach(m => M(m - (c === 3 ? 1 : 0), t, d * .5, { tipo: 'square', vol: .025, corte: 1400 })); }
-        if (p === 7) M(76 - c, t, d * .9, { tipo: 'sawtooth', vol: .03, corte: 2000 });
-        if (p === 0 && c === 0) M(52, t, d * 16, { tipo: 'sawtooth', vol: .02, corte: 500, ataque: .4 }); } },
-  };
-  const tick = () => {
-    const P = PISTAS[pista], d = 60 / P.bpm / (P.sub === 3 ? 1 : 2);
-    while (prox < ctx.currentTime + .25) {
-      const c = Math.floor(paso / P.sub) % P.compases, p = paso % P.sub;
-      P.fn(c, p, prox, d);
-      prox += d; paso++;
-    }
-  };
-  const arrancar = () => { if (!ctx || reloj) return; prox = ctx.currentTime + .1; reloj = setInterval(tick, 90); };
-  const parar = () => { clearInterval(reloj); reloj = null; };
-  // Cambio de música con un fundido corto, para que no corte en seco.
+  // Cambio de pista con un fundido corto; la que se va queda en pausa donde estaba (el Triunfo arranca siempre del principio).
   const musica = p => {
-    if (p === pista) return;
-    if (!ctx) { pista = p; paso = 0; return; }
-    const g = bus.musica.gain, t = ctx.currentTime, v = (aj.musica / 100) ** 2 * .5;
-    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .35);
-    setTimeout(() => { pista = p; paso = 0; prox = Math.max(prox, ctx.currentTime + .05); const t2 = ctx.currentTime; g.cancelScheduledValues(t2); g.setValueAtTime(0, t2); g.linearRampToValueAtTime(v, t2 + .6); }, 380);
+    const antes = ARCHIVO[pista]; pista = p;
+    if (!ctx || ARCHIVO[p] === antes) return;
+    const viejo = audios[antes], nuevo = audioDe(ARCHIVO[p]), t = ctx.currentTime;
+    if (p === 'triunfo') nuevo.el.currentTime = 0;
+    if (viejo) { if (viejo.g) { viejo.g.gain.cancelScheduledValues(t); viejo.g.gain.setValueAtTime(viejo.g.gain.value, t); viejo.g.gain.linearRampToValueAtTime(0, t + .5); }
+      setTimeout(() => { if (audios[ARCHIVO[pista]] !== viejo) viejo.el.pause(); }, LOCAL ? 0 : 550); }
+    if (nuevo.g) { nuevo.g.gain.cancelScheduledValues(t); nuevo.g.gain.setValueAtTime(0, t); nuevo.g.gain.linearRampToValueAtTime(1, t + (p === 'triunfo' ? .15 : .8)); }
+    sonar();
   };
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); sonar(); });
   return { init, aplicar, musica, fx: new Proxy(fx, { get: (o, k) => (...a) => { if (ctx && aj.efectos > 0) o[k](...a); } }) };
 })();
 const vibrar = ms => { if (aj.vibracion && navigator.vibrate) navigator.vibrate(ms); };
@@ -1968,7 +1944,7 @@ function hoja(html, etiqueta) {
   $('hoja').setAttribute('aria-label', etiqueta || '');
   const f = $('papel').querySelector('.btn.main'); if (f) f.focus({ preventScroll: true });
 }
-function cerrarHoja() { $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
+function cerrarHoja() { pararCascada(); $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
 $('hoja').addEventListener('click', e => { if (e.target === $('hoja') && $('pSeguir')) cerrarHoja(); });
 $('hoja').addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('pSeguir')) { cerrarHoja(); return; }
@@ -1994,6 +1970,65 @@ function menuPausa() {
   $('pSalir').onclick = () => { cerrarHoja(); guia = null; guiaPintar(); run = null; volverA = []; ir('inicio', { atras: true }); };
 }
 
+/* ---------- Triunfo: las cartas saltan desde las cuatro pilas y rebotan dejando su estela (como al ganar el Solitario de Windows) ---------- */
+let cascada = null;
+function pararCascada() { if (!cascada) return; cancelAnimationFrame(cascada.raf); cascada.lienzo.remove(); $('hoja').classList.remove('triunfo'); cascada = null; }
+function imagenCarta(c, w, h, dpr) {
+  // La carta como SVG suelto (sin el CSS de la página) y pasada a un lienzo, para dibujarla rápido miles de veces.
+  const col = getComputedStyle(document.documentElement).getPropertyValue('--' + c.palo).trim() || '#333';
+  const fig = FIGURAS[`${c.palo}-${FIGN[c.valor]}`];
+  const dentro = c.valor >= 8 && fig ? `<image href="${fig}" x="22" y="24" width="72" height="104" preserveAspectRatio="xMidYMid meet"/>`
+    : (PIPS[c.valor] || []).map(([x, y]) => pip(c.palo, x, y, c.valor === 1 ? 46 : c.valor <= 3 ? 30 : 26)).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 145" width="${w * dpr}" height="${h * dpr}"><rect x=".6" y=".6" width="98.8" height="143.8" rx="9" fill="#f3ead6" stroke="#22180f" stroke-width="1.2"/>${marco(c.palo).replace('class="marco"', `fill="none" stroke="${col}" stroke-width="1.4"`)}${dentro}<text x="14" y="30" font-family="Georgia,serif" font-weight="800" font-size="20" fill="${col}">${c.valor}</text></svg>`;
+  return new Promise(ok => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv); }; im.onerror = () => ok(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+}
+async function lanzarCascada() {
+  pararCascada();
+  const lienzo = document.createElement('canvas'); lienzo.className = 'cascada'; $('hoja').prepend(lienzo); $('hoja').classList.add('triunfo');
+  const yo = cascada = { lienzo, raf: 0 };
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  lienzo.width = W * dpr; lienzo.height = H * dpr;
+  const g = lienzo.getContext('2d'); g.scale(dpr, dpr);
+  g.fillStyle = '#0006'; g.fillRect(0, 0, W, H);
+  if (quieto()) return;
+  const w = Math.round(Math.min(78, Math.max(48, Math.min(W, H) / 6.2))), h = Math.round(w * 1.45);
+  const PALOS = ['oros', 'copas', 'espadas', 'bastos'];
+  // Las cuatro pilas arriba, una por palo; salen de mayor a menor (reyes primero), un palo por vez.
+  const hueco = Math.min(w * .35, (W - 4 * w) / 5), x0 = W - 8 - 4 * w - 3 * hueco, yPila = Math.max(10, H * .03);
+  const pilaX = i => x0 + i * (w + hueco);
+  const orden = []; for (let v = 10; v >= 1; v--) PALOS.forEach((palo, i) => orden.push({ palo, valor: v, pila: i }));
+  const imgs = await Promise.all(orden.map(c => imagenCarta(c, w, h, dpr)));
+  if (cascada !== yo) return;
+  const dibu = (k, x, y) => imgs[k] && g.drawImage(imgs[k], x, y, w, h);
+  PALOS.forEach((_, i) => dibu(i, pilaX(i), yPila));
+  const esc = Math.max(.8, Math.min(1.6, W / 500)), G = .55 * esc;
+  let k = -1, c = null, t0 = performance.now(), resto = 0;
+  const siguiente = () => {
+    k++; if (k >= orden.length) return null;
+    // La pila muestra la carta que queda abajo (o se vacía).
+    const p = orden[k].pila, x = pilaX(p);
+    g.clearRect(x - 1, yPila - 1, w + 2, h + 2); g.fillStyle = '#0006'; g.fillRect(x - 1, yPila - 1, w + 2, h + 2);
+    if (k + 4 < orden.length) dibu(k + 4, x, yPila);
+    const dir = Math.random() < .5 ? -1 : 1, vx = dir * (2.4 + Math.random() * 4.2) * esc;
+    return { x, y: yPila, vx, vy: -(Math.random() * 7) * esc };
+  };
+  c = siguiente();
+  // Física a 60 pasos por segundo pase lo que pase con la pantalla, y sin borrar: la estela es el dibujo de cada paso.
+  const paso = () => {
+    c.vy += G; c.x += c.vx; c.y += c.vy;
+    if (c.y + h > H) { c.y = H - h; c.vy = -c.vy * (.72 + Math.random() * .12); }
+    dibu(k, c.x, c.y);
+    if (c.x + w < 0 || c.x > W) c = siguiente();
+  };
+  const cuadro = ahora => {
+    if (cascada !== yo) return;
+    resto += Math.min(100, ahora - t0); t0 = ahora;
+    while (resto >= 1000 / 60 && c) { paso(); resto -= 1000 / 60; }
+    if (c) yo.raf = requestAnimationFrame(cuadro);
+  };
+  yo.raf = requestAnimationFrame(cuadro);
+}
+
 function finRonda() {
   const r = run.r; rapido = false;
   if (r.estado === 'ganada') {
@@ -2007,6 +2042,7 @@ function finRonda() {
       hoja(`<div class="sub">Nivel ${run.plaza}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
         ${nuevo ? `<div class="par"><div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div></div>` : ''}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}</button><button class="btn main" id="sigue">Sin fin</button></div>`, '¡Ganaste la partida!');
+      Sonido.musica('triunfo'); lanzarCascada();
       $('otra').setAttribute('aria-label', 'Volver al inicio');
       $('sigue').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
       $('otra').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
