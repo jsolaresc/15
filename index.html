@@ -447,7 +447,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
 .ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - var(--th,150px)) / 2 * .69 - 10px),104px)}
 .ofertas .estante{display:flex;justify-content:center;gap:clamp(8px,3cqw,16px)}
-.ofertas .seccion{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ofertas .seccion{display:flex;flex-direction:column;align-items:center;gap:18px}
 .ofertas .rot{font:700 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#f3ead6a6}
 .ofertas .seccion.mejoras{padding:8px 12px 10px;border-radius:14px;background:#00000038;box-shadow:inset 0 0 0 1.5px #e8c27a40}
 .ofertas .seccion.mejoras .rot{color:var(--dorado1)}
@@ -2633,10 +2633,10 @@ const GUIA = {
   elegir: { txt: 'Elegí cartas que sumen 15.', foco: ['#mano'] },
   jugar: { txt: '¡15! Jugá la mano.', foco: ['#btnCap'] },
   descartar: { txt: 'Descartá una carta para cambiarla.', foco: ['#mano', '#btnDes'] },
-  contadores: { txt: 'Manos y Descartes que te quedan.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
-  mazo: { txt: 'Tocá el mazo: tus juegos y las cartas que quedan.', foco: ['#pila'] },
+  contadores: { txt: 'Acá ves cuántas Manos y Descartes te quedan.', foco: ['#btnCap', '#btnDes'], sig: 'Siguiente' },
+  mazo: { txt: 'Tocá el mazo para ver tus juegos y las cartas que te quedan.', foco: ['#pila'] },
   meta: { txt: 'Llegá al objetivo antes de quedarte sin Manos.', foco: ['.marcador'], sig: 'Jugar' },
-  t_ofertas: { txt: 'Comprá una mejora.', foco: ['#ofertas'] },
+  t_ofertas: { txt: 'En la tienda podés comprar Monos y mejoras o eliminar Maldiciones.', foco: ['#ofertas'] },
   t_tuyos: { txt: 'Tus Monos y consumibles. Las Maldiciones se eliminan acá.', foco: ['#tuyos'], sig: 'Siguiente' },
   t_seguir: { txt: 'Barajar cambia las ofertas. Continuar sigue a la próxima ronda.', foco: ['#renovar', '#seguir'], sig: 'Entendido' },
   a_mal: { txt: 'Maldición: dura hasta que la elimines en la tienda.', foco: ['#maldiciones'], sig: 'Entendido' },
@@ -3419,7 +3419,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 18:13' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-14 18:22' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
