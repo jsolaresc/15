@@ -25,7 +25,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - `src/core.js`: las reglas, sin interfaz.
 - `src/ui.html`: la interfaz.
 - `src/analitica.js`: registro de eventos para el análisis de juego.
-- `musica/`: la música de Joaquín (15, 15 Jefe y 15 Triunfo), en loop; se oye bajo y se ajusta en Configuración > Música.
+- `musica/`: la música de Joaquín (15, 15 Jefe y 15 Triunfo), en loop; los archivos ya vienen bajos (−17 dB); en Configuración > Música arranca en 80%.
 - `src/arte.js`: el cartel fileteado de la portada y los símbolos de los palos.
 - `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300`).
 - `herramientas/exportar.js`: genera las cartas base en SVG (`node herramientas/exportar.js cartas-svg`).
