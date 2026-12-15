@@ -949,8 +949,10 @@ const MAL = id => Core.MALDICIONES.find(m => m.id === id);
 const volGanancia = v => (v * .8 / 100) ** 2;
 const Sonido = (() => {
   let ctx = null, master, bus = {}, ruidoBuf = null, pista = 'menu';
+  // En iPhone resume() puede devolver una promesa rechazada (o nada, en Safari viejo): no tiene que cortar nada.
+  const reanudar = () => { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
   const init = () => {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') reanudar(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
     for (const k of ['musica', 'efectos']) { bus[k] = ctx.createGain(); bus[k].connect(master); }
@@ -1049,12 +1051,18 @@ const Sonido = (() => {
     if (nuevo.g) { nuevo.g.gain.cancelScheduledValues(t); nuevo.g.gain.setValueAtTime(0, t); nuevo.g.gain.linearRampToValueAtTime(1, t + (p === 'triunfo' ? .15 : .8)); }
     sonar();
   };
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); sonar(); });
-  return { init, aplicar, musica, fx: new Proxy(fx, { get: (o, k) => (...a) => { if (ctx && aj.efectos > 0) o[k](...a); } }) };
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : reanudar(); sonar(); });
+  /* El navegador deja arrancar el audio solo dentro de un gesto que cuenta como "activación". En el celular el apoyar
+     del dedo (pointerdown) no cuenta: cuenta el soltar (pointerup, touchend, click). Antes el audio se armaba solo en
+     pointerdown, así que en el celular quedaba suspendido y la música nunca arrancaba, hasta que en Configuración el
+     deslizador de volumen volvía a llamar a init y a aplicar dentro de un gesto válido.
+     Ahora cada gesto crea el audio si falta, lo reanuda si quedó suspendido (también después de una llamada o de
+     bloquear el teléfono) y arranca la música si le toca sonar y está en pausa. Si el jugador la apagó, sigue apagada. */
+  const desbloquear = () => { init(); if (ctx) sonar(); };
+  return { init, aplicar, musica, desbloquear, fx: new Proxy(fx, { get: (o, k) => (...a) => { if (ctx && aj.efectos > 0) o[k](...a); } }) };
 })();
 const vibrar = ms => { if (aj.vibracion && navigator.vibrate) navigator.vibrate(ms); };
-addEventListener('pointerdown', () => Sonido.init(), { capture: true });
-addEventListener('keydown', () => Sonido.init(), { capture: true });
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, Sonido.desbloquear, { capture: true, passive: true });
 
 /* ---------- Movimiento y orientación ---------- */
 const QUIETO = matchMedia('(prefers-reduced-motion:reduce)');
