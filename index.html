@@ -870,8 +870,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'verde', nombre: 'Mazo verde', titulo: '−1 Carta +1 Descarte', desc: '−1 carta en la mano y +1 Descarte por ronda', color: '#2f6b35', mano: -1, descartes: 1 },
     { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
     { id: 'amarillo', nombre: 'Mazo amarillo', titulo: 'Menos monedas', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
-    { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, sin Descartes', color: '#0f3d24', dificil: true,
-      cartas: 15, mano: -2, descartes: -3, factor: 0.8 },
+    { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, 2 Descartes', color: '#0f3d24', dificil: true,
+      cartas: 15, mano: -2, descartes: -1, factor: 0.8 },
   ];
 
   function nuevaPartida(seed, mazoId) {
@@ -1155,23 +1155,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
     if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin manos'; return; }
     const puedeDescartar = r.descartes > 0 && r.mano.length > 0 && r.mazo.length > 0;
-    r.atascada = false;
-    if (!puedeDescartar && opciones(run, r).length === 0) {
-      // Sin jugadas ni Descartes: si quedan Manos y cartas en el mazo, podés cambiar la mano por 1 Mano.
-      if (r.capturas > 1 && r.mazo.length) { r.atascada = true; return; }
-      r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes';
-    }
-  }
-
-  // Cambiar la mano (solo atascado): la mano vuelve al mazo, se mezcla, robás de nuevo y gastás 1 Mano.
-  function cambiarMano(run, r) {
-    if (!r.atascada) return { error: 'Todavía tenés jugadas' };
-    r.capturas--; r.atascada = false;
-    r.mazo = shuffle(r.mazo.concat(r.mano), run.rand); r.mano = []; r.ocultas.clear();
-    r.log.unshift('Cambiaste la mano (−1 Mano)');
-    reponer(r);
-    evaluar(run, r);
-    return { ok: true };
+    // Sin jugadas ni Descartes se pierde la ronda: la única salida a una mano trabada son los Descartes.
+    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
   }
 
   // Devuelve el detalle del cobro para mostrarlo paso a paso.
@@ -1481,10 +1466,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     const cartas = a => a.map(id => porId.get(id)).filter(Boolean);
     const run = { ...o.run, rand: rng(o.rand), baraja: o.baraja, monos: o.monos.map(id => MONOS.find(m => m.id === id)).filter(Boolean) };
     if (o.r) run.r = { ...o.r, mazo: cartas(o.r.mazo), mano: cartas(o.r.mano), capturadas: cartas(o.r.capturadas), ocultas: new Set(o.r.ocultas) };
+    // Partidas guardadas con la mano trabada de cuando existía "Cambiar mano": ahora esa ronda se pierde.
+    if (run.r && run.r.atascada) { delete run.r.atascada; if (run.r.estado === 'jugando') evaluar(run, run.r); }
     return run;
   }
 
-  const api = { permanentes, cambiarMano, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -2769,10 +2756,7 @@ function pintar() {
   pintarPuntos(); pintarPlata();
   $('caps').textContent = r.capturas; $('dess').textContent = r.descartes; $('mazoN').textContent = r.mazo.length;
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
-  $('btnDes').setAttribute('aria-label', r.atascada ? 'Sin jugadas: cambiar la mano por 1 Mano' : `Descartar, quedan ${r.descartes}`);
-  $('btnDes').querySelector('span').textContent = r.atascada ? 'Cambiar mano' : 'Descartar';
-  $('dess').textContent = r.atascada ? '−1' : r.descartes;
-  $('btnDes').classList.toggle('pista', !!r.atascada);
+  $('btnDes').setAttribute('aria-label', `Descartar, quedan ${r.descartes}`);
   $('pila').setAttribute('aria-label', `${r.mazo.length} cartas en el mazo`);
   const extra = [...(tormentaVista ? [tormentaVista] : []), ...(skibidiVista || [])];
   const mano = manoOrdenada(extra.length ? { ...r, mano: (skibidiVista ? [] : r.mano).concat(extra) } : r).filter(c => skibidiVista ? true : !retenidas || !retenidas.has(c.id));
@@ -2827,7 +2811,7 @@ function vista() {
     $('arco').setAttribute('stroke-dasharray', '0 400'); $('suma').textContent = '??'; $('suma').classList.remove('vacio');
     $('sobra').textContent = ''; an.classList.remove('ok', 'pasado');
     $('btnCap').disabled = !(cartas.length >= 2 && r.capturas > 0);
-    $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+    $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
     $('aviso').textContent = ''; $('aviso').classList.remove('malo'); $('jugada').innerHTML = ''; $('calc').classList.add('hide');
   document.querySelectorAll('#mano .carta.vetada').forEach(el => el.classList.remove('vetada'));
     return;
@@ -2840,7 +2824,7 @@ function vista() {
   const err = cartas.length >= 2 ? Core.errorCaptura(run, r, cartas) : 'pocas';
   an.classList.toggle('ok', !err);
   $('btnCap').disabled = !!err;
-  $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+  $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
   $('aviso').textContent = ''; $('aviso').classList.remove('malo'); $('jugada').innerHTML = ''; $('calc').classList.add('hide');
   document.querySelectorAll('#mano .carta.vetada').forEach(el => el.classList.remove('vetada'));
   if (err && err !== 'pocas' && !err.startsWith('Suma')) {
@@ -2940,15 +2924,6 @@ $('btnCap').onclick = async () => {
 function pintarSinVista() { const o = ocupado; ocupado = true; pintar(); ocupado = o; }
 $('btnDes').onclick = async () => {
   if (ocupado) return;
-  if (run.r.atascada) {
-    // Sin jugadas ni Descartes: la mano vuelve al mazo y robás otra, a cambio de 1 Mano.
-    ocupado = true; sel = new Set(); cerrarTip(); Sonido.fx.barajar(); vibrar(10);
-    $$('#mano .carta').forEach((el, i) => { el.style.animationDelay = i * 40 + 'ms'; el.classList.add('skibidi-sale'); });
-    vivo('Cambiaste la mano'); await esperar(650);
-    Core.cambiarMano(run, run.r); ocupado = false;
-    Sonido.fx.robar(run.r.mano.length); entrantes = run.r.mano.map(c => c.id);
-    pintar(); finRonda(); return;
-  }
   const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
   if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; if (res.error.startsWith('El Contrabandista')) avisarMal('contrabandista'); return; }
   Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set();
@@ -3440,7 +3415,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-16 03:39' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-16 04:50' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);

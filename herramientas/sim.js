@@ -20,7 +20,6 @@ function jugarRonda(run, objetivoInfinito) {
   if (objetivoInfinito) r.objetivo = 1e12;
   let guard = 0;
   while (r.estado === 'jugando' && guard++ < 100) {
-    if (r.atascada) { C.cambiarMano(run, r); continue; }
     const best = mejorCaptura(run, r);
     const flojo = !best || best.total < 70;
     if (flojo && r.descartes > 0 && r.mazo.length > 0) { C.descartar(run, r, elegirDescarte(run, r)); continue; }

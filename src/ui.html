@@ -1678,10 +1678,7 @@ function pintar() {
   pintarPuntos(); pintarPlata();
   $('caps').textContent = r.capturas; $('dess').textContent = r.descartes; $('mazoN').textContent = r.mazo.length;
   $('btnCap').setAttribute('aria-label', `Jugar mano, quedan ${r.capturas}`);
-  $('btnDes').setAttribute('aria-label', r.atascada ? 'Sin jugadas: cambiar la mano por 1 Mano' : `Descartar, quedan ${r.descartes}`);
-  $('btnDes').querySelector('span').textContent = r.atascada ? 'Cambiar mano' : 'Descartar';
-  $('dess').textContent = r.atascada ? '−1' : r.descartes;
-  $('btnDes').classList.toggle('pista', !!r.atascada);
+  $('btnDes').setAttribute('aria-label', `Descartar, quedan ${r.descartes}`);
   $('pila').setAttribute('aria-label', `${r.mazo.length} cartas en el mazo`);
   const extra = [...(tormentaVista ? [tormentaVista] : []), ...(skibidiVista || [])];
   const mano = manoOrdenada(extra.length ? { ...r, mano: (skibidiVista ? [] : r.mano).concat(extra) } : r).filter(c => skibidiVista ? true : !retenidas || !retenidas.has(c.id));
@@ -1736,7 +1733,7 @@ function vista() {
     $('arco').setAttribute('stroke-dasharray', '0 400'); $('suma').textContent = '??'; $('suma').classList.remove('vacio');
     $('sobra').textContent = ''; an.classList.remove('ok', 'pasado');
     $('btnCap').disabled = !(cartas.length >= 2 && r.capturas > 0);
-    $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+    $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
     $('aviso').textContent = ''; $('aviso').classList.remove('malo'); $('jugada').innerHTML = ''; $('calc').classList.add('hide');
   document.querySelectorAll('#mano .carta.vetada').forEach(el => el.classList.remove('vetada'));
     return;
@@ -1749,7 +1746,7 @@ function vista() {
   const err = cartas.length >= 2 ? Core.errorCaptura(run, r, cartas) : 'pocas';
   an.classList.toggle('ok', !err);
   $('btnCap').disabled = !!err;
-  $('btnDes').disabled = !r.atascada && !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
+  $('btnDes').disabled = !(cartas.length >= 1 && cartas.length <= Core.MAX_DESCARTE && r.descartes > 0 && r.mazo.length > 0);
   $('aviso').textContent = ''; $('aviso').classList.remove('malo'); $('jugada').innerHTML = ''; $('calc').classList.add('hide');
   document.querySelectorAll('#mano .carta.vetada').forEach(el => el.classList.remove('vetada'));
   if (err && err !== 'pocas' && !err.startsWith('Suma')) {
@@ -1849,15 +1846,6 @@ $('btnCap').onclick = async () => {
 function pintarSinVista() { const o = ocupado; ocupado = true; pintar(); ocupado = o; }
 $('btnDes').onclick = async () => {
   if (ocupado) return;
-  if (run.r.atascada) {
-    // Sin jugadas ni Descartes: la mano vuelve al mazo y robás otra, a cambio de 1 Mano.
-    ocupado = true; sel = new Set(); cerrarTip(); Sonido.fx.barajar(); vibrar(10);
-    $$('#mano .carta').forEach((el, i) => { el.style.animationDelay = i * 40 + 'ms'; el.classList.add('skibidi-sale'); });
-    vivo('Cambiaste la mano'); await esperar(650);
-    Core.cambiarMano(run, run.r); ocupado = false;
-    Sonido.fx.robar(run.r.mano.length); entrantes = run.r.mano.map(c => c.id);
-    pintar(); finRonda(); return;
-  }
   const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
   if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; if (res.error.startsWith('El Contrabandista')) avisarMal('contrabandista'); return; }
   Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set();
