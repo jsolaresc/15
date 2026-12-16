@@ -166,8 +166,8 @@
     { id: 'verde', nombre: 'Mazo verde', titulo: '−1 Carta +1 Descarte', desc: '−1 carta en la mano y +1 Descarte por ronda', color: '#2f6b35', mano: -1, descartes: 1 },
     { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
     { id: 'amarillo', nombre: 'Mazo amarillo', titulo: 'Menos monedas', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
-    { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, sin Descartes', color: '#0f3d24', dificil: true,
-      cartas: 15, mano: -2, descartes: -3, factor: 0.8 },
+    { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, 2 Descartes', color: '#0f3d24', dificil: true,
+      cartas: 15, mano: -2, descartes: -1, factor: 0.8 },
   ];
 
   function nuevaPartida(seed, mazoId) {
@@ -451,23 +451,8 @@
     if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
     if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin manos'; return; }
     const puedeDescartar = r.descartes > 0 && r.mano.length > 0 && r.mazo.length > 0;
-    r.atascada = false;
-    if (!puedeDescartar && opciones(run, r).length === 0) {
-      // Sin jugadas ni Descartes: si quedan Manos y cartas en el mazo, podés cambiar la mano por 1 Mano.
-      if (r.capturas > 1 && r.mazo.length) { r.atascada = true; return; }
-      r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes';
-    }
-  }
-
-  // Cambiar la mano (solo atascado): la mano vuelve al mazo, se mezcla, robás de nuevo y gastás 1 Mano.
-  function cambiarMano(run, r) {
-    if (!r.atascada) return { error: 'Todavía tenés jugadas' };
-    r.capturas--; r.atascada = false;
-    r.mazo = shuffle(r.mazo.concat(r.mano), run.rand); r.mano = []; r.ocultas.clear();
-    r.log.unshift('Cambiaste la mano (−1 Mano)');
-    reponer(r);
-    evaluar(run, r);
-    return { ok: true };
+    // Sin jugadas ni Descartes se pierde la ronda: la única salida a una mano trabada son los Descartes.
+    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
   }
 
   // Devuelve el detalle del cobro para mostrarlo paso a paso.
@@ -777,9 +762,11 @@
     const cartas = a => a.map(id => porId.get(id)).filter(Boolean);
     const run = { ...o.run, rand: rng(o.rand), baraja: o.baraja, monos: o.monos.map(id => MONOS.find(m => m.id === id)).filter(Boolean) };
     if (o.r) run.r = { ...o.r, mazo: cartas(o.r.mazo), mano: cartas(o.r.mano), capturadas: cartas(o.r.capturadas), ocultas: new Set(o.r.ocultas) };
+    // Partidas guardadas con la mano trabada de cuando existía "Cambiar mano": ahora esa ronda se pierde.
+    if (run.r && run.r.atascada) { delete run.r.atascada; if (run.r.estado === 'jugando') evaluar(run, run.r); }
     return run;
   }
 
-  const api = { permanentes, cambiarMano, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
