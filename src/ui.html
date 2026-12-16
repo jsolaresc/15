@@ -160,7 +160,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini[aria-expanded=true]{transform:translateY(-4px);box-shadow:0 0 0 3px var(--ocre),0 6px 12px #0006}
 .mini .ini{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:800 52cqw/1 var(--num)}
 .mini.mono{background:var(--papel);color:var(--tinta)}
-.mini.mono .banda{position:absolute;inset:0 0 auto;height:14%}
+.mini.mono .banda{position:absolute;inset:0 0 auto;height:10%}
 .mini[data-anulado]{filter:grayscale(1) brightness(.6)}
 .mini[data-anulado]::after{content:'';position:absolute;left:-10%;right:-10%;top:50%;height:3px;background:#e05a4a;transform:rotate(-55deg);box-shadow:0 0 0 1px #0006}
 .mini.mono.arrastrando{z-index:6;transition:none;box-shadow:0 12px 22px #000a;scale:1.08}#monos .mini.mono,#tuyos .mini.mono{touch-action:none}
@@ -2002,7 +2002,7 @@ function imagenCarta(c, w, h, dpr) {
 function imagenMono(m, w, h, dpr) {
   const banda = { comun: '#8aa596', poco: '#4f86c6', raro: '#9b55b8', legendario: '#d9a441' }[RAREZA[m.rareza]] || '#8aa596';
   const dib = (IconosClasicos.dibujar('mono', m) || '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/font-family:var\(--num\)/g, 'font-family:Georgia,serif');
-  return svgALienzo(svgSuelto(`<clipPath id="k"><rect width="100" height="145" rx="9"/></clipPath><g clip-path="url(#k)"><rect width="100" height="145" fill="#f3ead6"/>${dib}<rect width="100" height="20" fill="${banda}"/></g><rect x=".6" y=".6" width="98.8" height="143.8" rx="9" fill="none" stroke="#22180f" stroke-width="1.2"/>`, w, h, dpr), w, h, dpr);
+  return svgALienzo(svgSuelto(`<clipPath id="k"><rect width="100" height="145" rx="9"/></clipPath><g clip-path="url(#k)"><rect width="100" height="145" fill="#f3ead6"/>${dib}<rect width="100" height="14" fill="${banda}"/></g><rect x=".6" y=".6" width="98.8" height="143.8" rx="9" fill="none" stroke="#22180f" stroke-width="1.2"/>`, w, h, dpr), w, h, dpr);
 }
 function imagenMal(m, w, h, dpr) {
   const dib = (IconosClasicos.dibujar('mal', m) || '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/font-family:var\(--num\)/g, 'font-family:Georgia,serif');
