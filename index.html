@@ -787,7 +787,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'gaucho', nombre: 'El Gaucho', rareza: 'Raro', precio: 8, fam: { palo: 'bastos', t: 'x', v: 2 } },
     { id: 'comadre', nombre: 'La Comadre', rareza: 'Común', precio: 4, fam: { jugada: 'terna', t: 'f', v: 40 } },
     { id: 'cuatrero', nombre: 'El Cuatrero', rareza: 'Común', precio: 4, fam: { jugada: 'cuaterna', t: 'f', v: 50 } },
-    { id: 'escobero', nombre: 'La Escobera', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
+    { id: 'escobero', nombre: 'El Escobero', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
     { id: 'novios', nombre: 'Los Novios', rareza: 'Poco común', precio: 6, fam: { jugada: 'pareja', t: 'm', v: 6 }, logro: 'jug:pareja:15' },
     { id: 'payador', nombre: 'El Payador', rareza: 'Poco común', precio: 6, fam: { jugada: 'terna', t: 'm', v: 8 }, logro: 'jug:terna:15' },
     { id: 'murga', nombre: 'La Murga', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
@@ -1708,9 +1708,10 @@ const IconosClasicos = (() => {
   function retrato(m) {
     const img = retratoDe(m.id); if (!img) return '';
     const f = m.fam, [txt, t] = RETRATO_VAL[m.id] || (f ? [signo(f.t, f.v), tVal(f.t)] : ['', 'n']);
-    return `<image href="${img}" x="2" y="14.5" width="96" height="100" preserveAspectRatio="xMidYMax meet"/>`
-      + `<rect x="0" y="114.5" width="100" height="31" fill="#f3ead6"/>`
-      + (t === 'p' ? moneda(37, 129, 8) + valor(txt, t, { x: 60, y: 140 }) : valor(txt, t, { y: 140 }));
+    // En Figma la carta mide 160 × 232 y el número 32 px: acá (100 × 145) son 20.
+    return `<image href="${img}" x="4" y="20" width="92" height="101" preserveAspectRatio="xMidYMax meet"/>`
+      + `<rect x="0" y="121" width="100" height="24" fill="#f3ead6"/>`
+      + (t === 'p' ? moneda(40, 133, 6) + valor(txt, t, { x: 57, y: 140, tam: 20 }) : valor(txt, t, { y: 140, tam: 20 }));
   }
   function mono(m) {
     const r = retrato(m); if (r) return r;
@@ -3439,7 +3440,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-16 03:34' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-16 03:39' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);

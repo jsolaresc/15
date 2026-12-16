@@ -144,9 +144,10 @@ const IconosClasicos = (() => {
   function retrato(m) {
     const img = retratoDe(m.id); if (!img) return '';
     const f = m.fam, [txt, t] = RETRATO_VAL[m.id] || (f ? [signo(f.t, f.v), tVal(f.t)] : ['', 'n']);
-    return `<image href="${img}" x="2" y="14.5" width="96" height="100" preserveAspectRatio="xMidYMax meet"/>`
-      + `<rect x="0" y="114.5" width="100" height="31" fill="#f3ead6"/>`
-      + (t === 'p' ? moneda(37, 129, 8) + valor(txt, t, { x: 60, y: 140 }) : valor(txt, t, { y: 140 }));
+    // En Figma la carta mide 160 × 232 y el número 32 px: acá (100 × 145) son 20.
+    return `<image href="${img}" x="4" y="20" width="92" height="101" preserveAspectRatio="xMidYMax meet"/>`
+      + `<rect x="0" y="121" width="100" height="24" fill="#f3ead6"/>`
+      + (t === 'p' ? moneda(40, 133, 6) + valor(txt, t, { x: 57, y: 140, tam: 20 }) : valor(txt, t, { y: 140, tam: 20 }));
   }
   function mono(m) {
     const r = retrato(m); if (r) return r;
