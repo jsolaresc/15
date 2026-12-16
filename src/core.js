@@ -32,7 +32,7 @@
   const PREMIO_RONDA = [3, 4, 5];
 
   const MONOS = [
-    { id: 'barrendero', nombre: 'El Barrendero', rareza: 'Poco común', precio: 6, desc: '+12 mult en cada Escoba' },
+    { id: 'barrendero', nombre: 'La Barrendera', rareza: 'Poco común', precio: 6, desc: '+12 mult en cada Escoba' },
     { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
     { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
     { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
@@ -41,7 +41,7 @@
     { id: 'equilibrista', nombre: 'El Equilibrista', rareza: 'Poco común', precio: 7, desc: 'x3 mult si la mano jugada tiene una carta de cada palo' },
     { id: 'abuelo', nombre: 'El Abuelo', rareza: 'Poco común', precio: 6, desc: 'Cada punto de recuento vale +1 en vez de +0,5' },
     { id: 'patron', nombre: 'El Patrón', rareza: 'Común', precio: 4, desc: '+15 fichas por cada figura jugada (sota, caballo o rey)' },
-    { id: 'caballerizo', nombre: 'El Caballerizo', rareza: 'Poco común', precio: 6, desc: '+4 mult por cada figura jugada' },
+    { id: 'caballerizo', nombre: 'El Caballero', rareza: 'Poco común', precio: 6, desc: '+4 mult por cada figura jugada' },
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
     { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
     { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
@@ -83,7 +83,7 @@
     { id: 'gaucho', nombre: 'El Gaucho', rareza: 'Raro', precio: 8, fam: { palo: 'bastos', t: 'x', v: 2 } },
     { id: 'comadre', nombre: 'La Comadre', rareza: 'Común', precio: 4, fam: { jugada: 'terna', t: 'f', v: 40 } },
     { id: 'cuatrero', nombre: 'El Cuatrero', rareza: 'Común', precio: 4, fam: { jugada: 'cuaterna', t: 'f', v: 50 } },
-    { id: 'escobero', nombre: 'El Escobero', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
+    { id: 'escobero', nombre: 'La Escobera', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
     { id: 'novios', nombre: 'Los Novios', rareza: 'Poco común', precio: 6, fam: { jugada: 'pareja', t: 'm', v: 6 }, logro: 'jug:pareja:15' },
     { id: 'payador', nombre: 'El Payador', rareza: 'Poco común', precio: 6, fam: { jugada: 'terna', t: 'm', v: 8 }, logro: 'jug:terna:15' },
     { id: 'murga', nombre: 'La Murga', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },

@@ -137,7 +137,19 @@ const IconosClasicos = (() => {
     elmono: () => (gen('monorey') ? `<image href="${gen('monorey')}" x="18" y="14" width="64" height="76" preserveAspectRatio="xMidYMax meet"/>` + valor('×4', 'x') : en(50, C, 1.25, 0, `<circle cx="-17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="-17" cy="0" r="4" fill="#e3b48f"/><circle cx="17" cy="0" r="4" fill="#e3b48f"/><circle cx="0" cy="0" r="18" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><path d="M-12 4c0-8 5-10 12-10s12 2 12 10c0 8-6 12-12 12s-12-4-12-12z" fill="#e3b48f"/><circle cx="-6" cy="-5" r="2.4" fill="${T}"/><circle cx="6" cy="-5" r="2.4" fill="${T}"/><path d="M-5 8q5 4 10 0" stroke="${T}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-12 -20l4-4 4 3 4-5 4 5 4-3 4 4-2 4h-20z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.5"/>`) + valor('×4', 'x')),
     seissiete: () => abanico([{ n: 6 }, { n: 7 }]) + valor('= 15', 'n'),
   };
+  // Monos con retrato (dibujos de Joaquín, figuras/mono-<id>.webp): el torso ocupa la carta
+  // y abajo va solo el número, sobre el color del fondo para que no se pegue con el dibujo.
+  const RETRATO_VAL = { barrendero: ['+12', 'm'], contable: ['+3', 'f'], monaguillo: ['+3', 'm'], usurero: ['+1', 'p'], descartadora: ['+10', 'f'], equilibrista: ['×3', 'x'], abuelo: ['+1', 'n'], caballerizo: ['+4', 'm'] };
+  const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
+  function retrato(m) {
+    const img = retratoDe(m.id); if (!img) return '';
+    const f = m.fam, [txt, t] = RETRATO_VAL[m.id] || (f ? [signo(f.t, f.v), tVal(f.t)] : ['', 'n']);
+    return `<image href="${img}" x="2" y="14.5" width="96" height="100" preserveAspectRatio="xMidYMax meet"/>`
+      + `<rect x="0" y="114.5" width="100" height="31" fill="#f3ead6"/>`
+      + (t === 'p' ? moneda(37, 129, 8) + valor(txt, t, { x: 60, y: 140 }) : valor(txt, t, { y: 140 }));
+  }
   function mono(m) {
+    const r = retrato(m); if (r) return r;
     if (MONO[m.id]) return MONO[m.id]();
     const f = m.fam; if (!f) return '';
     const v = valor(signo(f.t, f.v), tVal(f.t));
