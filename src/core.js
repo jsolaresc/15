@@ -59,10 +59,10 @@
     { id: 'tendera', nombre: 'La Tendera', rareza: 'Común', precio: 4, desc: '+2 monedas al ganar la ronda por cada Descarte sin usar' },
     { id: 'rematador', nombre: 'El Rematador', rareza: 'Poco común', precio: 6, desc: 'x3 mult en la última Mano de la ronda' },
     { id: 'coleccionista', nombre: 'El Coleccionista', rareza: 'Raro', precio: 8, desc: '+1 mult por cada carta mejorada en tu baraja' },
-    { id: 'buscavidas', nombre: 'El Buscavidas', rareza: 'Poco común', precio: 6, desc: '+2 mult para siempre cada vez que vendés un Mono', escala: true, logro: 'compra5' },
+    { id: 'buscavidas', nombre: 'El Salvavidas', rareza: 'Poco común', precio: 6, desc: '+2 mult para siempre cada vez que vendés un Mono', escala: true, logro: 'compra5' },
     { id: 'bandoneonista', nombre: 'El Bandoneonista', rareza: 'Raro', precio: 8, desc: '+10 mult si todas las cartas de la mano son del mismo palo', logro: 'escoba7' },
     { id: 'abuela', nombre: 'La Abuela', rareza: 'Legendario', precio: 10, desc: 'Las cartas que te quedan en la mano suman su número como fichas', logro: 'nivel7' },
-    { id: 'elmono', nombre: 'Mono', rareza: 'Legendario', precio: 15, desc: 'x4 mult en todas las manos' },
+    { id: 'elmono', nombre: 'El Mono', rareza: 'Legendario', precio: 15, desc: 'x4 mult en todas las manos' },
     { id: 'seissiete', nombre: '67', rareza: 'Poco común', precio: 6, desc: 'Un 6 y un 7 juntos suman 15 (o lo que pida la mano)' },
     // Brainrot: cada carta de su palo multiplica. Se desbloquean jugando muchas cartas de ese palo.
     { id: 'tungtung', nombre: 'Tung Tung Sahur', rareza: 'Raro', precio: 9, fam: { palo: 'bastos', t: 'xc', v: 1.5 }, logro: 'palo:bastos:60' },
