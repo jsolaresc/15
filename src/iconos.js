@@ -147,6 +147,8 @@ const IconosClasicos = (() => {
   const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'rematador'];
   // Ajustes de tamaño pedidos por Joaquín (17 dic).
   const ESCALA = { changarin: 1.1, pibe: .9, cajero: 1.12, joyero: 1.12, banquero: 1.1, seissiete: 1.08 };
+  // Cuánto bajan (los más grandes, para que la cabeza no toque el borde de arriba).
+  const BAJAR = { cajero: 13, joyero: 13, banquero: 15 };
   // De qué lado tiene el objeto en la mano (i = izquierda, d = derecha, ambos = los dos).
   const LADO = { monaguillo: 'd', cantinero: 'i', bodeguero: 'd', herrero: 'i', guapo: 'd', compadrito: 'd', lenador: 'd', pastor: 'i', gaucho: 'd', usurero: 'i', cajero: 'i', joyero: 'd', banquero: 'd', equilibrista: 'ambos', barrendero: 'i', escobero: 'i' };
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
@@ -174,9 +176,9 @@ const IconosClasicos = (() => {
         h = 126 * k; w = h * r;
         // Lo que tiene en la mano (copa, basto, espada, bandeja) no se corta: si el dibujo es más ancho
         // que la carta, se apoya del lado del objeto y se corta el hombro del otro lado.
-        const max = lado === 'ambos' ? 104 : 112;
+        const max = lado === 'ambos' ? 112 : 112;
         if (w > max) { w = max; h = w / r; }
-        y = 143 - h;
+        y = 143 - h + (BAJAR[m.id] || 0);
       }
       const x = w <= 90 || !lado || lado === 'ambos' ? 50 - w / 2 : lado === 'i' ? 5 : 95 - w;
       dibujo = `<image href="${img}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
