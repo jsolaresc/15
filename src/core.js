@@ -43,7 +43,7 @@
     { id: 'patron', nombre: 'El Patrón', rareza: 'Común', precio: 4, desc: '+15 fichas por cada figura jugada (sota, caballo o rey)' },
     { id: 'caballerizo', nombre: 'El Caballero', rareza: 'Poco común', precio: 6, desc: '+4 mult por cada figura jugada' },
     { id: 'gloton', nombre: 'El Glotón', rareza: 'Raro', precio: 8, desc: '+1 mult permanente cada vez que hacés una Escoba', escala: true },
-    { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'El 7 de oros da x2 mult y cuenta como dos sietes' },
+    { id: 'sietebello', nombre: 'El Siete Bello', rareza: 'Raro', precio: 8, desc: 'Cada 7 da x2 mult y cuenta como dos sietes' },
     { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
     { id: 'corte', nombre: 'La Corte', rareza: 'Poco común', precio: 6, desc: 'Cada figura puede valer 5 para sumar 15 (también las que son figuras por una mejora)' },
     { id: 'rey', nombre: 'La Corona', rareza: 'Raro', precio: 8, desc: 'x2 mult si la mano tiene un rey' },
@@ -259,7 +259,7 @@
 
   function recuento(run, cartas, escobas) {
     const mojada = maldito(run, 'mojada');
-    const sietes = cartas.filter(c => c.valor === 7).length + (activo(run, 'sietebello') && cartas.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
+    const sietes = cartas.filter(c => c.valor === 7).length * (activo(run, 'sietebello') ? 2 : 1);
     const figuras = cartas.filter(c => esFigura(run, c)).length;
     const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, figuras: figuras >= 3 };
     const n = Object.values(puntos).filter(Boolean).length;
@@ -335,7 +335,7 @@
         case 'gloton': if (run.glotonMult) add({ m: run.glotonMult }); break;
         case 'buscavidas': if (run.buscavidasMult) add({ m: run.buscavidasMult }); break;
         case 'equilibrista': if (new Set(cartas.map(c => c.palo)).size === 4) add({ x: 3, todas: true }); break;
-        case 'sietebello': { const b = cartas.find(c => c.valor === 7 && c.palo === 'oros'); if (b) add({ x: 2, en: b.id }); break; }
+        case 'sietebello': cartas.filter(c => c.valor === 7).forEach(c => add({ x: 2, en: c.id })); break;
         case 'dona': if (tipo === 'pareja') add({ x: 3 }); break;
         case 'rey': { const k = cartas.find(c => c.valor === 10); if (k) add({ x: 2, en: k.id }); break; }
         case 'tahur': if (e.i) add({ m: 2 * e.i }); break;
@@ -551,7 +551,7 @@
   }
 
   // Imanes: palo o jugada que un Mono favorece, y si alguno de tus imanes lo atrae.
-  const AFIN = { monaguillo: { palo: 'copas' }, usurero: { palo: 'oros' }, sietebello: { palo: 'oros' }, changarin: { jugada: 'pareja' }, dona: { jugada: 'pareja' }, mezquino: { jugada: 'pareja' }, barrendero: { jugada: 'escoba' }, gloton: { jugada: 'escoba' } };
+  const AFIN = { monaguillo: { palo: 'copas' }, usurero: { palo: 'oros' }, changarin: { jugada: 'pareja' }, dona: { jugada: 'pareja' }, mezquino: { jugada: 'pareja' }, barrendero: { jugada: 'escoba' }, gloton: { jugada: 'escoba' } };
   const afin = m => m.fam || AFIN[m.id] || null;
   const atrae = (run, f) => !!f && (run.imanes || []).some(i => (i.palo && i.palo === f.palo) || (i.jugada && i.jugada === f.jugada));
   const SINGJ = { pareja: 'Parejas', terna: 'Ternas', cuaterna: 'Cuaternas', escoba: 'Escobas' };

@@ -1299,7 +1299,7 @@ function accionTip(a, btn) {
 const ICO_REC = { sietes: '7', cartas: '15', escobas: ico('escoba'), figuras: ico('corona') };
 function progresoRec() {
   const r = run.r, cs = r.capturadas;
-  const sietes = cs.filter(c => c.valor === 7).length + (Core.tiene(run, 'sietebello') && cs.some(c => c.valor === 7 && c.palo === 'oros') ? 1 : 0);
+  const sietes = cs.filter(c => c.valor === 7).length * (Core.tiene(run, 'sietebello') ? 2 : 1);
   const figuras = cs.filter(c => Core.esFigura(run, c)).length;
   const rec = Core.recuento(run, cs, r.escobas);
   return { rec, metas: [

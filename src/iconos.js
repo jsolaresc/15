@@ -117,7 +117,7 @@ const IconosClasicos = (() => {
     patron: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('+15', 'f'),
     caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: 'caballo' })) + valor('+4', 'm'),
     gloton: () => jugada('escoba') + `<path d="M50 ${C + 58}v-18M42 ${C + 48}l8-8 8 8" fill="none" stroke="#2f8a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + valor('+1', 'm'),
-    sietebello: () => en(50, C, 1.35, 0, naipe({ palo: 'oros', n: 7 })) + valor('×2', 'x'),
+    sietebello: () => en(50, C, 1.35, 0, naipe({ n: 7 })) + valor('×2', 'x'),
     dona: () => jugada('pareja') + valor('×3', 'x'),
     corte: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('= 5', 'n'),
     rey: () => en(50, C, 1.35, 0, naipe({ fig: 'rey' })) + valor('×2', 'x'),
@@ -143,14 +143,14 @@ const IconosClasicos = (() => {
   const RAR_COL = { 'Común': '#8aa596', 'Poco común': '#4f86c6', 'Raro': '#9b55b8', 'Legendario': '#d9a441' };
   const RAR_TINTE = { 'Común': '#ecede0', 'Poco común': '#e6ebf1', 'Raro': '#efe6ee', 'Legendario': '#f4ead0' };
   // Proporción (ancho / alto) de cada dibujo, para que todos se vean del mismo tamaño.
-  const ASPECTO = {"abuelo": 0.71, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "descartadora": 0.61, "dona": 0.64, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "margen": 1.0, "monaguillo": 0.82, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "pibe": 0.83, "rematador": 0.92, "rey": 1.23, "seissiete": 1.71, "sietebello": 1.18, "sota": 0.92, "tendera": 0.61, "usurero": 0.68};
-  const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'rematador'];
+  const ASPECTO = {"abuelo": 0.71, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "comadre": 0.75, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "cuarteto": 0.88, "cuatrero": 0.76, "descartadora": 0.61, "dona": 0.64, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "manollena": 0.92, "margen": 1.0, "mayordomo": 0.75, "mezquino": 0.68, "milonga": 0.69, "monaguillo": 0.82, "murga": 0.79, "novios": 1.45, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "payador": 0.96, "pibe": 0.83, "rematador": 0.87, "rey": 1.23, "seissiete": 1.71, "sietebello": 1.18, "sota": 0.92, "tahur": 0.92, "tendera": 0.61, "usurero": 0.68};
+  const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'manollena', 'novios'];
   // Ajustes de tamaño pedidos por Joaquín (17 dic).
   const ESCALA = { changarin: 1.1, pibe: .9, cajero: 1.12, joyero: 1.12, banquero: 1.1, seissiete: 1.08 };
   // Cuánto bajan (los más grandes, para que la cabeza no toque el borde de arriba).
   const BAJAR = { cajero: 13, joyero: 13, banquero: 15 };
   // De qué lado tiene el objeto en la mano (i = izquierda, d = derecha, ambos = los dos).
-  const LADO = { monaguillo: 'd', cantinero: 'i', bodeguero: 'd', herrero: 'i', guapo: 'd', compadrito: 'd', lenador: 'd', pastor: 'i', gaucho: 'd', usurero: 'i', cajero: 'i', joyero: 'd', banquero: 'd', equilibrista: 'ambos', barrendero: 'i', escobero: 'i' };
+  const LADO = { monaguillo: 'd', cantinero: 'i', bodeguero: 'd', herrero: 'i', guapo: 'd', compadrito: 'd', lenador: 'd', pastor: 'i', gaucho: 'd', usurero: 'i', cajero: 'i', joyero: 'd', banquero: 'd', equilibrista: 'ambos', barrendero: 'i', escobero: 'i', mayordomo: 'd', murga: 'd', milonga: 'i', cuarteto: 'i' };
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
   function mono(m) {
     const f = m.fam, img = retratoDe(m.id);
@@ -182,6 +182,7 @@ const IconosClasicos = (() => {
       }
       const x = w <= 90 || !lado || lado === 'ambos' ? 50 - w / 2 : lado === 'i' ? 5 : 95 - w;
       dibujo = `<image href="${img}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
+      if (m.id === 'seissiete') dibujo += [['6', 27, 66], ['7', 74, 42]].map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="28" font-weight="800" fill="${T}" stroke="${tinte}" stroke-width="5" paint-order="stroke" style="font-family:var(--num)">${n}</text>`).join('');
     } else dibujo = `<g transform="translate(50 74) scale(1.15) translate(-50 -66)">${d}</g>`;
     return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>`;
   }
