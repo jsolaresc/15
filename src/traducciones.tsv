@@ -642,3 +642,11 @@ No se puede mover	Can't be moved	Impossible à déplacer	Non si può spostare	N�
 No tenés ese Mono	You don't have that Mono	Tu n'as pas ce Mono	Non hai quel Mono	Você não tem esse Mono
 El Salvavidas	The Lifebuoy	La Bouée	Il Salvagente	A Boia
 El Mono	The Monkey	Le Singe	La Scimmia	O Macaco
+{}. No jugás esta ronda.	{0}. You don't play this round.	{0}. Tu ne joues pas cette manche.	{0}. Non giochi questo round.	{0}. Você não joga esta rodada.
+Modo Infinito · Nivel {}	Endless Mode · Level {0}	Mode Infini · Niveau {0}	Modalità Infinita · Livello {0}	Modo Infinito · Nível {0}
+{} (ahora +{} mult)	{0} (now +{1} mult)	{0} (actuellement +{1} mult)	{0} (ora +{1} mult)	{0} (agora +{1} mult)
+{} (ahora copia a {})	{0} (now copying {1})	{0} (copie actuellement {1})	{0} (ora copia {1})	{0} (agora copia {1})
+{} (no hay nadie a su derecha)	{0} (there's no one to its right)	{0} (personne à sa droite)	{0} (non c'è nessuno alla sua destra)	{0} (não há ninguém à direita)
+{} (ahora: {})	{0} (now: {1})	{0} (actuellement : {1})	{0} (ora: {1})	{0} (agora: {1})
+Mono · {} · Rebaja	Mono · {0} · Discount	Mono · {0} · Rabais	Mono · {0} · Sconto	Mono · {0} · Desconto
+{} · Rebaja	{0} · Discount	{0} · Rabais	{0} · Sconto	{0} · Desconto
