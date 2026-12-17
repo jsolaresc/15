@@ -24,6 +24,15 @@ ui = (raiz / 'src/ui.html').read_text(encoding='utf-8')
 arte = (raiz / 'src/arte.js').read_text(encoding='utf-8')
 iconos = (raiz / 'src/iconos.js').read_text(encoding='utf-8')
 core = (raiz / 'src/core.js').read_text(encoding='utf-8')
+# Idiomas: el motor (src/idiomas.js) y las traducciones (src/traducciones.tsv: español, inglés, francés, italiano, portugués).
+trad = {}
+for linea in (raiz / 'src/traducciones.tsv').read_text(encoding='utf-8').splitlines()[1:]:
+    if not linea.strip() or linea.startswith('#') or linea.startswith('es\t'):
+        continue
+    c = linea.split('\t')
+    if len(c) == 5:
+        trad[c[0]] = c[1:]
+idiomas = 'const TRAD = ' + json.dumps(trad, ensure_ascii=False) + ';\n' + (raiz / 'src/idiomas.js').read_text(encoding='utf-8')
 icono = ''
 for tam, rel in ((64, 'icon'), (192, 'apple-touch-icon')):
     f = raiz / f'branding/icono-q-{tam}.png'
@@ -46,6 +55,6 @@ ui = ui.replace('/*ANALITICA*/', analitica)
 # Figuras (sota, caballo, rey) por palo: figuras/<palo>-<figura>.webp, dibujos de Joaquín.
 figuras = {f.stem: f'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((raiz / 'figuras').glob('*.webp'))}
 ui = ui.replace('/*FIGURAS*/', 'const FIGURAS = ' + json.dumps(figuras) + ';')
-html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*ICONOS*/', iconos).replace('/*CORE*/', core)
+html = ui.replace('/*ARTE_FIGMA*/', 'const ARTE = ' + json.dumps(arte_figma) + ';').replace('/*ARTE*/', arte).replace('/*ICONOS*/', iconos).replace('/*CORE*/', core).replace('/*IDIOMAS*/', idiomas)
 (raiz / 'index.html').write_text(html, encoding='utf-8')
 print(f'index.html listo ({len(arte_figma)} archivos de arte propio)')
