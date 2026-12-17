@@ -6,7 +6,7 @@
 const IconosClasicos = (() => {
   const T = '#1d1a16', PAPEL = '#fffaf0';
   const COL = { f: 'var(--fichas)', m: 'var(--mult)', x: 'var(--mult)', p: 'var(--cobre)', n: T };
-  const fmt = v => String(v).replace('.', ',');
+  const fmt = v => String(v).replace('.', typeof I18N !== 'undefined' && I18N.lang === 'en' ? '.' : ',');
 
   // ---------- piezas ----------
   // Un naipe centrado en (0,0), de 36 × 52. c: { palo, n, dorso, fig, rey, mejora, comodin, color, dibujo }
