@@ -25,6 +25,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - `src/core.js`: las reglas, sin interfaz.
 - `src/ui.html`: la interfaz.
 - `src/analitica.js`: registro de eventos para el análisis de juego.
+- `src/traducciones.tsv`: los textos en inglés, francés, italiano y portugués (se abre en una planilla; columnas separadas por tabulación). El juego se escribe en español y `src/idiomas.js` traduce lo que aparece en pantalla. Arranca en el idioma del celular (si no es uno de los cinco, en inglés) y se cambia en Configuración > Idioma. Para ver qué textos faltan: abrir el juego con `?faltan` y en la consola `I18N.faltan()`.
 - `musica/`: la música de Joaquín (15, 15 Jefe y 15 Triunfo), en loop; los archivos ya vienen bajos (−17 dB); en Configuración, Volumen, Música y Efectos arrancan en 100 (suben hasta 150).
 - `src/arte.js`: el cartel fileteado de la portada y los símbolos de los palos.
 - `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300`).
