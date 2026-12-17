@@ -143,8 +143,12 @@ const IconosClasicos = (() => {
   const RAR_COL = { 'Común': '#8aa596', 'Poco común': '#4f86c6', 'Raro': '#9b55b8', 'Legendario': '#d9a441' };
   const RAR_TINTE = { 'Común': '#ecede0', 'Poco común': '#e6ebf1', 'Raro': '#efe6ee', 'Legendario': '#f4ead0' };
   // Proporción (ancho / alto) de cada dibujo, para que todos se vean del mismo tamaño.
-  const ASPECTO = {"abuelo": 0.71, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "descartadora": 0.61, "dona": 0.64, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "margen": 1.0, "monaguillo": 0.82, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "pibe": 0.83, "rematador": 0.92, "rey": 1.23, "seissiete": 1.7, "sietebello": 1.18, "sota": 0.92, "tendera": 0.61, "usurero": 0.68};
+  const ASPECTO = {"abuelo": 0.71, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "descartadora": 0.61, "dona": 0.64, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "margen": 1.0, "monaguillo": 0.82, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "pibe": 0.83, "rematador": 0.92, "rey": 1.23, "seissiete": 1.71, "sietebello": 1.18, "sota": 0.92, "tendera": 0.61, "usurero": 0.68};
   const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'rematador'];
+  // Ajustes de tamaño pedidos por Joaquín (17 dic).
+  const ESCALA = { changarin: 1.1, pibe: .9, cajero: 1.12, joyero: 1.12, banquero: 1.1, seissiete: 1.08 };
+  // De qué lado tiene el objeto en la mano (i = izquierda, d = derecha, ambos = los dos).
+  const LADO = { monaguillo: 'd', cantinero: 'i', bodeguero: 'd', herrero: 'i', guapo: 'd', compadrito: 'd', lenador: 'd', pastor: 'i', gaucho: 'd', usurero: 'i', cajero: 'i', joyero: 'd', banquero: 'd', equilibrista: 'ambos', barrendero: 'i', escobero: 'i' };
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
   function mono(m) {
     const f = m.fam, img = retratoDe(m.id);
@@ -164,11 +168,20 @@ const IconosClasicos = (() => {
       // Objetos: centrados y lo más grandes que entren.
       const r = ASPECTO[m.id] || .75;
       let w, h, y;
-      if (OBJETOS.includes(m.id)) { w = Math.min(90, 106 * r); h = w / r; y = 74 - h / 2; }
-      else { h = 126; w = h * r; if (w > 112) { w = 112; h = w / r; } y = 143 - h; }
-      dibujo = `<image href="${img}" x="${(50 - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
+      const k = ESCALA[m.id] || 1, lado = LADO[m.id];
+      if (OBJETOS.includes(m.id)) { w = Math.min(90, 106 * r) * k; h = w / r; y = 74 - h / 2; }
+      else {
+        h = 126 * k; w = h * r;
+        // Lo que tiene en la mano (copa, basto, espada, bandeja) no se corta: si el dibujo es más ancho
+        // que la carta, se apoya del lado del objeto y se corta el hombro del otro lado.
+        const max = lado === 'ambos' ? 104 : 112;
+        if (w > max) { w = max; h = w / r; }
+        y = 143 - h;
+      }
+      const x = w <= 90 || !lado || lado === 'ambos' ? 50 - w / 2 : lado === 'i' ? 5 : 95 - w;
+      dibujo = `<image href="${img}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
     } else dibujo = `<g transform="translate(50 74) scale(1.15) translate(-50 -66)">${d}</g>`;
-    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<rect x="2.5" y="2.5" width="95" height="140" rx="7.5" fill="none" stroke="${col}" stroke-width="5"/>`;
+    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>`;
   }
   // Destellos alrededor de la carta (Monos que multiplican por cada carta).
   const brillos = (x, y) => [[-27, -24, 1], [27, -18, .8], [-25, 22, .7], [26, 26, .9]].map(([dx, dy, s]) => en(x + dx, y + dy, s, 0, '<path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#e8b33a"/>')).join('');
