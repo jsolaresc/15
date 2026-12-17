@@ -453,12 +453,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .oferta .carta{width:var(--mw)}
 .oferta .carta .mej{pointer-events:none}
 .oferta{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
-/* oferta destacada: brillo que recorre la carta y cartelito arriba */
+/* oferta destacada: brillo que recorre la carta y cartelito sobre el borde de abajo (arriba tapaba la banda de rareza) */
 .oferta.destacado>.mini,.oferta.destacado>.carta{box-shadow:0 0 0 2px var(--dorado1),0 0 18px #f1cf7f88;animation:latido 2.2s ease-in-out infinite}
 .oferta.destacado>.mini::after,.oferta.destacado>.carta::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 62%) -150% 0/250% 100% no-repeat;animation:reluce 2.2s ease-in-out infinite}
 @keyframes reluce{60%,100%{background-position:150% 0}}
 @keyframes latido{50%{box-shadow:0 0 0 2px var(--dorado1),0 0 26px #f1cf7fbb}}
-.chip-dest{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;font:700 11px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 2px 6px #0007}
+.chip-dest{position:absolute;top:calc(var(--mw) * 1.45 - 22px);left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;font:700 11px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 2px 6px #0007}
 .precio{font:800 18px/1 var(--num);color:var(--papel);display:flex;align-items:center}
 .oferta.vendida .mini,.oferta.vendida .carta{opacity:.25;filter:grayscale(1)}
 .oferta.vendida .precio{visibility:hidden}
@@ -2320,7 +2320,7 @@ function datosHTML() {
 }
 
 /* ---------- Arranque ---------- */
-if (/debug/.test(location.hash)) window.__15 = { get run() { return run; }, get ofertas() { return ofertas; }, pintar, pintarTienda, abrirTienda, finRonda, Core };
+if (/debug/.test(location.hash)) window.__15 = { get run() { return run; }, get ofertas() { return ofertas; }, pintar, pintarTienda, abrirTienda, finRonda, nuevaPartida, mini, Core };
 // Abanico de naipes en la portada: cuatro cartas que suman 15.
 function pintarAbanico() {
   const cs = [['oros', 1, -24], ['copas', 3, -8], ['espadas', 4, 8], ['bastos', 7, 24]];

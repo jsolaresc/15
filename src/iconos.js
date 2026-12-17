@@ -89,16 +89,16 @@ const IconosClasicos = (() => {
   const nube = (x, y, s = 1, col = '#cfd6dc') => en(x, y, s, 0, `<path d="M-20 8a9 9 0 0 1 2-17 12 12 0 0 1 22-5 10 10 0 0 1 16 8 8 8 0 0 1-2 14z" fill="${col}" stroke="${T}" stroke-width="2" stroke-linejoin="round"/>`);
   const gota = (x, y, s = 1) => en(x, y, s, 0, `<path d="M0 -10C4 -4 7 0 7 4a7 7 0 0 1-14 0c0-4 3-8 7-14z" fill="#5aa9dc" stroke="#1d3f63" stroke-width="1.6"/><circle cx="-2" cy="3" r="1.6" fill="#fff"/>`);
 
-  // Número del efecto, abajo de la carta.
-  function valor(txt, t, { y = 133, tam = 30, fondo = '#f3ead6', x = 50 } = {}) {
-    if (txt == null || txt === '') return '';
-    const tam2 = String(txt).length > 4 ? tam * .8 : tam;
-    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${tam2}" font-weight="800" fill="${COL[t] || t}" stroke="${fondo}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" style="font-family:var(--num)" letter-spacing="-1">${txt}</text>`;
+  // Número del efecto, abajo de la carta. Un solo tamaño (TAM) en mejoras, consumibles y Maldiciones.
+  // Los Monos no lo llevan: el dibujo solo, y el efecto en el tooltip (callar = true mientras se dibuja un Mono).
+  const TAM = 26;
+  let callar = false;
+  function valor(txt, t, { y = 133, tam = TAM, fondo = '#f3ead6', x = 50 } = {}) {
+    if (callar || txt == null || txt === '') return '';
+    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${tam}" font-weight="800" fill="${COL[t] || t}" stroke="${fondo}" stroke-width="5" paint-order="stroke" stroke-linejoin="round" style="font-family:var(--num)" letter-spacing="-1">${txt}</text>`;
   }
   const svg = cont => `<svg class="dib ico-c" viewBox="0 0 100 145" aria-hidden="true">${cont}</svg>`;
   const JUG_N = { pareja: 2, terna: 3, cuaterna: 4, escoba: 5 };
-  const signo = (t, v) => t === 'f' || t === 'm' ? `+${fmt(v)}` : `×${fmt(v)}`;
-  const tVal = t => t === 'xc' ? 'x' : t;
   // Abanico de dorsos de una jugada (la Escoba, 5 cartas).
   const jugada = (j, o = {}) => abanico(dorsos(JUG_N[j]), o);
 
@@ -108,14 +108,14 @@ const IconosClasicos = (() => {
     barrendero: () => jugada('escoba') + valor('+12', 'm'),
     contable: () => en(50, C, 1.35, 0, naipe({ dorso: true })) + valor('+3', 'f'),
     monaguillo: () => en(50, C, 1.35, 0, naipe({ palo: 'copas' })) + valor('+3', 'm'),
-    usurero: () => en(50, C, 1.35, 0, naipe({ palo: 'oros' })) + moneda(37, 125, 9) + valor('+1', 'p', { x: 60 }),
+    usurero: () => en(50, C, 1.35, 0, naipe({ palo: 'oros' })) + moneda(70, C + 26, 10),
     descartadora: () => en(40, C + 4, 1, -12, naipe({ dorso: true })) + en(64, C - 6, 1, 20, naipe({ dorso: true })) + flecha(52, C - 30, 78, C - 36) + valor('+10', 'f'),
     manollena: () => abanico(dorsos(4), { cy: 56, s: .92, abre: 14 }) + mano(50, 86, .9) + valor('+1', 'm'),
     equilibrista: () => abanico(['oros', 'copas', 'espadas', 'bastos'].map(p => ({ palo: p })), { s: .95 }) + valor('×3', 'x'),
     abuelo: () => anteojos(50, C, 1.15) + valor('+1', 'n'),
     patron: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('+15', 'f'),
     caballerizo: () => en(50, C, 1.35, 0, naipe({ fig: 'caballo' })) + valor('+4', 'm'),
-    gloton: () => jugada('escoba') + valor('+1', 'm', { x: 44 }) + `<path d="M70 132v-20M62 119l8-8 8 8" fill="none" stroke="#2f8a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    gloton: () => jugada('escoba') + `<path d="M50 ${C + 58}v-18M42 ${C + 48}l8-8 8 8" fill="none" stroke="#2f8a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
     sietebello: () => en(50, C, 1.35, 0, naipe({ palo: 'oros', n: 7 })) + valor('×2', 'x'),
     dona: () => jugada('pareja') + valor('×3', 'x'),
     corte: () => abanico([{ fig: 'sota' }, { fig: 'caballo' }, { fig: 'rey' }]) + valor('= 5', 'n'),
@@ -128,7 +128,7 @@ const IconosClasicos = (() => {
     changarin: () => jugada('pareja') + valor('+30', 'f'),
     mezquino: () => jugada('pareja') + en(78, C + 22, 1, 0, `<rect x="-8" y="-4" width="16" height="13" rx="2" fill="#e8b33a" stroke="${T}" stroke-width="1.8"/><path d="M-5 -4v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${T}" stroke-width="2"/>`) + valor('×2', 'x'),
     pibe: () => en(50, C, 1.35, 0, naipe({ n: 1 })) + valor('+3', 'm'),
-    tendera: () => en(50, C, 1.3, -8, naipe({ dorso: true })) + moneda(37, 125, 9) + valor('+2', 'p', { x: 60 }),
+    tendera: () => en(50, C, 1.3, -8, naipe({ dorso: true })) + moneda(70, C + 26, 10),
     rematador: () => en(50, C, 1, 0, `<g transform="rotate(-35)"><rect x="-4" y="-6" width="8" height="40" rx="3" fill="#a0662f" stroke="${T}" stroke-width="2"/><rect x="-17" y="-22" width="34" height="18" rx="3" fill="#8a8f98" stroke="${T}" stroke-width="2"/><rect x="-17" y="-22" width="34" height="5" rx="2" fill="#c9ced6"/></g><path d="M20 28h22" stroke="${T}" stroke-width="3" stroke-linecap="round"/>`) + valor('×3', 'x'),
     coleccionista: () => en(50, C, 1.35, 0, naipe({ mejora: 'dorada', dibujo: `<path d="M0 -10l3 6 6 1-4.5 4.5 1 6.5L0 5l-5.5 3 1-6.5L-9 -3l6-1z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.2"/>` })) + valor('+1', 'm'),
     buscavidas: () => monito(42, C, .95) + moneda(66, C + 14, 10) + valor('+2', 'm'),
@@ -137,26 +137,24 @@ const IconosClasicos = (() => {
     elmono: () => (gen('monorey') ? `<image href="${gen('monorey')}" x="18" y="14" width="64" height="76" preserveAspectRatio="xMidYMax meet"/>` + valor('×4', 'x') : en(50, C, 1.25, 0, `<circle cx="-17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="17" cy="0" r="8" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><circle cx="-17" cy="0" r="4" fill="#e3b48f"/><circle cx="17" cy="0" r="4" fill="#e3b48f"/><circle cx="0" cy="0" r="18" fill="#8a5a2b" stroke="${T}" stroke-width="2"/><path d="M-12 4c0-8 5-10 12-10s12 2 12 10c0 8-6 12-12 12s-12-4-12-12z" fill="#e3b48f"/><circle cx="-6" cy="-5" r="2.4" fill="${T}"/><circle cx="6" cy="-5" r="2.4" fill="${T}"/><path d="M-5 8q5 4 10 0" stroke="${T}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-12 -20l4-4 4 3 4-5 4 5 4-3 4 4-2 4h-20z" fill="#e8b33a" stroke="#8a5f1d" stroke-width="1.5"/>`) + valor('×4', 'x')),
     seissiete: () => abanico([{ n: 6 }, { n: 7 }]) + valor('= 15', 'n'),
   };
-  // Monos con retrato (dibujos de Joaquín, figuras/mono-<id>.webp): el torso ocupa la carta
-  // y abajo va solo el número, sobre el color del fondo para que no se pegue con el dibujo.
-  const RETRATO_VAL = { barrendero: ['+12', 'm'], contable: ['+3', 'f'], monaguillo: ['+3', 'm'], usurero: ['+1', 'p'], descartadora: ['+10', 'f'], equilibrista: ['×3', 'x'], abuelo: ['+1', 'n'], caballerizo: ['+4', 'm'] };
+  // Monos con retrato (dibujos de Joaquín, figuras/mono-<id>.webp): el torso ocupa la carta hasta el borde de abajo.
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
   function retrato(m) {
     const img = retratoDe(m.id); if (!img) return '';
-    const f = m.fam, [txt, t] = RETRATO_VAL[m.id] || (f ? [signo(f.t, f.v), tVal(f.t)] : ['', 'n']);
-    // En Figma la carta mide 160 × 232 y el número 32 px: acá (100 × 145) son 20.
-    return `<image href="${img}" x="4" y="20" width="92" height="101" preserveAspectRatio="xMidYMax meet"/>`
-      + `<rect x="0" y="121" width="100" height="24" fill="#f3ead6"/>`
-      + (t === 'p' ? moneda(40, 133, 6) + valor(txt, t, { x: 57, y: 140, tam: 20 }) : valor(txt, t, { y: 140, tam: 20 }));
+    return `<image href="${img}" x="2" y="20" width="96" height="125" preserveAspectRatio="xMidYMax meet"/>`;
   }
+  // Sin número abajo, el dibujo baja para quedar centrado entre la banda de rareza y el borde.
   function mono(m) {
     const r = retrato(m); if (r) return r;
-    if (MONO[m.id]) return MONO[m.id]();
-    const f = m.fam; if (!f) return '';
-    const v = valor(signo(f.t, f.v), tVal(f.t));
-    if (f.jugada) return jugada(f.jugada) + v;
-    if (f.t === 'x') return abanico([{ palo: f.palo }, { palo: f.palo }]) + v;
-    return en(50, C, 1.35, 0, naipe({ palo: f.palo })) + (f.t === 'xc' ? brillos(50, C) : '') + v;
+    callar = true;
+    try {
+      const f = m.fam;
+      const d = MONO[m.id] ? MONO[m.id]() : !f ? ''
+        : f.jugada ? jugada(f.jugada)
+        : f.t === 'x' ? abanico([{ palo: f.palo }, { palo: f.palo }])
+        : en(50, C, 1.35, 0, naipe({ palo: f.palo })) + (f.t === 'xc' ? brillos(50, C) : '');
+      return d && `<g transform="translate(0 12)">${d}</g>`;
+    } finally { callar = false; }
   }
   // Destellos alrededor de la carta (Monos que multiplican por cada carta).
   const brillos = (x, y) => [[-27, -24, 1], [27, -18, .8], [-25, 22, .7], [26, 26, .9]].map(([dx, dy, s]) => en(x + dx, y + dy, s, 0, '<path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#e8b33a"/>')).join('');
@@ -187,7 +185,7 @@ const IconosClasicos = (() => {
 
   // ---------- Consumibles (ficha ovalada oscura: el valor va dorado) ----------
   const FC = '#22170a', DOR = '#f1cf7f';
-  const vc = (txt, t = DOR) => valor(txt, t, { fondo: FC, y: 122, tam: 26 });
+  const vc = (txt, t = DOR) => valor(txt, t, { fondo: FC, y: 122 });
   const CC = 62;
   const CONS = {
     descarte: () => en(46, CC + 4, 1, -14, naipe({ dorso: true })) + flecha(58, CC - 26, 78, CC - 34, DOR) + vc('+1'),
@@ -205,9 +203,12 @@ const IconosClasicos = (() => {
 
   // ---------- Mejoras y premios (papel) ----------
   const CO = 62;
-  const vo = (txt, t) => valor(txt, t, { y: 128, tam: 28, fondo: '#e8dcc0' });
+  const vo = (txt, t) => valor(txt, t, { y: 128, fondo: '#e8dcc0' });
+  // "= figura": los números pasan a valer como figura (el igual y una sota chica, en vez de la palabra).
+  const aFigura = () => valor('=', 'n', { x: 38, y: 128, fondo: '#e8dcc0' }) + en(62, 120, .55, 0, naipe({ fig: 'sota' }));
   const VALE = {
-    capturas: () => abanico(dorsos(2), { cy: CO - 4, s: .95 }) + vo('+1 Mano', 'n'),
+    // +1 Mano: el botón dorado de Jugar mano con su contador (dos dorsos solos se confundían con subir la Pareja).
+    capturas: () => en(50, CO - 2, 1, 0, `<rect x="-30" y="-13" width="60" height="26" rx="13" fill="#e8b33a" stroke="#8a5f1d" stroke-width="2"/><rect x="-30" y="-13" width="60" height="9" rx="4.5" fill="#f5d77e" opacity=".8"/><circle cx="26" cy="-13" r="10" fill="${T}" stroke="#f3ead6" stroke-width="2"/><path d="M22 -13h8M26 -17v8" stroke="#f3ead6" stroke-width="2.6" stroke-linecap="round"/><path d="M-16 0h22" stroke="#8a5f1d" stroke-width="3" stroke-linecap="round" opacity=".6"/>`) + vo('+1', 'n'),
     descartes: () => en(46, CO + 2, 1.05, -14, naipe({ dorso: true })) + flecha(58, CO - 28, 80, CO - 36) + vo('+1', 'n'),
     mano: () => abanico(dorsos(4), { cy: CO - 8, s: .85, abre: 13 }) + mano(50, CO + 22, .85) + vo('+1', 'n'),
     huecos: () => monito(38, CO, .95) + en(66, CO, .95, 0, `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="none" stroke="${T}" stroke-width="2" stroke-dasharray="4 3"/><path d="M-6 0h12M0 -6v12" stroke="${T}" stroke-width="3" stroke-linecap="round"/>`) + vo('+1', 'n'),
@@ -222,8 +223,8 @@ const IconosClasicos = (() => {
       case 'estampa': case 'cartas': { const mj = it.id && MEJ_VAL[it.id] ? it.id : x.mejora || 'dorada', [t, c] = MEJ_VAL[mj];
         return (x.id === 'cartas' ? abanico([{ mejora: mj, dorso: false }, { mejora: mj }], { cy: CO - 4 }) : en(50, CO, 1.1, 0, naipe({ mejora: mj }))) + vo(t, c); }
       case 'palo': return en(30, CO, .85, -6, naipe({ palo: it.de || 'oros' })) + flecha(44, CO, 58, CO) + en(72, CO, .85, 6, naipe({ palo: it.a || 'copas' }));
-      case 'impares': return abanico([{ n: 1 }, { n: 3 }, { n: 5 }], { cy: CO - 6, s: .9 }) + vo('= figura', 'n');
-      case 'pares': return abanico([{ n: 2 }, { n: 4 }, { n: 6 }], { cy: CO - 6, s: .9 }) + vo('= figura', 'n');
+      case 'impares': return abanico([{ n: 1 }, { n: 3 }, { n: 5 }], { cy: CO - 10, s: .85 }) + aFigura();
+      case 'pares': return abanico([{ n: 2 }, { n: 4 }, { n: 6 }], { cy: CO - 10, s: .85 }) + aFigura();
       case 'apuesta': return en(36, CO, .9, -10, naipe({ dorso: true })) + en(66, CO, .9, 10, naipe({ dorso: '#7a2a22' })) + vo('+1 −1', 'n');
       case 'iman': return en(50, CO, 1, 0, `<path d="M-22 -18v14a22 22 0 0 0 44 0v-14h-12v14a10 10 0 0 1-20 0v-14z" fill="#c23a2c" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><rect x="-22" y="-26" width="12" height="9" fill="#c9ced6" stroke="${T}" stroke-width="2"/><rect x="10" y="-26" width="12" height="9" fill="#c9ced6" stroke="${T}" stroke-width="2"/>`)
         + (it.palo ? `<svg x="38" y="${CO + 10}" width="24" height="24" viewBox="0 0 48 48">${SIMBOLO[it.palo]}</svg>` : it.jugada ? abanico(dorsos(JUG_N[it.jugada]), { cy: CO + 30, s: .45 }) : '');
