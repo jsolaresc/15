@@ -96,6 +96,8 @@ const I18N = (() => {
       }
     }
     if (v === undefined) v = porMolde(k, prof);
+    // Francés: "de épées" → "d'épées".
+    if (v !== undefined && lang === 'fr') v = v.replace(/\b([Dd])e (?=[aeiouéèêhAEIOUÉÈÊ])/g, "$1'");
     if (v !== undefined || prof === 0) cache.set(k, v === undefined ? null : v);
     return v;
   }

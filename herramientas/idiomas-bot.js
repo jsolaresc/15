@@ -39,6 +39,8 @@ const lang = process.argv[2] || 'en', N = +(process.argv[3] || 3), shots = proce
         return { juego: vis('juego'), tienda: vis('tienda'), hoja: vis('hoja'), estado: r && r.r && r.r.estado, fin: !r }; });
       if (st.hoja) {
         await shot('hoja' + partida + '-' + paso);
+        await clickAll('#hoja [data-tip]');
+        if (Math.random() < .5) { const ok = await p.evaluate(() => { const e = document.getElementById('saltar'); if (!e) return false; e.click(); const a = document.querySelector('#tip [data-acc="saltar"]'); if (a) { a.click(); return true; } document.body.click(); return false; }); await w(500); if (ok) { await shot('saltada' + partida + '-' + paso); continue; } }
         const r = await p.evaluate(() => { const ids = ['sigue', 'cobrar', 'pSeguir', 'otra', 'aInicio']; const bs = [...document.querySelectorAll('#hoja button.main, #hoja button')]; const t = bs.map(b => b.id + ':' + b.textContent).join('|'); const m = document.querySelector('#hoja button.main') || bs[0]; if (m) m.click(); return t; });
         await w(500);
         if (/otra|aInicio/.test(r) && !/sigue/.test(r)) break;
@@ -63,11 +65,16 @@ const lang = process.argv[2] || 'en', N = +(process.argv[3] || 3), shots = proce
       }
       if (st.juego) {
         if (st.estado === 'previa' || !st.estado) {
-          await clickAll('#juego [data-tip]'); await shot('previa' + partida + '-' + paso);
+          await clickAll('#juego [data-tip], #hoja [data-tip]'); await shot('previa' + partida + '-' + paso);
+          // A veces salta la ronda (abre el tooltip del premio y cobra)
+          if (Math.random() < .5) { const ok = await p.evaluate(() => { const e = document.querySelector('[data-tip^="saltar"]'); if (!e) return false; e.click(); const a = document.querySelector('#tip [data-acc="saltar"]'); if (a) { a.click(); return true; } return false; }); await w(500); if (ok) continue; }
           await p.evaluate(() => { const b = [...document.querySelectorAll('#juego button, #hoja button')].find(x => /^(Jugar|Play|Jouer|Gioca|Jogar)$/.test(x.textContent.trim())); if (b) b.click(); }); await w(500);
           continue;
         }
         if (paso % 7 === 1) { await clickAll('#juego [data-tip]'); await shot('juego' + partida + '-' + paso); }
+        if (paso % 11 === 3) { await p.evaluate(() => document.getElementById('pausa').click()); await w(200); await p.evaluate(() => { const b = document.getElementById('pSeguir'); if (b) b.click(); }); }
+        if (paso % 5 === 2) await p.evaluate(() => { const g = window.__15; if (g.run && g.run.r && g.run.plaza < 6 && true) g.run.plaza = 6; });
+        if (paso % 3 === 2) await p.evaluate(() => { const r = window.__15.run.r; if (r && r.estado === 'jugando') r.objetivo = Math.min(r.objetivo, r.puntos + 10); });
         const jug = await p.evaluate(() => { const g = window.__15, run = g.run, r = run.r; const ops = g.Core.opciones(run, r);
           if (r.descartes > 0 && Math.random() < .25 && r.mazo.length) { const c = r.mano.slice(0, 2); return { ids: c.map(x => x.id), des: true }; }
           if (!ops.length) return { ids: r.mano.slice(0, 2).map(x => x.id), des: r.descartes > 0 };
