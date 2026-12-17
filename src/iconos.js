@@ -139,7 +139,8 @@ const IconosClasicos = (() => {
   };
   // Monos con retrato (dibujos de Joaquín, figuras/mono-<id>.webp): el torso ocupa la carta
   // y abajo va solo el número, sobre el color del fondo para que no se pegue con el dibujo.
-  const RETRATO_VAL = { barrendero: ['+12', 'm'], contable: ['+3', 'f'], monaguillo: ['+3', 'm'], usurero: ['+1', 'p'], descartadora: ['+10', 'f'], equilibrista: ['×3', 'x'], abuelo: ['+1', 'n'], caballerizo: ['+4', 'm'] };
+  const RETRATO_VAL = { barrendero: ['+12', 'm'], contable: ['+3', 'f'], monaguillo: ['+3', 'm'], usurero: ['+1', 'p'], descartadora: ['+10', 'f'], equilibrista: ['×3', 'x'], abuelo: ['+1', 'n'], caballerizo: ['+4', 'm'],
+    patron: ['+15', 'f'], gloton: ['+1', 'm'], dona: ['×3', 'x'], corte: ['= 5', 'n'], rey: ['×2', 'x'], sota: ['+1', 'n'], margen: ['= 15', 'n'], padrino: ['×2', 'n'], imitador: ['=', 'n'], rematador: ['×3', 'x'], sietebello: ['×2', 'x'], seissiete: ['= 15', 'n'] };
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
   function retrato(m) {
     const img = retratoDe(m.id); if (!img) return '';
