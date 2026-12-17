@@ -139,9 +139,12 @@ const IconosClasicos = (() => {
     seissiete: () => abanico([{ n: 6 }, { n: 7 }]) + valor('= 15', 'n'),
   };
   // Carta de Mono (pedido de Joaquín, 17 dic: mezcla de las propuestas A y B): la rareza es el marco
-  // y tiñe el fondo; el dibujo (retrato o ícono) arriba y el número del efecto abajo, en una franja.
+  // y tiñe el fondo; el dibujo (retrato o ícono) arriba sin número: el efecto está en el tooltip.
   const RAR_COL = { 'Común': '#8aa596', 'Poco común': '#4f86c6', 'Raro': '#9b55b8', 'Legendario': '#d9a441' };
   const RAR_TINTE = { 'Común': '#ecede0', 'Poco común': '#e6ebf1', 'Raro': '#efe6ee', 'Legendario': '#f4ead0' };
+  // Proporción (ancho / alto) de cada dibujo, para que todos se vean del mismo tamaño.
+  const ASPECTO = {"abuelo": 0.71, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "descartadora": 0.61, "dona": 0.64, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "margen": 1.0, "monaguillo": 0.82, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "pibe": 0.83, "rematador": 0.92, "rey": 1.23, "seissiete": 1.7, "sietebello": 1.18, "sota": 0.92, "tendera": 0.61, "usurero": 0.68};
+  const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'rematador'];
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
   function mono(m) {
     const f = m.fam, img = retratoDe(m.id);
@@ -153,13 +156,19 @@ const IconosClasicos = (() => {
         : f.t === 'x' ? abanico([{ palo: f.palo }, { palo: f.palo }])
         : en(50, C, 1.35, 0, naipe({ palo: f.palo })) + (f.t === 'xc' ? brillos(50, C) : '');
     } finally { callar = false; }
-    const num = callado || (f ? { txt: (f.t === 'f' || f.t === 'm' ? '+' : '×') + fmt(f.v), t: f.t === 'xc' ? 'x' : f.t } : null);
     if (!img && !d) return '';
     const col = RAR_COL[m.rareza] || RAR_COL['Común'], tinte = RAR_TINTE[m.rareza] || RAR_TINTE['Común'];
-    const dibujo = img ? `<image href="${img}" x="6" y="8" width="88" height="111" preserveAspectRatio="xMidYMax meet"/>` : `<g transform="translate(0 -4)">${d}</g>`;
-    const franja = num ? `<rect x="0" y="119" width="100" height="26" fill="${tinte}"/><path d="M16 119.5h68" stroke="${col}" stroke-width="1.4" stroke-opacity=".7"/>`
-      + (num.t === 'p' ? moneda(37, 132, 6.5) + valor(num.txt, num.t, { x: 58, y: 139, tam: 20, fondo: tinte }) : valor(num.txt, num.t, { y: 139, tam: 20, fondo: tinte })) : '';
-    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}${franja}<rect x="2.5" y="2.5" width="95" height="140" rx="7.5" fill="none" stroke="${col}" stroke-width="5"/>`;
+    let dibujo;
+    if (img) {
+      // Personas: el torso llena el alto y apoya en el borde de abajo (si es ancho, se recortan los costados).
+      // Objetos: centrados y lo más grandes que entren.
+      const r = ASPECTO[m.id] || .75;
+      let w, h, y;
+      if (OBJETOS.includes(m.id)) { w = Math.min(90, 106 * r); h = w / r; y = 74 - h / 2; }
+      else { h = 126; w = h * r; if (w > 112) { w = 112; h = w / r; } y = 143 - h; }
+      dibujo = `<image href="${img}" x="${(50 - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
+    } else dibujo = `<g transform="translate(50 74) scale(1.15) translate(-50 -66)">${d}</g>`;
+    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<rect x="2.5" y="2.5" width="95" height="140" rx="7.5" fill="none" stroke="${col}" stroke-width="5"/>`;
   }
   // Destellos alrededor de la carta (Monos que multiplican por cada carta).
   const brillos = (x, y) => [[-27, -24, 1], [27, -18, .8], [-25, 22, .7], [26, 26, .9]].map(([dx, dy, s]) => en(x + dx, y + dy, s, 0, '<path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#e8b33a"/>')).join('');
