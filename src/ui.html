@@ -135,7 +135,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .difs .info .tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 19px var(--num);margin-bottom:4px}
 .difs .info .tit small{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#9a7220}
 .difs .info .tit small.no{color:var(--tinta2)}
-.difs .info .regla{margin:0;font:600 17px/1.2 var(--cond)}
+.difs .info .regla{flex:1;min-width:0;margin:0;font:600 17px/1.2 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .difs .info .cont{margin-top:6px;color:var(--tinta2);display:flex;align-items:center;gap:6px}
 .difs .info .cont .i{width:15px;height:15px}
 .mazo-elegido{display:flex;align-items:center;gap:10px;font:800 18px var(--num)}
@@ -1416,7 +1416,7 @@ function pintarDifs() {
   $('difs').innerHTML = `<div class="fila-e" role="radiogroup" aria-label="Dificultad">${D.map(({ n }) => `<button class="dif ${n <= ab ? 'abierta' : 'bloq'} ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" role="radio" aria-checked="${n === d}" data-dif="${n}" aria-label="Dificultad ${n}${n <= ab ? '' : ', bloqueada'}">${ico('estrella')}${n <= ab ? '' : ico('candado', 'cand')}${n <= gan ? '<i class="gan"></i>' : ''}</button>`).join('')}</div>
     <div class="info" aria-live="polite">
       <div class="tit"><p class="regla">${esc(D[d - 1].regla)}</p>${abierta ? (d <= gan ? '<small>Ganada</small>' : '') : '<small class="no">Bloqueada</small>'}</div>
-      <div class="cont">${abierta ? `${ico('trofeo')}<span>${cont ? (cont === 1 ? 'Si perdés, podés continuar 1 vez' : `Si perdés, podés continuar ${cont} veces`) : 'Sin continuar'}</span>` : `${ico('candado')}<span>Ganá en dificultad ${d - 1} con este mazo para abrirla</span>`}</div>
+      <div class="cont">${abierta ? `${ico('trofeo')}<span>${cont ? (cont === 1 ? 'Si perdés, podés continuar 1 vez' : `Si perdés, podés continuar ${cont} veces`) : 'Sin continuar'}</span>` : `${ico('candado')}<span>Ganá la anterior con este mazo</span>`}</div>
     </div>`;
   $('difJugar').disabled = !abierta;
   $$('#difs .dif').forEach(b => b.onclick = () => { difVista = +b.dataset.dif; Sonido.fx.tocar(); pintarDifs(); });

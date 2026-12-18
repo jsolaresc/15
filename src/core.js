@@ -174,7 +174,7 @@
   // continuar: cuántas veces se puede volver al inicio de la ronda perdida (la partida deja de contar para logros y desbloqueos).
   const DIFICULTADES = [
     { n: 1, regla: 'Normal', continuar: 2 },
-    { n: 2, regla: 'Monos invendibles · −1 Mono · −1 consumible', continuar: 1 },
+    { n: 2, regla: 'Monos invendibles', continuar: 1 },
     { n: 3, regla: 'Cobrás la mitad de monedas', continuar: 0 },
     { n: 4, regla: 'Objetivos +25%', continuar: 0 },
     { n: 5, regla: 'Cada Jefe trae dos Maldiciones', continuar: 0 },
