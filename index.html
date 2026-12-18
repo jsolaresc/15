@@ -3929,12 +3929,14 @@ function datosHTML() {
 }
 
 /* ---------- Arranque ---------- */
-const marcarFS = () => document.documentElement.classList.toggle('fs', !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches);
+// En la app de Android (Capacitor) la pantalla completa la pone la app misma.
+const APP_NATIVA = !!window.Capacitor?.isNativePlatform?.();
+const marcarFS = () => document.documentElement.classList.toggle('fs', APP_NATIVA || !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches);
 document.addEventListener('fullscreenchange', marcarFS); marcarFS();
 // Siempre en pantalla completa (pedido de Joaquín, 18 dic: ya no es un ajuste). El navegador solo la deja
 // pedir al tocar, así que en el celular se pide en cada toque mientras no lo esté. En PC queda la ventana.
 const pedirFS = () => {
-  if (!TACTIL.matches || !document.fullscreenEnabled || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches) return;
+  if (APP_NATIVA || !TACTIL.matches || !document.fullscreenEnabled || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches) return;
   document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(aplicarOrientacion, () => {});
 };
 addEventListener('pointerup', pedirFS, { capture: true, passive: true });
@@ -3977,7 +3979,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:29' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:33' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));

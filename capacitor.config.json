@@ -1,0 +1,8 @@
+{
+  "appId": "com.jscgames.quinze",
+  "appName": "Quinze",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0f0c"
+  }
+}

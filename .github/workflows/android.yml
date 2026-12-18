@@ -1,0 +1,55 @@
+# Compila la app de Android de Quinze.
+# - Siempre: APK de prueba (quinze-prueba.apk) para instalar directo en un celular.
+# - Si están los secretos de firma: AAB firmado (quinze.aab) para subir a Google Play.
+name: Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+      TIENE_CLAVE: ${{ secrets.QUINZE_KEYSTORE_B64 != '' && 'si' || 'no' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Armar el juego para la app
+        run: |
+          npm ci
+          python3 build.py
+          python3 herramientas/android.py
+          npx cap sync android
+      - name: APK de prueba
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quinze-prueba
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: AAB firmado para Google Play
+        if: ${{ env.TIENE_CLAVE == 'si' }}
+        working-directory: android
+        env:
+          QUINZE_KEYSTORE_PASSWORD: ${{ secrets.QUINZE_KEYSTORE_PASSWORD }}
+          QUINZE_KEY_ALIAS: ${{ secrets.QUINZE_KEY_ALIAS }}
+          QUINZE_KEY_PASSWORD: ${{ secrets.QUINZE_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.QUINZE_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/subida.jks"
+          QUINZE_KEYSTORE="$RUNNER_TEMP/subida.jks" ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.TIENE_CLAVE == 'si' }}
+        with:
+          name: quinze-google-play
+          path: android/app/build/outputs/bundle/release/app-release.aab
