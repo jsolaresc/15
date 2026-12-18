@@ -40,6 +40,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 /* ---------- pantallas ---------- */
 #app{position:fixed;inset:0;overflow:hidden}
+/* Pantalla completa: las esquinas curvas del celular cortan lo que está pegado al borde, así que todo sube un poco. */
+html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-area-inset-top,0px),14px)}
 .pantalla{position:absolute;inset:0;margin:0 auto;max-width:min(100%,calc(100dvh * .62));padding:calc(10px + var(--sa-t)) calc(12px + var(--sa-r)) calc(10px + var(--sa-b)) calc(12px + var(--sa-l));display:flex;flex-direction:column;overflow:hidden}
 .pano{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -108,6 +110,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .carrusel{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;container-type:size}
 .mazo-grande{position:relative;height:min(50cqh,80cqw*1.45,380px);aspect-ratio:100/145;border-radius:6%/4.2%;box-shadow:0 6px 0 #0005,0 18px 30px #0008;transition:transform .2s}
 .mazo-grande .dorso{position:absolute;inset:0;border-radius:inherit}
+.mazo-grande .dorso.oculto{background:#0b261b;box-shadow:inset 0 0 0 3px #ffffff1c}
 .mazo-grande .candado{position:absolute;inset:0;display:grid;place-items:center;background:#000a;border-radius:inherit;color:var(--papel)}
 .mazo-grande .candado svg{width:40%;height:auto;stroke-width:1.6}
 .mazo-ef{font:800 26px/1.1 var(--num);color:var(--papel);min-height:30px;text-align:center;padding:0 8px}
@@ -195,7 +198,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .mini.conarte>*{display:none}
 .mini.bloq{background:#0b261b;box-shadow:inset 0 0 0 2px #ffffff1c;color:#ffffff6b}
 .mini.bloq .ini{font-family:var(--num)}.mini.bloq .ini svg{width:40%;height:auto;fill:none;stroke:currentColor;stroke-width:2}
-.r-comun{background:#8aa596}.r-poco{background:#4f86c6}.r-raro{background:#9b55b8}.r-legendario{background:var(--ocre)}
+.r-comun{background:#8aa596}.r-poco{background:#4f86c6}.r-raro{background:#9b55b8}.r-legendario{background:linear-gradient(90deg,#b07a18,#f6dc8a 45%,#c08a1e)}
+.mini.mono.leg{box-shadow:0 0 0 1.5px var(--dorado1),0 0 12px #f1cf7f70}
 
 /* ---------- tooltip ---------- */
 #tip{position:fixed;z-index:40;width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
@@ -511,7 +515,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .paso .meta-q::after{content:' ↓';color:var(--dorado1)}
 .paso .obj-ilus .btn .badge{box-shadow:0 0 0 3px var(--dorado1)}
 .paso .chips .naipes{display:flex;gap:3px;align-items:center;justify-self:end}
-.paso .chips .naipes i{width:13px;height:19px;border-radius:2.5px;background:var(--papel);box-shadow:0 1px 0 #0006}
+.paso .chips .naipes i{width:18px;height:26px;border-radius:3px;border-width:1.5px;box-shadow:inset 0 0 0 1px #0003,1px 1px 2px #0007;background-size:auto}
+.paso .chips .naipes i+i{margin-left:-7px}
 .paso .chips .naipes b{font:800 18px/1 var(--num);color:var(--dorado1);margin-left:2px}
 @media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .paso{flex-direction:row;gap:28px}
@@ -1897,7 +1902,9 @@ const IconosClasicos = (() => {
   };
   // Carta de Mono (pedido de Joaquín, 17 dic: mezcla de las propuestas A y B): la rareza es el marco
   // y tiñe el fondo; el dibujo (retrato o ícono) arriba sin número: el efecto está en el tooltip.
-  const RAR_COL = { 'Común': '#8aa596', 'Poco común': '#4f86c6', 'Raro': '#9b55b8', 'Legendario': '#d9a441' };
+  const RAR_COL = { 'Común': '#8aa596', 'Poco común': '#4f86c6', 'Raro': '#9b55b8', 'Legendario': '#c08a1e' };
+  // Legendario: marco de oro (dorado con filos claros), distinto del amarillo de la selección.
+  const ORO = '<rect x="5" y="5" width="90" height="135" rx="4.5" fill="none" stroke="#fff0b8" stroke-width="1.6"/><rect x="1.2" y="1.2" width="97.6" height="142.6" rx="8" fill="none" stroke="#fff3c4" stroke-opacity=".75" stroke-width="1.4"/>';
   const RAR_TINTE = { 'Común': '#ecede0', 'Poco común': '#e6ebf1', 'Raro': '#efe6ee', 'Legendario': '#f4ead0' };
   // Proporción (ancho / alto) de cada dibujo, para que todos se vean del mismo tamaño.
   const ASPECTO = {"abuela": 0.67, "abuelo": 0.71, "balerinna": 0.96, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "bombardino": 1.06, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "comadre": 0.75, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "cuarteto": 0.88, "cuatrero": 0.76, "descartadora": 0.61, "dona": 0.57, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "manollena": 0.92, "margen": 1.0, "mayordomo": 0.75, "mezquino": 0.68, "milonga": 0.69, "monaguillo": 0.82, "murga": 0.79, "novios": 1.45, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "payador": 0.96, "pibe": 0.83, "rematador": 0.87, "rey": 1.23, "seissiete": 1.71, "sietebello": 1.18, "sota": 0.92, "tahur": 0.92, "tendera": 0.61, "tralalelo": 0.85, "tungtung": 0.7, "usurero": 0.68};
@@ -1941,7 +1948,7 @@ const IconosClasicos = (() => {
       dibujo = `<image href="${img}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
       if (m.id === 'seissiete') dibujo += [['6', 27, 66], ['7', 74, 42]].map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="28" font-weight="800" fill="${T}" stroke="${tinte}" stroke-width="5" paint-order="stroke" style="font-family:var(--num)">${n}</text>`).join('');
     } else dibujo = `<g transform="translate(50 74) scale(1.15) translate(-50 -66)">${d}</g>`;
-    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>`;
+    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>${m.rareza === 'Legendario' ? ORO : ''}`;
   }
   // Destellos alrededor de la carta (Monos que multiplican por cada carta).
   const brillos = (x, y) => [[-27, -24, 1], [27, -18, .8], [-25, 22, .7], [26, 26, .9]].map(([dx, dy, s]) => en(x + dx, y + dy, s, 0, '<path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#e8b33a"/>')).join('');
@@ -2248,7 +2255,7 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '', canda
   if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">${candado ? ico('candado') : '?'}</span></${tag}>`;
   // Estilo Clásico: dibujo con lo que hace; Sencillo: los íconos de línea.
   const clasico = aj.cartas === 'simples' || !['mono', 'mal', 'cons', 'obj', 'prom'].includes(tipo) ? '' : IconosClasicos.dibujar(tipo, x);
-  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}${clasico ? '' : `<span class="banda r-${RAREZA[x.rareza]}"></span>`}${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : clasico ? clasico : x.id === 'seissiete' ? '<span class="fam" aria-hidden="true"><span class="n" style="font-size:46cqw">67</span></span>' : x.fam ? glifoFam(x.fam) : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
+  if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''} ${x.rareza === 'Legendario' ? 'leg' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}${clasico ? '' : `<span class="banda r-${RAREZA[x.rareza]}"></span>`}${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : clasico ? clasico : x.id === 'seissiete' ? '<span class="fam" aria-hidden="true"><span class="n" style="font-size:46cqw">67</span></span>' : x.fam ? glifoFam(x.fam) : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mal') { const a = arte('maldicion-' + slug(x.nombre)); return `<${tag} class="mini mal ${a ? 'conarte' : ''}"${t}${l} data-mal="${x.id}"${fondo(a)} ${extra}>${a ? '' : clasico ? clasico : USAR_DIBUJOS && DIB[x.id] ? dibujoDe('mal', x.id, ICO_MAL[x.id]) : ICO_MAL[x.id] ? ico(ICO_MAL[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
   if (tipo === 'mazo') { const a = arte('mazo-' + x.id); return `<${tag} class="mini dorso ${a ? 'img' : ''}"${t}${l} style="--dorso:${x.color};--dorso-img:url('${a || ''}')" ${extra}></${tag}>`; }
   const a = arte((tipo === 'prom' ? 'premio-' : 'objeto-') + x.id);
@@ -2630,8 +2637,8 @@ let run = null, sel = new Set(), ofertas = [], tiradas = 0, ocupado = false, rap
 
 function pintarMazos() {
   const libres = desbloqueados(), m = Core.MAZOS[mazoVista], ok = libres.includes(m.id), a = arte('mazo-' + m.id);
-  $('carrusel').innerHTML = `<div class="mazo-grande"><span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>${ok ? '' : `<span class="candado">${ico('candado')}</span>`}</div>
-    <div class="mazo-ef ${ok ? '' : 'bloq'}"><span>${ok ? esc(m.titulo) : '???'}</span></div>${ok && m.dificil ? '<div class="mazo-dif">Difícil</div>' : ''}
+  $('carrusel').innerHTML = `<div class="mazo-grande">${ok ? `<span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>` : '<span class="dorso oculto"></span>'}${ok ? '' : `<span class="candado">${ico('candado')}</span>`}</div>
+    <div class="mazo-ef ${ok ? '' : 'bloq'}"><span>${ok ? esc(m.titulo) : '???'}</span></div>
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
   $('empezar').disabled = !ok;
@@ -3306,7 +3313,7 @@ function imagenCarta(c, w, h, dpr) {
   return svgALienzo(svgSuelto(`<rect x=".6" y=".6" width="98.8" height="143.8" rx="9" fill="#f3ead6" stroke="#22180f" stroke-width="1.2"/>${marco(c.palo).replace('class="marco"', `fill="none" stroke="${col}" stroke-width="1.4"`)}${dentro}<text x="14" y="30" font-family="Georgia,serif" font-weight="800" font-size="20" fill="${col}">${c.valor}</text>`, w, h, dpr), w, h, dpr);
 }
 function imagenMono(m, w, h, dpr) {
-  const banda = { comun: '#8aa596', poco: '#4f86c6', raro: '#9b55b8', legendario: '#d9a441' }[RAREZA[m.rareza]] || '#8aa596';
+  const banda = { comun: '#8aa596', poco: '#4f86c6', raro: '#9b55b8', legendario: '#c08a1e' }[RAREZA[m.rareza]] || '#8aa596';
   const dib = (IconosClasicos.dibujar('mono', m) || '').replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/font-family:var\(--num\)/g, 'font-family:Georgia,serif');
   return svgALienzo(svgSuelto(`<clipPath id="k"><rect width="100" height="145" rx="9"/></clipPath><g clip-path="url(#k)"><rect width="100" height="145" fill="#f3ead6"/>${dib}${dib ? '' : `<rect width="100" height="14" fill="${banda}"/>`}</g><rect x=".6" y=".6" width="98.8" height="143.8" rx="9" fill="none" stroke="#22180f" stroke-width="1.2"/>`, w, h, dpr), w, h, dpr);
 }
@@ -3512,7 +3519,7 @@ $('seguir').onclick = () => { Sonido.fx.tocar(); if (guia && guia.tienda) guiaTe
 const C = (palo, valor) => ({ id: -1, palo, valor });
 const PASOS = [
   { ilus: () => `${naipe(C('copas', 7), { tag: 'span' })}<span class="op">+</span>${naipe(C('bastos', 8), { tag: 'span' })}<span class="op">=</span><span class="res">15</span>`, txt: 'Elegí cartas que sumen 15' },
-  { ilus: () => `<div class="chips">${Object.values(Core.JUGADAS).map(J => `<span class="naipes">${'<i></i>'.repeat(Math.min(parseInt(J.cartas), 5))}</span><span class="calc"><span class="f">${J.fichas}</span><span class="x">×</span><span class="m">${J.mult}</span></span>`).join('')}</div>`, txt: 'Con más cartas y cartas más altas, sumás más puntos' },
+  { ilus: () => `<div class="chips">${Object.values(Core.JUGADAS).map(J => `<span class="naipes">${'<i class="dorso"></i>'.repeat(Math.min(parseInt(J.cartas), 5))}</span><span class="calc"><span class="f">${J.fichas}</span><span class="x">×</span><span class="m">${J.mult}</span></span>`).join('')}</div>`, txt: 'Con más cartas y cartas más altas, sumás más puntos' },
   { ilus: () => `<span class="btn" style="pointer-events:none">${ico('descartar')}Descartar <i class="badge">3</i></span>`, txt: 'Cambiá hasta 3 cartas por otras del mazo' },
   { ilus: () => `<div class="obj-ilus"><div class="barrita"><i style="width:80%"></i></div><div class="meta-n"><span>Puntos</span><b>240</b><span>de</span><b>300</b></div><small class="meta-q">Manos que te quedan</small><span class="btn main" style="pointer-events:none">Jugar mano <i class="badge">1</i></span></div>`, txt: 'Llegá al objetivo antes de quedarte sin Manos' },
   { ilus: () => `${mini('mono', Core.MONOS[0], { tag: 'span' })}${mini('mal', Core.MALDICIONES[0], { tag: 'span' })}`, txt: 'Comprá Monos. Cuidate de las Maldiciones' },
@@ -3605,8 +3612,10 @@ function pintarColeccion() {
   vit.onscroll = () => cerrarTip();
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   let items = '', cols = 4;
-  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => `<div class="mz">${lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) + `<small>${esc(m.titulo)}</small>` : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' }) + '<small>?</small>'}</div>`).join(''); cols = 3; }
-  if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
+  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); cols = 3; }
+  // Monos de común a legendario (dentro de cada rareza, el orden de siempre).
+  const ORDEN_R = ['Común', 'Poco común', 'Raro', 'Legendario'];
+  if (pestana === 'monos') items = [...Core.MONOS].sort((a, b) => ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza)).map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
   if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) || PRUEBA ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
   const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
   const filas = Math.ceil(n / cols);
@@ -3616,9 +3625,9 @@ function pintarColeccion() {
   if (vistos.length) { items = items.replace(/data-tip="col:(mono|mal)\.([a-z]+)"/g, (m0, t, id) => vistos.includes(id) ? m0 + ' data-recien="1"' : m0); nuevos = nuevos.filter(id => !vistos.includes(id)); guardar('nuevos', nuevos); marcarNuevos(); }
   setTimeout(() => $$('#vitrina [data-recien]').forEach(el => el.classList.add('recien')));
   // Mazos y Maldiciones entran enteros en la pantalla; los Monos van en 3 columnas grandes y se recorren con scroll.
-  const gap = pestana === 'mazos' ? 18 : 12, alto = pestana === 'mazos' ? `calc((100cqh - ${filas * 44}px) / ${filas} * .69)` : `calc((100cqh - ${filas * 12}px) / ${filas} * .69)`;
+  const gap = pestana === 'mazos' ? 18 : 12, alto = pestana === 'mazos' ? `calc((100cqh - ${filas * 18}px) / ${filas} * .69)` : `calc((100cqh - ${filas * 12}px) / ${filas} * .69)`;
   if (pestana === 'monos') cols = 3;
-  const mw = pestana === 'monos' ? `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),132px)` : `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),${alto},${pestana === 'mazos' ? 96 : 120}px)`;
+  const mw = pestana === 'monos' ? `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),132px)` : `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),${alto},${pestana === 'mazos' ? 100 : 120}px)`;
   vit.innerHTML = `<div class="grilla" style="--cols:${cols};--mw:${mw};gap:${gap}px">${items}</div>`;
 }
 
@@ -3637,7 +3646,7 @@ function datosHTML() {
   const prom = stats.manos ? Math.round((stats.puntos || 0) / stats.manos) : 0;
   const fila = (l, v, extra = '') => `<div class="dato">${extra}<span>${l}</span><b>${v}</b></div>`;
   const gp = stats.ganadasPor || {}, lib = desbloqueados();
-  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tag: 'span' })}<span>${esc(x.titulo)}</span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
+  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tag: 'span', label: x.nombre })}<span></span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
   return `<div class="datos">
     <h3>Partidas</h3>
     ${fila('Partidas jugadas', num(stats.partidas))}
@@ -3664,12 +3673,14 @@ function datosHTML() {
     ${fila('Mono favorito', m ? `${esc(m.nombre)} <small>×${mono[1]}</small>` : '—', m ? mini('mono', m, { tag: 'span' }) : '')}
     ${fila('Maldiciones limpiadas', num(stats.limpiadas || 0))}
     <h3>Mazos</h3>
-    ${fila('Mazo más usado', mz ? `${esc(mz.titulo)} <small>×${mazo[1]}</small>` : '—')}
+    ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span', label: mz.nombre }) : '')}
     ${porMazo}
   </div>`;
 }
 
 /* ---------- Arranque ---------- */
+const marcarFS = () => document.documentElement.classList.toggle('fs', !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches);
+document.addEventListener('fullscreenchange', marcarFS); marcarFS();
 if (/debug/.test(location.hash)) window.__15 = { get run() { return run; }, get ofertas() { return ofertas; }, pintar, pintarTienda, abrirTienda, finRonda, nuevaPartida, mini, Core };
 // Abanico de naipes en la portada: cuatro cartas que suman 15.
 function pintarAbanico() {
@@ -3687,7 +3698,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 02:19' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 03:58' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
