@@ -48,7 +48,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
   radial-gradient(130% 100% at 50% 40%,var(--pano) 0%,var(--pano2) 65%,var(--borde) 100%)}
 .cabeza{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
 /* marco fileteado (piezas de branding/marco, se arma a cualquier proporción) */
-.filete{position:absolute;z-index:0;pointer-events:none;inset:calc(3px + var(--sa-t)) calc(3px + var(--sa-r)) calc(3px + var(--sa-b)) calc(3px + var(--sa-l));--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
+/* El marco va pegado a los bordes de la pantalla sin importar el alto, la muesca ni la pantalla completa (18 dic):
+   los márgenes de seguridad solo corren el contenido, no el adorno. */
+.filete{position:absolute;z-index:0;pointer-events:none;inset:4px;--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
 .filete i{display:block;background:0 0/100% 100% no-repeat}
 /* trazo oscuro de 1px, sin sombra: solo separa el filete del verde */
 .filete{filter:drop-shadow(1px 0 0 #0008) drop-shadow(-1px 0 0 #0008) drop-shadow(0 1px 0 #0008) drop-shadow(0 -1px 0 #0008)}
@@ -3949,7 +3951,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:37' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:40' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
