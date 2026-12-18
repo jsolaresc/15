@@ -117,7 +117,7 @@
   const MALDICIONES = [
     { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
     { id: 'suegra', nombre: 'La Suegra', desc: 'No se puede descartar' },
-    { id: 'alguacil', nombre: 'El Alguacil', desc: 'Prohibidas las Escobas (manos de 5 o más cartas)' },
+    { id: 'alguacil', nombre: 'El Alguacil', desc: 'Máximo 4 cartas por Mano' },
     { id: 'sacristan', nombre: 'El Sacristán', desc: 'Prohibidas las Parejas' },
     { id: 'prestamista', nombre: 'El Prestamista', desc: 'Cada mano jugada cuesta 1 moneda; sin monedas no se juega' },
     { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de tu mano están boca abajo hasta que las uses' },
@@ -129,7 +129,7 @@
     { id: 'fiscal', nombre: 'El Fiscal', desc: 'La primera Mano de cada ronda no suma puntos' },
     { id: 'avaro', nombre: 'El Avaro', desc: 'Las cartas doradas no dan monedas y las marcadas no dan mult' },
     { id: 'viuda', nombre: 'La Viuda', desc: 'Los reyes no se pueden jugar' },
-    { id: 'comisario', nombre: 'El Comisario', desc: 'Máximo 4 cartas por Mano', logro: 'gana1' },
+    { id: 'comisario', nombre: 'El Comisario', desc: 'Prohibidas las Escobas (manos de 5 o más cartas)', logro: 'gana1' },
     { id: 'contrabandista', nombre: 'El Contrabandista', desc: 'Cada Descarte cuesta 1 moneda' },
     { id: 'skibidi', nombre: 'Skibidi', desc: 'Después de cada Mano, tu mano vuelve al mazo, se mezcla y robás de nuevo' },
   ];
@@ -346,11 +346,11 @@
     if (r.capturas <= 0) return 'No te quedan manos';
     if (!valeSuma(run, cartas)) return `Suma ${suma(cartas)}, tiene que ser ${meta(run)}`;
     if (maldito(run, 'sacristan') && cartas.length === 2) return 'El Sacristán prohíbe las Parejas';
-    if (maldito(run, 'alguacil') && cartas.length >= 5) return 'El Alguacil prohíbe las Escobas';
+    if (maldito(run, 'comisario') && cartas.length >= 5) return 'El Comisario prohíbe las Escobas';
     const moj = mojados(run).find(n => cartas.some(c => c.valor === n));
     if (moj != null) return `Carta Mojada: los ${moj} no se pueden jugar`;
     if (maldito(run, 'viuda') && cartas.some(c => c.valor === 10)) return 'La Viuda: los reyes no se pueden jugar';
-    if (maldito(run, 'comisario') && cartas.length > 4) return 'El Comisario: máximo 4 cartas';
+    if (maldito(run, 'alguacil') && cartas.length > 4) return 'El Alguacil: máximo 4 cartas';
     if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés monedas para jugar';
     return null;
   }
