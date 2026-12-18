@@ -86,9 +86,9 @@
     { id: 'escobero', nombre: 'El Escobero', rareza: 'Común', precio: 4, fam: { jugada: 'escoba', t: 'f', v: 60 } },
     { id: 'novios', nombre: 'Los Novios', rareza: 'Poco común', precio: 6, fam: { jugada: 'pareja', t: 'm', v: 6 }, logro: 'jug:pareja:15' },
     { id: 'payador', nombre: 'El Payador', rareza: 'Poco común', precio: 6, fam: { jugada: 'terna', t: 'm', v: 8 }, logro: 'jug:terna:15' },
-    { id: 'murga', nombre: 'La Murga', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
-    { id: 'milonga', nombre: 'La Milonga', rareza: 'Raro', precio: 8, fam: { jugada: 'terna', t: 'x', v: 3 }, logro: 'jug:terna:30' },
-    { id: 'cuarteto', nombre: 'El Cuarteto', rareza: 'Raro', precio: 8, fam: { jugada: 'cuaterna', t: 'x', v: 3 }, logro: 'jug:cuaterna:20' },
+    { id: 'murga', nombre: 'El Murguero', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
+    { id: 'milonga', nombre: 'La Milonguera', rareza: 'Raro', precio: 8, fam: { jugada: 'terna', t: 'x', v: 3 }, logro: 'jug:terna:30' },
+    { id: 'cuarteto', nombre: 'El Cuartetero', rareza: 'Raro', precio: 8, fam: { jugada: 'cuaterna', t: 'x', v: 3 }, logro: 'jug:cuaterna:20' },
     { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 2 }, logro: 'jug:escoba:10' },
   ];
   // Cómo se desbloquea cada Mono o Maldición bloqueado (la interfaz lleva la cuenta).
