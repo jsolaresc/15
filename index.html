@@ -1996,7 +1996,9 @@ const IconosClasicos = (() => {
   const RAR_TINTE = { 'Común': '#ecede0', 'Poco común': '#e6ebf1', 'Raro': '#efe6ee', 'Legendario': '#f4ead0' };
   // Proporción (ancho / alto) de cada dibujo, para que todos se vean del mismo tamaño.
   const ASPECTO = {"abuela": 0.67, "abuelo": 0.71, "balerinna": 0.96, "bandoneonista": 1.33, "banquero": 0.64, "barrendero": 0.64, "bodeguero": 0.83, "bombardino": 1.06, "buscavidas": 0.95, "caballerizo": 0.73, "cajero": 0.66, "cantinero": 0.82, "changarin": 1.02, "coleccionista": 0.67, "comadre": 0.75, "compadrito": 0.81, "contable": 0.66, "corte": 1.54, "cuarteto": 0.88, "cuatrero": 0.76, "descartadora": 0.61, "dona": 0.57, "elmono": 0.84, "equilibrista": 1.08, "escobero": 0.8, "gaucho": 0.86, "gloton": 1.03, "guapo": 0.79, "herrero": 0.84, "imitador": 0.99, "joyero": 0.68, "lenador": 0.81, "manollena": 0.92, "margen": 1.0, "mayordomo": 0.75, "mezquino": 0.68, "milonga": 0.69, "monaguillo": 0.82, "murga": 0.79, "novios": 1.45, "padrino": 1.04, "pastor": 0.74, "patron": 0.9, "payador": 0.96, "pibe": 0.83, "rematador": 0.87, "rey": 1.23, "seissiete": 1.71, "sietebello": 1.18, "sota": 0.92, "tahur": 0.92, "tendera": 0.61, "tralalelo": 0.85, "tungtung": 0.7, "usurero": 0.68};
-  const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'manollena', 'novios', 'tralalelo', 'bombardino'];
+  const OBJETOS = ['bandoneonista', 'buscavidas', 'corte', 'margen', 'rey', 'seissiete', 'sietebello', 'manollena', 'novios', 'tralalelo'];
+  // Se dibujan al alto completo aunque se corten los costados (pedido de Joaquín: Bombardino del tamaño de Tung Tung y Balerinna).
+  const SIN_TOPE = ['bombardino'];
   // Ajustes de tamaño pedidos por Joaquín (17 dic).
   const ESCALA = { sota: .8, changarin: 1.1, pibe: .9, cajero: 1.12, joyero: 1.12, banquero: 1.1, seissiete: 1.08 };
   // Cuánto bajan (los más grandes, para que la cabeza no toque el borde de arriba).
@@ -2029,7 +2031,7 @@ const IconosClasicos = (() => {
         // Lo que tiene en la mano (copa, basto, espada, bandeja) no se corta: si el dibujo es más ancho
         // que la carta, se apoya del lado del objeto y se corta el hombro del otro lado.
         const max = lado === 'ambos' ? 112 : 112;
-        if (w > max) { w = max; h = w / r; }
+        if (w > max && !SIN_TOPE.includes(m.id)) { w = max; h = w / r; }
         y = 143 - h + (BAJAR[m.id] || 0);
       }
       const x = w <= 90 || !lado || lado === 'ambos' ? 50 - w / 2 : lado === 'i' ? 5 : 95 - w;
@@ -3910,7 +3912,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 19:58' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:00' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
