@@ -2254,8 +2254,8 @@ function anotarMano(cartas, p) {
 }
 // Logros: desbloquean Monos y Maldiciones nuevos.
 // Versión de prueba (?prueba): todo desbloqueado, sin guardar desbloqueos ni contar en las métricas.
-// Nombre de la productora en la intro (provisorio hasta que Joaquín elija el suyo).
-const PRODUCTORA = 'Estudio Quince';
+// Nombre de la productora en la intro (Joaquín, 18 dic: JSC Games, separado de su marca personal).
+const PRODUCTORA = 'JSC Games';
 const PRUEBA = new URLSearchParams(location.search).has('prueba') || location.hash === '#todos';
 function logroOk(k) {
   if (PRUEBA) return true;
@@ -3979,7 +3979,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:31' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:33' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
