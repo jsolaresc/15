@@ -1165,7 +1165,13 @@ function desbloquearSiguiente(id) {
 }
 // Dificultades: la más alta ganada con cada mazo (0 = ninguna). Se abre la siguiente a la ganada.
 const N_DIF = Core.DIFICULTADES.length;
-const difGanada = mazoId => PRUEBA ? 0 : (cargar('dificultades', {})[mazoId] || 0);
+// Retroactivo: quien ganó con un mazo antes de que existieran las dificultades tiene su ⭐ ganada
+// (lo dicen las victorias anotadas o que el mazo siguiente esté abierto).
+function ganoAntes(mazoId) {
+  const i = Core.MAZOS.findIndex(m => m.id === mazoId), sig = Core.MAZOS[i + 1];
+  return !!((stats.ganadasPor || {})[mazoId] || (sig && cargar('mazos', []).includes(sig.id)));
+}
+const difGanada = mazoId => PRUEBA ? 0 : Math.max(cargar('dificultades', {})[mazoId] || 0, ganoAntes(mazoId) ? 1 : 0);
 const difAbierta = mazoId => PRUEBA ? N_DIF : Math.min(N_DIF, difGanada(mazoId) + 1);
 function ganarDificultad(mazoId, d) {
   if (PRUEBA) return null;
@@ -1434,6 +1440,8 @@ function elegirMazo() {
 // Después de elegir el mazo, la dificultad en un modal.
 $('empezar').onclick = () => {
   const m = Core.MAZOS[mazoVista]; Sonido.fx.tocar();
+  // Sin dificultades abiertas en este mazo, se juega directo.
+  if (difAbierta(m.id) < 2) { nuevaPartida(m.id, 1); return; }
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
