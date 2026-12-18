@@ -196,7 +196,7 @@ const IconosClasicos = (() => {
   // ---------- Dibujos de Joaquín (figuras/mal-<id>.webp y figuras/obj-<nombre>.webp) ----------
   // Pedido de Joaquín (18 dic): Maldiciones, mejoras y consumibles sin número abajo, como los Monos.
   // Solo llevan número los "+1/+2/+3 a una mano" y los premios por saltar.
-  const ASP_IMG = {"mal-cura": 0.71, "mal-suegra": 0.78, "mal-alguacil": 0.84, "mal-sacristan": 0.85, "mal-prestamista": 0.84, "mal-contrabandista": 0.84, "mal-ladron": 0.81, "mal-niebla": 1.02, "mal-malojo": 0.82, "mal-mojada": 0.73, "mal-tormenta": 0.99, "mal-fiscal": 0.75, "mal-avaro": 0.85, "mal-viuda": 0.76, "mal-skibidi": 0.81, "obj-descarte": 0.89, "obj-quemar": 0.75, "obj-rebaja": 1.03, "obj-pincel": 0.98, "obj-iman": 0.95, "obj-cartaextra": 0.9, "obj-manos": 1.05, "obj-bolsa": 0.82, "obj-limpieza": 0.53};
+  const ASP_IMG = {"mal-cura": 0.71, "mal-suegra": 0.78, "mal-alguacil": 0.84, "mal-sacristan": 0.85, "mal-prestamista": 0.84, "mal-contrabandista": 0.84, "mal-ladron": 0.81, "mal-niebla": 1.02, "mal-malojo": 0.82, "mal-mojada": 0.73, "mal-tormenta": 0.99, "mal-fiscal": 0.75, "mal-avaro": 0.85, "mal-viuda": 0.76, "mal-skibidi": 0.81, "mal-inflacion": 1.14, "mal-comisario": 0.62, "obj-descarte": 0.89, "obj-quemar": 0.75, "obj-rebaja": 1.03, "obj-pincel": 0.98, "obj-iman": 0.95, "obj-cartaextra": 0.9, "obj-manos": 1.05, "obj-bolsa": 0.82, "obj-limpieza": 0.53};
   const imgDe = k => typeof FIGURAS !== 'undefined' && FIGURAS[k];
   // Personas: llenan el alto y se apoyan en el borde de abajo. Objetos: centrados en (cx, cy), dentro de una caja de w × h.
   function foto(k, { persona = false, cx = 50, cy = 72.5, w: W = 80, h: H = 100 } = {}) {
@@ -213,14 +213,14 @@ const IconosClasicos = (() => {
   const CM = 72.5, FM = '#3b0f0c', CLARO = '#ffd9cf';
   // Detrás de las personas, un halo apenas más claro para que la ropa oscura no se pierda en el bordó.
   const HALO = `<radialGradient id="halo-mal"><stop offset="0" stop-color="#7a2a22"/><stop offset="1" stop-color="#7a2a22" stop-opacity="0"/></radialGradient><circle cx="50" cy="70" r="52" fill="url(#halo-mal)"/>`;
-  const PERSONAS_MAL = ['cura', 'suegra', 'alguacil', 'sacristan', 'prestamista', 'contrabandista', 'ladron', 'fiscal', 'avaro', 'viuda'];
-  const OBJ_MAL = { niebla: { w: 92, h: 104 }, malojo: { w: 86, h: 108 }, mojada: { w: 80, h: 112 }, tormenta: { w: 92, h: 104 }, skibidi: { w: 82, h: 110 } };
+  const PERSONAS_MAL = ['cura', 'suegra', 'alguacil', 'sacristan', 'prestamista', 'contrabandista', 'ladron', 'fiscal', 'avaro', 'viuda', 'comisario'];
+  const OBJ_MAL = { niebla: { w: 92, h: 104 }, malojo: { w: 86, h: 108 }, mojada: { w: 80, h: 112 }, tormenta: { w: 92, h: 104 }, skibidi: { w: 82, h: 110 }, inflacion: { w: 90, h: 96 } };
   // El número que moja la Carta Mojada (al azar en cada una): en una ficha clara arriba a la izquierda.
   const numMojado = n => `<g transform="translate(25 27)"><circle r="16" fill="#fffaf0" stroke="${T}" stroke-width="2.4"/><text y="${String(n).length > 1 ? 7.5 : 8.5}" text-anchor="middle" font-size="${String(n).length > 1 ? 19 : 24}" font-weight="800" fill="#1d3f63" style="font-family:var(--num)" letter-spacing="-1">${n ?? '?'}</text></g>`;
   const MAL = {
     cura: () => en(50, CM, 1.3, 0, naipe({ palo: 'oros' })),
     suegra: () => en(50, CM, 1.15, -10, naipe({ dorso: true })) + flecha(36, CM - 36, 20, CM - 44, CLARO) + prohibido(50, CM, 24),
-    alguacil: () => jugada('escoba', { cy: CM }) + prohibido(50, CM + 4, 24),
+    alguacil: () => jugada('cuaterna', { cy: CM - 4, s: .95 }) + en(78, CM + 30, .62, 14, naipe({ dorso: true })) + prohib(78, CM + 30, 13),
     sacristan: () => jugada('pareja', { cy: CM }) + prohibido(50, CM + 4, 24),
     prestamista: () => en(50, CM - 2, 1.05, 0, naipe({ dorso: true })) + moneda(70, CM + 18, 11),
     niebla: () => abanico(dorsos(2), { cy: CM }) + nube(50, CM + 20, 1.2) + nube(30, CM - 20, .7, '#b8c0c8'),
@@ -233,8 +233,7 @@ const IconosClasicos = (() => {
     fiscal: () => en(50, CM, 1, 0, `<path d="M-20 -28h30l10 10v46h-40z" fill="#f3ead6" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 -28v10h10" fill="none" stroke="${T}" stroke-width="2"/><path d="M-13 -14h18M-13 -6h26M-13 2h26M-13 10h14" stroke="#9a948a" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="17" r="9" fill="#c23a2c" stroke="#6b1a12" stroke-width="2"/>`),
     avaro: () => en(50, CM, 1.3, 0, naipe({ mejora: 'dorada', palo: 'oros' })) + prohibido(50, CM, 24),
     viuda: () => en(50, CM, 1.3, 0, naipe({ fig: 'rey' })) + en(50, CM, 1.15, 0, `<path d="M-18 -26h36v30l-6-4-6 5-6-5-6 5-6-5-6 4z" fill="#111" opacity=".55"/>`) + prohibido(50, CM, 24),
-    // El Comisario: entran 4 cartas; la quinta, prohibida.
-    comisario: () => jugada('cuaterna', { cy: CM - 4, s: .95 }) + en(78, CM + 30, .62, 14, naipe({ dorso: true })) + prohib(78, CM + 30, 13),
+    comisario: () => jugada('escoba', { cy: CM }) + prohibido(50, CM + 4, 24),
     contrabandista: () => en(50, CM, 1.15, -14, naipe({ dorso: true })) + moneda(70, CM + 18, 11),
     skibidi: () => abanico(dorsos(3), { cy: CM }) + en(50, CM + 4, 1, 0, `<path d="M0 0a4 4 0 0 1 8 0 8 8 0 0 1-16 0 12 12 0 0 1 24 0 16 16 0 0 1-32 0" fill="none" stroke="#c06bff" stroke-width="4" stroke-linecap="round"/>`),
   };
