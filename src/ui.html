@@ -118,16 +118,35 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mazo-dif{font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);text-align:center;margin-top:-4px}
 .puntos{display:flex;gap:10px;justify-content:center}
 /* Dificultad: una estrella por nivel; doradas las ganadas con este mazo, con candado las que faltan abrir. */
-.difs{display:flex;justify-content:center;gap:6px;padding:4px 0 10px}
+.difs{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 16px 8px}
 .difs.hide{visibility:hidden}
-.difs .dif{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:#ffffff59}
-.difs .dif .i{width:28px;height:28px}
-.difs .dif.abierta{color:var(--papel)}
-.difs .dif.ganada .i{fill:var(--dorado1);stroke:var(--dorado1)}
-.difs .dif.sel{background:#ffffff1f;box-shadow:0 0 0 2px var(--dorado1)}
-.difs .dif .cand{position:absolute;right:3px;bottom:3px;width:14px;height:14px;color:var(--apagado)}
+/* Las estrellas se llenan hasta la elegida: cada una suma su regla a las anteriores. */
+.difs .fila-e{display:flex;gap:2px}
+.difs .dif{position:relative;width:46px;height:46px;display:grid;place-items:center;color:#ffffff40}
+.difs .dif .i{width:34px;height:34px;stroke-width:1.6;transition:transform .15s}
+.difs .dif.abierta{color:#ffffffa6}
+.difs .dif.llena{color:var(--dorado1)}
+.difs .dif.llena .i{fill:var(--dorado1)}
+.difs .dif.llena.bloq{color:#c9a45c80}
+.difs .dif.llena.bloq .i{fill:#c9a45c40}
+.difs .dif.tope .i{transform:scale(1.18)}
+.difs .dif .cand{position:absolute;right:4px;bottom:4px;width:15px;height:15px;color:var(--papel);stroke-width:2.2}
+.difs .dif .gan{position:absolute;left:50%;bottom:-1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dorado1)}
+.difs .info{width:100%;max-width:340px;min-height:92px;padding:8px 12px;border-radius:12px;background:#0000004d;color:var(--papel);font:600 14px/1.25 var(--cond)}
+.difs .info .tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 17px var(--num);margin-bottom:4px}
+.difs .info .tit small{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--dorado1)}
+.difs .info .tit small.no{color:var(--apagado)}
+.difs .info .regla{margin:0;font-size:16px}
+.difs .info li{display:flex;gap:6px;align-items:baseline;margin:2px 0}
+.difs .info li .estrellas{flex:none;color:var(--dorado1);min-width:64px}
+.difs .info li .estrellas .i{width:11px;height:11px}
+.difs .info .cont{margin-top:4px;color:var(--apagado);display:flex;align-items:center;gap:6px}
+.difs .info .cont .i{width:15px;height:15px}
 .estrellas{display:inline-flex;gap:1px;vertical-align:-2px}
 .estrellas .i{width:14px;height:14px;fill:currentColor}
+.guardada .dif-g{color:var(--ocre)}
+.btn .estrellas{margin:0 2px}
+.btn .estrellas .i{width:12px;height:12px}
 .tip ul.reglas{margin:6px 0 0;padding-left:18px;text-align:left}
 .tip ul.reglas li{margin:2px 0}
 .jefes{display:flex;gap:6px;justify-content:center}
@@ -1389,14 +1408,18 @@ function pintarMazos() {
 // Elegir dificultad: arranca en la más alta abierta de ese mazo.
 let difVista = 1, difMazo = null;
 function pintarDifs(ok) {
-  const m = Core.MAZOS[mazoVista], ab = difAbierta(m.id), gan = difGanada(m.id);
+  const m = Core.MAZOS[mazoVista], ab = difAbierta(m.id), gan = difGanada(m.id), D = Core.DIFICULTADES;
   if (difMazo !== m.id) { difMazo = m.id; difVista = ab; }
   $('difs').classList.toggle('hide', !ok);
-  $('difs').innerHTML = Core.DIFICULTADES.map(({ n }) => `<button class="dif ${n <= ab ? 'abierta' : ''} ${n <= gan ? 'ganada' : ''} ${n === difVista ? 'sel' : ''}" role="radio" aria-checked="${n === difVista}" data-dif="${n}" data-tip="dif:${n}" data-lado="arriba" aria-expanded="false" aria-label="Dificultad ${n}${n <= ab ? '' : ', bloqueada'}">${ico('estrella')}${n <= ab ? '' : ico('candado', 'cand')}</button>`).join('');
-  $$('#difs .dif').forEach(b => b.onclick = () => {
-    const n = +b.dataset.dif; if (n > ab) return;
-    difVista = n; $$('#difs .dif').forEach(x => { const on = +x.dataset.dif === n; x.classList.toggle('sel', on); x.setAttribute('aria-checked', on); });
-  });
+  const d = difVista, abierta = d <= ab, cont = D[d - 1].continuar;
+  $('difs').innerHTML = `<div class="fila-e" role="radiogroup" aria-label="Dificultad">${D.map(({ n }) => `<button class="dif ${n <= ab ? 'abierta' : 'bloq'} ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" role="radio" aria-checked="${n === d}" data-dif="${n}" aria-label="Dificultad ${n}${n <= ab ? '' : ', bloqueada'}">${ico('estrella')}${n <= ab ? '' : ico('candado', 'cand')}${n <= gan ? '<i class="gan"></i>' : ''}</button>`).join('')}</div>
+    <div class="info" aria-live="polite">
+      <div class="tit"><span>Dificultad ${d}</span>${abierta ? (d <= gan ? '<small>Ganada</small>' : '') : '<small class="no">Bloqueada</small>'}</div>
+      <p class="regla">${esc(D[d - 1].regla)}</p>
+      <div class="cont">${abierta ? `${ico('trofeo')}<span>${cont ? (cont === 1 ? 'Si perdés, podés continuar 1 vez' : `Si perdés, podés continuar ${cont} veces`) : 'Sin continuar'}</span>` : `${ico('candado')}<span>Ganá en dificultad ${d - 1} con este mazo para abrirla</span>`}</div>
+    </div>`;
+  $('empezar').disabled = !ok || !abierta;
+  $$('#difs .dif').forEach(b => b.onclick = () => { difVista = +b.dataset.dif; Sonido.fx.tocar(); pintarDifs(ok); });
 }
 const moverMazo = d => { const n = mazoVista + d; if (n < 0 || n >= Core.MAZOS.length) return; mazoVista = n; Sonido.fx.tocar(); pintarMazos(); };
 $('mazoAnt').onclick = () => moverMazo(-1);
@@ -1456,9 +1479,9 @@ function hojaContinuar(s) {
   hoja(`<div class="sub">Partida guardada</div>
     <div class="par">
       <div>${mini('mazo', m, { tag: 'span' })}</div>
-      <div class="guardada"><b>Nivel ${s.run.plaza}</b><span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
+      <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, nivel ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -1492,7 +1515,7 @@ function previaRonda() {
   // La mesa de fondo muestra la partida actual (Monos, consumibles, monedas, mazo completo), sin mano.
   run.r = Core.mesaPrevia(run);
   sel = new Set(); try { pintar(); } finally { run.r = null; }
-  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Modo Infinito · ' : ''}Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div>
+  hoja(`<div class="sub">${run.plaza > Core.BASES.length ? 'Modo Infinito · ' : ''}Nivel ${run.plaza} · ${estrellas(run.dif || 1)}</div>
     <div class="rondas" aria-label="Ronda ${run.ronda + 1} de 3: ${Core.NOMBRE_RONDA[run.ronda]}">${rondasHTML(run.ronda)}</div>
     <div class="jefes">${jefes.map(jefe => `<button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>`).join('')}</div>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
@@ -2173,11 +2196,11 @@ function finRonda() {
     const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const quedan = run.foto ? Math.max(0, Core.DIFICULTADES[(run.dif || 1) - 1].continuar - (run.continuos || 0)) : 0;
     const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
-    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div><h2>Perdiste</h2>${record}
+    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]} · ${estrellas(run.dif || 1)}</div><h2>Perdiste</h2>${record}
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
-      ${quedan ? `<button class="btn main continuar" id="seguirR">Continuar <small>(${quedan})</small></button><div class="sub" style="text-transform:none;margin-top:-4px">${ico('trofeo')} Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueos</div>` : ''}
+      ${quedan ? `<button class="btn main continuar" id="seguirR">Continuar ${estrellas(run.dif || 1)} <small>(${quedan})</small></button><div class="sub" style="text-transform:none;margin-top:-4px">${ico('trofeo')} Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueos</div>` : ''}
       <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">Otra vez</button></div>`, 'Perdiste');
     if (quedan) $('seguirR').onclick = () => {
       cerrarHoja(); const foto = run.foto, usados = (run.continuos || 0) + 1;
