@@ -674,7 +674,7 @@ Normal	Normal	Normale	Normale	Normal
 Abierta	Unlocked	Débloquée	Sbloccata	Desbloqueada
 Bloqueada	Locked	Verrouillée	Bloccata	Bloqueada
 Ganada con este mazo	Won with this deck	Gagnée avec ce paquet	Vinta con questo mazzo	Vencida com este baralho
-Monos invendibles · −{} Mono · −{} consumible	Unsellable Monos · −{0} Mono · −{1} consumable	Monos invendables · −{0} Mono · −{1} consommable	Monos invendibili · −{0} Mono · −{1} consumabile	Monos invendáveis · −{0} Mono · −{1} consumível
+Monos invendibles	Unsellable Monos	Monos invendables	Monos invendibili	Monos invendáveis
 Cobrás la mitad de monedas	You earn half the coins	Vous gagnez la moitié des pièces	Guadagni metà delle monete	Você ganha metade das moedas
 Objetivos +{}%	Targets +{0}%	Objectifs +{0} %	Obiettivi +{0}%	Objetivos +{0}%
 Cada Jefe trae dos Maldiciones	Each Boss brings two Curses	Chaque Boss apporte deux Malédictions	Ogni Boss porta due Maledizioni	Cada Chefe traz duas Maldições
@@ -691,3 +691,4 @@ Usaste Continuar: esta partida no cuenta para logros ni desbloqueos	You used Con
 Ganada	Won	Gagnée	Vinta	Vencida
 Partida guardada: {}, dificultad {}, nivel {}, {}	Saved game: {0}, difficulty {1}, level {2}, {3}	Partie sauvegardée : {0}, difficulté {1}, niveau {2}, {3}	Partita salvata: {0}, difficoltà {1}, livello {2}, {3}	Partida salva: {0}, dificuldade {1}, nível {2}, {3}
 Elegí la dificultad	Choose the difficulty	Choisissez la difficulté	Scegli la difficoltà	Escolha a dificuldade
+Ganá la anterior con este mazo	Win the previous one with this deck	Gagnez la précédente avec ce paquet	Vinci la precedente con questo mazzo	Vença a anterior com este baralho
