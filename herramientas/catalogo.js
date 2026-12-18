@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     const F = [['vale', { item: { id: 'capturas' } }, '+1 Mano por ronda'], ['vale', { item: { id: 'descartes' } }, '+1 Descarte por ronda'], ['vale', { item: { id: 'mano' } }, '+1 carta en la mano'], ['vale', { item: { id: 'huecos' } }, '+1 lugar para Monos'], ['vale', { item: { id: 'lugaresCons' } }, '+1 lugar para consumibles'],
       ['refran', { jugada: 'terna', n: 1 }, '+1 Terna'], ['refran', { jugada: 'pareja', n: 2 }, '+2 a tu mano favorita'], ['refran', { jugada: 'escoba', n: 3 }, '+3 Escoba'],
       ['estampa', { item: { id: 'dorada' } }, 'Carta dorada'], ['estampa', { item: { id: 'marcada' } }, 'Carta marcada'], ['estampa', { item: { id: 'bordada' } }, 'Carta bordada'],
-      ['palo', { item: { de: 'oros', a: 'copas' } }, 'Oros → Copas'], ['impares', {}, 'Impares = figuras'], ['pares', {}, 'Pares = figuras'], ['apuesta', {}, '+1 Descarte, −1 Mano'],
+      ['palo', { item: { de: 'oros', a: 'copas' } }, 'Oros → Copas'], ['impares', {}, 'Impares = figuras'], ['pares', {}, 'Pares = figuras'],
       ['iman', { item: { palo: 'copas' } }, 'Imán de copas'], ['iman', { item: { jugada: 'terna' } }, 'Imán de Ternas'], ['palofichas', { item: { palo: 'bastos' } }, 'Bastos +5 fichas'], ['palofichas', { item: {} }, 'Un palo +5 fichas (elegido)'],
       ['interes', {}, 'Más ahorro'], ['primera', {}, 'Primera Mano x2']];
     const mej = F.map(([id, x, nom], i) => it('F' + (i + 1), mini('obj', { id, ...x }, { tag: 'span' }), nom));

@@ -622,7 +622,7 @@
     out.push({ tipo: 'niveles', item: { id: jug, nombre: `+3 ${JUGADAS[jug].nombre}`, desc: `Sube tres rangos la ${JUGADAS[jug].nombre} de una vez` }, precio: 7 });
     const masUsada = (Object.entries(run.usos || {}).sort((a, b) => b[1] - a[1])[0] || ['terna'])[0];
     out.push({ tipo: 'favorita', item: { id: masUsada, nombre: `+2 ${JUGADAS[masUsada].nombre}`, desc: `Tu mano más jugada (${JUGADAS[masUsada].nombre}) sube dos rangos` }, precio: 6 });
-    out.push({ tipo: 'apuesta', item: { id: 'apuesta', nombre: '+1 Descarte, −1 Mano', desc: '+1 Descarte y −1 Mano por ronda, para el resto de la partida' }, precio: 4 });
+    // +1 Descarte −1 Mano: sacada del juego (Joaquín, 18 dic: nadie la compraría en vez de +1 Descarte). Las compras de partidas guardadas siguen andando (comprar).
     const imP = (run.imanes || []).filter(m => m.palo);
     const pf = imP.length && run.rand() < .7 ? imP[0].palo : PALOS[Math.floor(run.rand() * PALOS.length)];
     // Imán: lo que más jugás (palo o jugada) aparece más seguido en la tienda.
