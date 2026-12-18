@@ -692,3 +692,14 @@ Ganada	Won	Gagnée	Vinta	Vencida
 Partida guardada: {}, dificultad {}, nivel {}, {}	Saved game: {0}, difficulty {1}, level {2}, {3}	Partie sauvegardée : {0}, difficulté {1}, niveau {2}, {3}	Partita salvata: {0}, difficoltà {1}, livello {2}, {3}	Partida salva: {0}, dificuldade {1}, nível {2}, {3}
 Elegí la dificultad	Choose the difficulty	Choisissez la difficulté	Scegli la difficoltà	Escolha a dificuldade
 Ganá la anterior con este mazo	Win the previous one with this deck	Gagnez la précédente avec ce paquet	Vinci la precedente con questo mazzo	Vença a anterior com este baralho
+Sin unos	No ones	Pas de un	Niente uno	Sem uns
+Sin doses	No twos	Pas de deux	Niente due	Sem dois
+Sin treses	No threes	Pas de trois	Niente tre	Sem três
+Sin cuatros	No fours	Pas de quatre	Niente quattro	Sem quatros
+Sin cincos	No fives	Pas de cinq	Niente cinque	Sem cincos
+Sin seises	No sixes	Pas de six	Niente sei	Sem seis
+Sin sotas	No jacks	Pas de valets	Niente fanti	Sem valetes
+Sin caballos	No knights	Pas de cavaliers	Niente cavalli	Sem cavaleiros
+Los {} no se pueden jugar	{0}s can't be played	Les {0} ne peuvent pas être joués	I {0} non si possono giocare	Os {0} não podem ser jogados
+Carta Mojada: los {} no se pueden jugar	Wet Card: {0}s can't be played	Carte Mouillée : les {0} ne peuvent pas être joués	Carta Bagnata: i {0} non si possono giocare	Carta Molhada: os {0} não podem ser jogados
+Un número al azar no se puede jugar	A random number can't be played	Un nombre au hasard ne peut pas être joué	Un numero a caso non si può giocare	Um número aleatório não pode ser jogado

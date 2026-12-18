@@ -829,6 +829,7 @@ const anotarMono = id => { if (!cuenta()) return; stats.monos[id] = (stats.monos
 
 /* ---------- Textos cortos ---------- */
 const RAREZA = { 'Común': 'comun', 'Poco común': 'poco', 'Raro': 'raro', 'Legendario': 'legendario' };
+const MOJADOS = { 1: 'unos', 2: 'doses', 3: 'treses', 4: 'cuatros', 5: 'cincos', 6: 'seises', 7: 'sietes', 8: 'sotas', 9: 'caballos', 10: 'reyes' };
 const BLOQUEA = { viuda: 'Sin reyes', comisario: 'Máximo 4 cartas', inflacion: 'Tiene que sumar 10', sacristan: 'Sin Parejas', alguacil: 'Sin Escobas', mojada: 'Sin sietes', prestamista: 'Sin monedas' };
 // Íconos de Monos y Maldiciones (en vez de la inicial).
 const ICO_MONO = { elmono: 'mono', padrino: 'padrino', imitador: 'imitador', tahur: 'tahur', changarin: 'cajon', mezquino: 'candado', pibe: 'uno', tendera: 'toldo', rematador: 'martillo', coleccionista: 'lupa', buscavidas: 'busca', bandoneonista: 'bandoneon', abuela: 'ovillo', barrendero: 'escoba', contable: 'contable', monaguillo: 'copa', usurero: 'bolsa', descartadora: 'descartar', manollena: 'abanico-c', equilibrista: 'balanza', abuelo: 'anteojos', patron: 'galera', caballerizo: 'herradura', gloton: 'cubiertos', sietebello: 'siete', dona: 'abanico', corte: 'corte', rey: 'corona', sota: 'escudo', margen: 'margen' };
@@ -994,7 +995,7 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '', canda
 }
 const etiquetaMono = m => `${m.nombre}, Mono ${m.rareza.toLowerCase()}: ${m.desc}`;
 const etiquetaMal = m => `${m.nombre}, Maldición: ${m.desc}`;
-const MAL = id => Core.MALDICIONES.find(m => m.id === id);
+const MAL = id => Core.malInfo(id);
 
 /* ---------- Sonido: efectos hechos con Web Audio y la música de Joaquín (musica/*.mp3) ---------- */
 // Volumen de 0 a 150: el 100 equivale al 80% de la escala vieja (curva al cuadrado); por encima de 100 amplifica.
@@ -1530,7 +1531,7 @@ function previaRonda() {
     <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); run.foto = null; run.foto = JSON.stringify(Core.serializar(run)); Core.empezarRonda(run); sel = new Set();
-    run.maldiciones.forEach(id => coleccionar('maldiciones', id));
+    run.maldiciones.forEach(id => coleccionar('maldiciones', Core.baseMal(id)));
     Sonido.fx.barajar(); Sonido.fx.robar(run.r.mano.length, .8); pintar();
     if (run.plaza === 1 && run.ronda === 0) guiaEmpezar();
     // Las Maldiciones activas se hacen notar al empezar; el Ladrón tacha su Mono.
@@ -1854,10 +1855,12 @@ function vista() {
   document.querySelectorAll('#mano .carta.vetada').forEach(el => el.classList.remove('vetada'));
   if (err && err !== 'pocas' && !err.startsWith('Suma')) {
     const culpa = Core.MALDICIONES.find(m => err.includes(m.nombre));
-    $('aviso').textContent = culpa ? BLOQUEA[culpa.id] : err;
+    // Carta Mojada: puede haber varias, cada una con su número; salta la que traba.
+    const idCulpa = culpa && culpa.id === 'mojada' ? run.maldiciones.find(m => { const x = MAL(m); return x && x.n != null && cartas.some(c => c.valor === x.n); }) || culpa.id : culpa && culpa.id;
+    $('aviso').textContent = culpa ? (culpa.id === 'mojada' ? 'Sin ' + MOJADOS[(MAL(idCulpa) || {}).n || 7] : BLOQUEA[culpa.id]) : err;
     if (culpa) {
       // La Maldición salta y las cartas que traba tiemblan en rojo: que se vea por qué no se puede jugar.
-      avisarMal(culpa.id);
+      avisarMal(idCulpa);
       $('aviso').classList.add('malo'); golpe($('aviso'), 'temblor');
       cartas.forEach(c => { const el = document.querySelector(`#mano .carta[data-id="${c.id}"]`); if (el) { el.classList.add('vetada'); golpe(el, 'temblor'); } });
     }

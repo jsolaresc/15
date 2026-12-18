@@ -122,7 +122,7 @@
     { id: 'prestamista', nombre: 'El Prestamista', desc: 'Cada mano jugada cuesta 1 moneda; sin monedas no se juega' },
     { id: 'niebla', nombre: 'La Niebla', desc: 'Dos cartas de tu mano están boca abajo hasta que las uses' },
     { id: 'malojo', nombre: 'Mal de Ojo', desc: '-1 carta en la mano' },
-    { id: 'mojada', nombre: 'Carta Mojada', desc: 'Los sietes no se pueden jugar' },
+    { id: 'mojada', nombre: 'Carta Mojada', desc: 'Un número al azar no se puede jugar' },
     { id: 'inflacion', nombre: 'La Devaluación', desc: 'Las manos tienen que sumar 10 en vez de 15' },
     { id: 'ladron', nombre: 'El Ladrón', desc: 'Un Mono al azar no funciona durante la ronda', logro: 'gana1' },
     { id: 'tormenta', nombre: 'La Tormenta', desc: 'Después de cada Mano, se va una carta al azar de tu mano' },
@@ -210,8 +210,29 @@
   const esXMult = m => X_MULT.has(m.id) || (m.fam && (m.fam.t === 'x' || m.fam.t === 'xc'));
   const aTiempo = (run, m) => m.rareza === 'Legendario' ? run.plaza >= 5 : (m.rareza === 'Raro' || esXMult(m)) ? run.plaza >= 3 : true;
   const malsLibres = run => MALDICIONES.filter(m => libre(run, m));
+  // Carta Mojada (pedido de Joaquín, 18 dic): cada una moja un número al azar ("mojada-7": los 7 no se juegan).
+  // Puede haber más de una, cada una con su número. Las partidas viejas guardaban "mojada" sola: son los sietes.
+  const baseMal = id => String(id).split('-')[0];
+  const numMojada = id => baseMal(id) === 'mojada' ? +(String(id).split('-')[1] || 7) : null;
+  const mojados = run => run.maldiciones.map(numMojada).filter(n => n != null);
+  function sortearMal(run, ms) {
+    const id = ms[Math.floor(run.rand() * ms.length)].id;
+    if (id !== 'mojada') return id;
+    // Un número que no esté mojado ya (si están todos, cualquiera).
+    const usados = new Set([...run.maldiciones, ...run.caciques, ...(run.caciques2 || [])].map(numMojada).filter(n => n != null));
+    const libresN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(n => !usados.has(n));
+    const nums = libresN.length ? libresN : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    return 'mojada-' + nums[Math.floor(run.rand() * nums.length)];
+  }
+  // La Maldición con su nombre y lo que hace (la Carta Mojada dice qué número).
+  function malInfo(id) {
+    const m = MALDICIONES.find(x => x.id === baseMal(id));
+    if (!m) return null;
+    const n = String(id) === 'mojada' ? null : numMojada(id);
+    return n == null ? m : { ...m, id: String(id), n, desc: `Los ${n} no se pueden jugar` };
+  }
   function caciqueDePlaza(run, plaza) {
-    while (run.caciques.length < plaza) { const ms = malsLibres(run); run.caciques.push(ms[Math.floor(run.rand() * ms.length)].id); }
+    while (run.caciques.length < plaza) run.caciques.push(sortearMal(run, malsLibres(run)));
     return run.caciques[plaza - 1];
   }
   // Las Maldiciones que trae el Jefe del nivel: una, o dos en la dificultad ⭐⭐⭐⭐⭐.
@@ -220,9 +241,9 @@
     if (!run.dobleJefe) return [a];
     run.caciques2 = run.caciques2 || [];
     let b = run.caciques2[plaza - 1];
-    if (!b || b === a || prohibida(a, b)) {
-      const ms = malsLibres(run).filter(m => m.id !== a && !prohibida(a, m.id));
-      b = run.caciques2[plaza - 1] = ms[Math.floor(run.rand() * ms.length)].id;
+    if (!b || baseMal(b) === baseMal(a) || prohibida(baseMal(a), baseMal(b))) {
+      const ms = malsLibres(run).filter(m => m.id !== baseMal(a) && !prohibida(baseMal(a), m.id));
+      b = run.caciques2[plaza - 1] = sortearMal(run, ms);
     }
     return [a, b];
   }
@@ -248,7 +269,7 @@
   }
   const veces = (run, id) => efectos(run).filter(e => e.id === id).length;
   const activo = (run, id) => veces(run, id) > 0;
-  const maldito = (run, id) => run.maldiciones.includes(id);
+  const maldito = (run, id) => run.maldiciones.some(m => baseMal(m) === id);
 
   // Manos, Descartes y cartas en la mano por ronda: lo del mazo más las mejoras fijas.
   const aj = (run, k) => (run.ajuste ? run.ajuste[k] || 0 : 0) + run.vales[k];
@@ -276,7 +297,7 @@
 
   // Mesa de la previa: cómo arranca la ronda (sin barajar ni robar), para pintar el fondo.
   function mesaPrevia(run) {
-    const jefes = run.ronda === 2 ? jefesDePlaza(run, run.plaza) : [], mal = id => maldito(run, id) || jefes.includes(id);
+    const jefes = run.ronda === 2 ? jefesDePlaza(run, run.plaza) : [], mal = id => maldito(run, id) || jefes.some(j => baseMal(j) === id);
     return { objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0, mazo: run.baraja.slice(), mano: [], capturadas: [],
       capturas: manosRonda(run), descartes: mal('suegra') ? 0 : Math.max(0, DESCARTES + aj(run, 'descartes') + (tiene(run, 'descartadora') ? 1 : 0)),
       tamMano: 0, escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'previa', jugadas: 0, descartados: 0 };
@@ -289,7 +310,7 @@
   const esFigura = (run, c) => c.valor >= 8 || (!!run.imparesFigura && c.valor % 2 === 1) || (!!run.paresFigura && c.valor % 2 === 0);
 
   function recuento(run, cartas, escobas) {
-    const mojada = maldito(run, 'mojada');
+    const mojada = mojados(run).includes(7);
     const sietes = cartas.filter(c => c.valor === 7).length * (activo(run, 'sietebello') ? 2 : 1);
     const figuras = cartas.filter(c => esFigura(run, c)).length;
     const puntos = { sietes: !mojada && sietes >= 3, cartas: cartas.length >= 15, escobas: escobas >= 1, figuras: figuras >= 3 };
@@ -326,7 +347,8 @@
     if (!valeSuma(run, cartas)) return `Suma ${suma(cartas)}, tiene que ser ${meta(run)}`;
     if (maldito(run, 'sacristan') && cartas.length === 2) return 'El Sacristán prohíbe las Parejas';
     if (maldito(run, 'alguacil') && cartas.length >= 5) return 'El Alguacil prohíbe las Escobas';
-    if (maldito(run, 'mojada') && cartas.some(c => c.valor === 7)) return 'Carta Mojada: los sietes no se pueden jugar';
+    const moj = mojados(run).find(n => cartas.some(c => c.valor === n));
+    if (moj != null) return `Carta Mojada: los ${moj} no se pueden jugar`;
     if (maldito(run, 'viuda') && cartas.some(c => c.valor === 10)) return 'La Viuda: los reyes no se pueden jugar';
     if (maldito(run, 'comisario') && cartas.length > 4) return 'El Comisario: máximo 4 cartas';
     if (maldito(run, 'prestamista') && run.plata < 1) return 'El Prestamista: no tenés monedas para jugar';
@@ -674,8 +696,8 @@
     else if (it.id === 'jefe') {
       const plaza = run.plaza;
       const actual = caciqueDePlaza(run, plaza), otra = run.dobleJefe ? jefesDePlaza(run, plaza)[1] : null;
-      const otras = malsLibres(run).filter(m => m.id !== actual && m.id !== otra && !(otra && prohibida(m.id, otra)));
-      run.caciques[plaza - 1] = otras[Math.floor(run.rand() * otras.length)].id;
+      const otras = malsLibres(run).filter(m => m.id !== baseMal(actual) && (!otra || (m.id !== baseMal(otra) && !prohibida(m.id, baseMal(otra)))));
+      run.caciques[plaza - 1] = sortearMal(run, otras);
     }
     run.consumibles.splice(i, 1);
     return { ok: true, it };
@@ -800,6 +822,6 @@
     return run;
   }
 
-  const api = { DIFICULTADES, jefesDePlaza, permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { malInfo, baseMal, mojados, DIFICULTADES, jefesDePlaza, permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
