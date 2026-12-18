@@ -2,14 +2,15 @@
    Registra cómo se juega para mejorar el juego: rondas, manos, compras, tutorial, abandonos y propuestas.
    Los eventos se juntan en una cola y se mandan en tandas a un Apps Script que los anota en la planilla
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
-   Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
-   Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
+   Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
+   ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
+   Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
 const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: 'VERSION_BUILD' };
 const Datos = (() => {
-  const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
   if (params.has('yo') || params.has('prueba')) guardar('quien', 'Joaquín (interno)');
+  const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash) && !!cargar('quien', null);
   const al = () => Math.random().toString(36).slice(2, 10);
   let jugador = cargar('jugador', null); if (!jugador) { jugador = al(); guardar('jugador', jugador); }
   const sesion = al();
@@ -26,7 +27,7 @@ const Datos = (() => {
     };
   }
   function ev(evento, props = {}, ya = false) {
-    if (!activa || aj.datos === false) return;
+    if (!activa) return;
     cola.push({ t: Date.now(), n: ++num, evento, ...estado(), ...props });
     if (cola.length > 400) cola = cola.slice(-400);
     guardar('cola', cola);
@@ -162,7 +163,7 @@ const Datos = (() => {
 if (Datos.activa && !cargar('avisoDatos', false)) {
   setTimeout(() => {
     hoja(`<h2>Quinze está en prueba</h2>
-      <p class="sub" style="text-transform:none;line-height:1.4">Se guarda cómo jugás, sin datos personales, para mejorar el juego. Se apaga en Configuración.</p>
+      <p class="sub" style="text-transform:none;line-height:1.4">Gracias por probar: se guarda cómo jugás, sin datos personales, para mejorar el juego.</p>
       <div class="botones"><button class="btn main" id="avisoOk">Dale</button></div>`, 'Aviso de datos de juego');
     $('avisoOk').onclick = () => { guardar('avisoDatos', true); cerrarHoja(); };
   }, 400);
