@@ -21,7 +21,7 @@ const Datos = (() => {
     if (!run) return { pantalla };
     const r = run.r;
     return {
-      pantalla, mazo: run.mazo, plaza: run.plaza, ronda: run.ronda, monedas: run.plata, monos: run.monos.map(m => m.id).join(' '),
+      pantalla, mazo: run.mazo, dificultad: run.dif || 1, continuada: !!run.marcada, plaza: run.plaza, ronda: run.ronda, monedas: run.plata, monos: run.monos.map(m => m.id).join(' '),
       ...(r ? { puntos: r.puntos, objetivo: r.objetivo, manos: r.capturas, descartes: r.descartes } : {}),
     };
   }
@@ -78,9 +78,9 @@ const Datos = (() => {
     if (r.estado === 'perdida') Datos.ev('partida_fin', { resultado: 'perdida', motivo: r.motivo, segundos: Math.round((ahora() - tPartida) / 1000) }, true);
   }
 
-  envolver('nuevaPartida', (res, [, mazo]) => {
+  envolver('nuevaPartida', (res, [, mazo, dif]) => {
     tPartida = ahora();
-    setTimeout(() => Datos.ev('partida_nueva', { mazo }), 0);
+    setTimeout(() => Datos.ev('partida_nueva', { mazo, dificultad: dif || 1 }), 0);
   });
   envolver('restaurar', res => { if (res) { tPartida = ahora(); tRonda = ahora(); setTimeout(() => Datos.ev('partida_continuada'), 0); } });
   envolver('empezarRonda', () => { tRonda = ahora(); jugadas = 0; descartesUsados = 0; Datos.ev('ronda_inicio'); });
