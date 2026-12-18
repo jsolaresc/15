@@ -309,9 +309,8 @@ const IconosClasicos = (() => {
         ? foto('obj-iman', { cx: 44, cy: cy - 14, w: 66, h: 68 }) + (it.palo ? cartaPalo(it.palo, 70, cy + 30, .78, 10) : it.jugada ? abanico(dorsos(JUG_N[it.jugada]), { cx: 66, cy: cy + 22, s: .6 }) : '')
         : en(50, cy, 1, 0, `<path d="M-22 -18v14a22 22 0 0 0 44 0v-14h-12v14a10 10 0 0 1-20 0v-14z" fill="#c23a2c" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><rect x="-22" y="-26" width="12" height="9" fill="#c9ced6" stroke="${T}" stroke-width="2"/><rect x="10" y="-26" width="12" height="9" fill="#c9ced6" stroke="${T}" stroke-width="2"/>`)
           + (it.palo ? `<svg x="38" y="${cy + 10}" width="24" height="24" viewBox="0 0 48 48">${SIMBOLO[it.palo]}</svg>` : it.jugada ? abanico(dorsos(JUG_N[it.jugada]), { cy: cy + 30, s: .45 }) : '');
-      // Un palo +5 fichas: la carta del palo con fichas azules.
-      case 'palofichas': { const fichas = [[26, cy + 34], [36, cy + 40], [46, cy + 36]].map(([fx, fy]) => `<g transform="translate(${fx} ${fy})"><circle r="8" fill="#2f63a6" stroke="${T}" stroke-width="1.8"/><circle r="4.5" fill="none" stroke="#cfe0f7" stroke-width="1.6" stroke-dasharray="2.4 2"/></g>`).join('');
-        return (it.palo ? en(56, cy - 6, 1.25, 4, naipe({ palo: it.palo })) : abanico(['oros', 'copas', 'espadas', 'bastos'].map(p => ({ palo: p })), { cy: cy - 10, s: .95 })) + fichas; }
+      // Un palo +5 fichas: como antes, la carta del palo con el +5 abajo (pedido de Joaquín: lleva número).
+      case 'palofichas': return (it.palo ? en(50, 62, 1.1, 0, naipe({ palo: it.palo })) : abanico(['oros', 'copas', 'espadas', 'bastos'].map(p => ({ palo: p })), { cy: 58, s: .9 })) + vo('+5', 'f', true);
       case 'interes': return moneda(38, cy + 14, 15) + moneda(60, cy, 15) + moneda(44, cy - 16, 15) + flechaV(76, cy - 26, true);
       case 'primera': return en(50, cy, 1.3, 0, naipe({ n: '1ª' }));
       case 'limpieza': return hay('obj-limpieza') ? foto('obj-limpieza', { cy, w: 70, h: premio ? 92 : 104 })
