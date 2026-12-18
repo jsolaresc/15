@@ -674,7 +674,7 @@ Normal	Normal	Normale	Normale	Normal
 Abierta	Unlocked	Débloquée	Sbloccata	Desbloqueada
 Bloqueada	Locked	Verrouillée	Bloccata	Bloqueada
 Ganada con este mazo	Won with this deck	Gagnée avec ce paquet	Vinta con questo mazzo	Vencida com este baralho
-Los Monos no se venden. Un lugar menos para Monos y otro para consumibles	Monos can't be sold. One less Mono slot and one less consumable slot	Les Monos ne se vendent pas. Une place de Mono et une place de consommable en moins	I Monos non si vendono. Un posto in meno per i Monos e uno per i consumabili	Os Monos não podem ser vendidos. Um espaço a menos para Monos e outro para consumíveis
+Monos invendibles · −{} Mono · −{} consumible	Unsellable Monos · −{0} Mono · −{1} consumable	Monos invendables · −{0} Mono · −{1} consommable	Monos invendibili · −{0} Mono · −{1} consumabile	Monos invendáveis · −{0} Mono · −{1} consumível
 Cobrás la mitad de monedas	You earn half the coins	Vous gagnez la moitié des pièces	Guadagni metà delle monete	Você ganha metade das moedas
 Objetivos +{}%	Targets +{0}%	Objectifs +{0} %	Obiettivi +{0}%	Objetivos +{0}%
 Cada Jefe trae dos Maldiciones	Each Boss brings two Curses	Chaque Boss apporte deux Malédictions	Ogni Boss porta due Maledizioni	Cada Chefe traz duas Maldições
@@ -690,3 +690,4 @@ Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueo
 Usaste Continuar: esta partida no cuenta para logros ni desbloqueos	You used Continue: this game doesn't count for achievements or unlocks	Vous avez utilisé Continuer : cette partie ne compte pas pour les succès ni les déblocages	Hai usato Continua: questa partita non conta per obiettivi né sblocchi	Você usou Continuar: esta partida não conta para conquistas nem desbloqueios
 Ganada	Won	Gagnée	Vinta	Vencida
 Partida guardada: {}, dificultad {}, nivel {}, {}	Saved game: {0}, difficulty {1}, level {2}, {3}	Partie sauvegardée : {0}, difficulté {1}, niveau {2}, {3}	Partita salvata: {0}, difficoltà {1}, livello {2}, {3}	Partida salva: {0}, dificuldade {1}, nível {2}, {3}
+Elegí la dificultad	Choose the difficulty	Choisissez la difficulté	Scegli la difficoltà	Escolha a dificuldade
