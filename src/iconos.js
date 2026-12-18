@@ -262,7 +262,8 @@ const IconosClasicos = (() => {
     },
     mas1: () => en(50, CC, 1.1, 0, naipe({ n: '+1', color: '#2f8a4a' })),
     menos1: () => en(50, CC, 1.1, 0, naipe({ n: '−1', color: '#c23a2c' })),
-    jefe: () => en(50, CC, 1, 0, `<rect x="-17" y="-25" width="34" height="50" rx="4.5" fill="#3b0f0c" stroke="${DOR}" stroke-width="2"/><circle r="9" fill="none" stroke="#ff9c8c" stroke-width="2.4"/><path d="M-6 -6l12 12" stroke="#ff9c8c" stroke-width="2.4"/>`) + giro(50, CC, 32, DOR),
+    // La carta de adentro con el mismo fondo que las Maldiciones (bordó con el halo más claro al centro).
+    jefe: () => en(50, CC, 1, 0, `<radialGradient id="fondo-jefe"><stop offset="0" stop-color="#7a2a22"/><stop offset="1" stop-color="#3b0f0c"/></radialGradient><rect x="-17" y="-25" width="34" height="50" rx="4.5" fill="url(#fondo-jefe)" stroke="${DOR}" stroke-width="2"/><circle r="9" fill="none" stroke="#ff9c8c" stroke-width="2.4"/><path d="M-6 -6l12 12" stroke="#ff9c8c" stroke-width="2.4"/>`) + giro(50, CC, 32, DOR),
     // Duplicar: la carta y su copia, sin el ×2.
     duplicar: () => en(42, CC - 4, 1.05, -6, naipe({ palo: 'espadas' })) + en(58, CC + 4, 1.05, 6, naipe({ palo: 'espadas' })),
     quemar: () => hay('obj-quemar') ? foto('obj-quemar', { w: 70, h: 92 }) : en(50, CC + 4, 1.05, 0, naipe({ dorso: '#5a4a3a' })) + llama(50, CC - 4, 1.05),
