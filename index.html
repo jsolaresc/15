@@ -2777,8 +2777,6 @@ function elegirMazo() {
 // Después de elegir el mazo, la dificultad en un modal.
 $('empezar').onclick = () => {
   const m = Core.MAZOS[mazoVista]; Sonido.fx.tocar();
-  // Sin dificultades abiertas en este mazo, se juega directo.
-  if (difAbierta(m.id) < 2) { nuevaPartida(m.id, 1); return; }
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
@@ -3835,7 +3833,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 04:34' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 04:36' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
