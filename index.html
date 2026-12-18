@@ -132,11 +132,11 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .difs .dif.tope .i{transform:scale(1.18)}
 .difs .dif .cand{position:absolute;right:3px;bottom:3px;width:16px;height:16px;color:var(--tinta2);stroke-width:2.2}
 .difs .dif .gan{position:absolute;left:50%;bottom:-2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#b98a2a}
-.difs .info{width:100%;min-height:96px;padding:10px 14px;border-radius:12px;background:#0000000d;color:var(--tinta);font:600 15px/1.25 var(--cond);text-align:left}
+.difs .info{width:100%;min-height:70px;padding:10px 14px;border-radius:12px;background:#0000000d;color:var(--tinta);font:600 15px/1.25 var(--cond);text-align:left}
 .difs .info .tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 19px var(--num);margin-bottom:4px}
 .difs .info .tit small{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#9a7220}
 .difs .info .tit small.no{color:var(--tinta2)}
-.difs .info .regla{margin:0;font-size:16px}
+.difs .info .regla{margin:0;font:600 17px/1.2 var(--cond)}
 .difs .info .cont{margin-top:6px;color:var(--tinta2);display:flex;align-items:center;gap:6px}
 .difs .info .cont .i{width:15px;height:15px}
 .mazo-elegido{display:flex;align-items:center;gap:10px;font:800 18px var(--num)}
@@ -2752,8 +2752,7 @@ function pintarDifs() {
   const d = difVista, abierta = d <= ab, cont = D[d - 1].continuar;
   $('difs').innerHTML = `<div class="fila-e" role="radiogroup" aria-label="Dificultad">${D.map(({ n }) => `<button class="dif ${n <= ab ? 'abierta' : 'bloq'} ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" role="radio" aria-checked="${n === d}" data-dif="${n}" aria-label="Dificultad ${n}${n <= ab ? '' : ', bloqueada'}">${ico('estrella')}${n <= ab ? '' : ico('candado', 'cand')}${n <= gan ? '<i class="gan"></i>' : ''}</button>`).join('')}</div>
     <div class="info" aria-live="polite">
-      <div class="tit"><span>Dificultad ${d}</span>${abierta ? (d <= gan ? '<small>Ganada</small>' : '') : '<small class="no">Bloqueada</small>'}</div>
-      <p class="regla">${esc(D[d - 1].regla)}</p>
+      <div class="tit"><p class="regla">${esc(D[d - 1].regla)}</p>${abierta ? (d <= gan ? '<small>Ganada</small>' : '') : '<small class="no">Bloqueada</small>'}</div>
       <div class="cont">${abierta ? `${ico('trofeo')}<span>${cont ? (cont === 1 ? 'Si perdés, podés continuar 1 vez' : `Si perdés, podés continuar ${cont} veces`) : 'Sin continuar'}</span>` : `${ico('candado')}<span>Ganá en dificultad ${d - 1} con este mazo para abrirla</span>`}</div>
     </div>`;
   $('difJugar').disabled = !abierta;
@@ -3833,7 +3832,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Se apaga en Configuración ("Datos de juego") y no corre con #debug ni sin URL.
    Links para probadores: ?quien=Ana etiqueta las partidas de esa persona; ?yo marca este navegador como interno. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 04:36' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 04:37' };
 const Datos = (() => {
   const activa = /^https:\/\/script\.google\.com\//.test(ANALITICA.url) && !/debug/.test(location.hash);
   const params = new URLSearchParams(location.search);
