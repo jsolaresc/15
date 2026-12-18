@@ -15,7 +15,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 
 ## Análisis de juego
 
-`src/analitica.js` anota cada partida en la planilla de Google "Quinze · Datos de prueba": rondas, manos, descartes, compras, tutorial, abandonos y las propuestas que escriben en la pausa o al terminar. Los eventos viajan en tandas a un Apps Script (`herramientas/planilla.gs`) y se activan al poner su URL en `ANALITICA.url`; sin URL no se manda nada. Desde el 18 dic solo registra a quien entró alguna vez con un link de probador (`?quien=`, `?yo` o `?prueba`), que ve un aviso una vez; quien juega sin link no manda nada.
+`src/analitica.js` anota cada partida en la planilla de Google "Quinze · Datos de prueba": rondas, manos, descartes, compras, tutorial, abandonos. Los eventos viajan en tandas a un Apps Script (`herramientas/planilla.gs`) y se activan al poner su URL en `ANALITICA.url`; sin URL no se manda nada. Desde el 18 dic solo registra a quien entró alguna vez con un link de probador (`?quien=`, `?yo` o `?prueba`), que ve un aviso una vez; quien juega sin link no manda nada.
 
 - Link para un probador: `https://jsolaresc.github.io/15/?quien=Ana` (etiqueta sus partidas con ese nombre).
 - `?yo` marca tu navegador como "Joaquín (interno)". Con `#debug` no se registra nada.
