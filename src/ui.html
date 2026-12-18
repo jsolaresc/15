@@ -47,7 +47,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
   radial-gradient(130% 100% at 50% 40%,var(--pano) 0%,var(--pano2) 65%,var(--borde) 100%)}
 .cabeza{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
 /* marco fileteado (piezas de branding/marco, se arma a cualquier proporción) */
-.filete{position:absolute;z-index:0;pointer-events:none;inset:calc(3px + var(--sa-t)) calc(3px + var(--sa-r)) calc(3px + var(--sa-b)) calc(3px + var(--sa-l));--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
+/* El marco va pegado a los bordes de la pantalla sin importar el alto, la muesca ni la pantalla completa (18 dic):
+   los márgenes de seguridad solo corren el contenido, no el adorno. */
+.filete{position:absolute;z-index:0;pointer-events:none;inset:4px;--s:.45;display:grid;grid-template-columns:calc(190px * var(--s)) 1fr calc(190px * var(--s));grid-template-rows:calc(200px * var(--s)) 1fr calc(230px * var(--s))}
 .filete i{display:block;background:0 0/100% 100% no-repeat}
 /* trazo oscuro de 1px, sin sombra: solo separa el filete del verde */
 .filete{filter:drop-shadow(1px 0 0 #0008) drop-shadow(-1px 0 0 #0008) drop-shadow(0 1px 0 #0008) drop-shadow(0 -1px 0 #0008)}
