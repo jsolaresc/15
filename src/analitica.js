@@ -1,5 +1,5 @@
 /* ---------- Análisis de juego (planilla de Google) ----------
-   Registra cómo se juega para mejorar el juego: rondas, manos, compras, tutorial, abandonos y propuestas.
+   Registra cómo se juega para mejorar el juego: rondas, manos, compras, tutorial, abandonos.
    Los eventos se juntan en una cola y se mandan en tandas a un Apps Script que los anota en la planilla
    "Quinze · Datos de prueba" (herramientas/planilla.gs). Datos anónimos: un id al azar por navegador.
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
@@ -134,29 +134,7 @@ const Datos = (() => {
   }, true);
   addEventListener('pagehide', () => { if (run) { Datos.ev('cierre_en_partida', { segundos: Math.round((ahora() - tPartida) / 1000) }); Datos.enviar(true); } });
 
-  // Propuestas: un campo opcional en la pausa y al terminar la partida.
-  const hojaAntes = hoja;
-  hoja = (html, etiqueta) => {
-    hojaAntes(html, etiqueta);
-    const donde = $('pSalir') ? 'pausa' : $('otra') ? 'fin' : null;
-    if (!donde) return;
-    // Campo directo: "¿Tenés sugerencias?" en una línea con su botón Enviar.
-    const caja = document.createElement('form');
-    caja.className = 'propuesta';
-    caja.style.cssText = 'display:flex;gap:8px;margin-top:12px';
-    caja.innerHTML = `<input type="text" maxlength="1000" placeholder="¿Tenés sugerencias?" aria-label="¿Tenés sugerencias?" enterkeyhint="send"
-      style="flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid #22180f55;background:#fffaf0;color:inherit;font:16px var(--ui)">
-      <button class="btn" type="submit" style="min-height:44px">Enviar</button>`;
-    $('papel').appendChild(caja);
-    const t = caja.querySelector('input');
-    t.addEventListener('keydown', e => e.stopPropagation());
-    caja.onsubmit = e => {
-      e.preventDefault();
-      const texto = t.value.trim(); if (!texto) { t.focus(); return; }
-      Datos.ev('propuesta', { donde, texto }, true);
-      caja.outerHTML = '<p class="sub" style="text-transform:none;margin-top:12px">¡Gracias! Llegó tu sugerencia.</p>';
-    };
-  };
+  // El campo "¿Tenés sugerencias?" (propuestas) se sacó el 18 dic por pedido de Joaquín.
 })();
 
 // Aviso de privacidad: una sola vez, al abrir el juego.
