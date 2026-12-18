@@ -1,4 +1,4 @@
-// Simulación de equilibrio para "15" v2 (sin mesa). Uso: node sim.js [partidas] [mazo|todos]
+// Simulación de equilibrio para "15" v2 (sin mesa). Uso: node sim.js [partidas] [mazo|todos] [dificultad 1-5]
 const C = require('../src/core.js');
 
 function mejorCaptura(run, r) {
@@ -33,7 +33,7 @@ const ORDEN = { limpieza: 0, mono: 1, refran: 2, estampa: 3, vale: 4 };
 function simular(n, conTienda, mazo) {
   const llegadas = {};
   for (let s = 1; s <= n; s++) {
-    const run = C.nuevaPartida(s * 7919, mazo);
+    const run = C.nuevaPartida(s * 7919, mazo, +process.argv[4] || 1);
     while (run.plaza <= 6) {
       const r = jugarRonda(run);
       const key = `${run.plaza}-${C.NOMBRE_RONDA[run.ronda]}`;

@@ -11,6 +11,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - La Colección y la Configuración se guardan en el navegador. `#todos` al final de la dirección desbloquea todos los mazos.
 - Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué nivel y ronda estabas, y qué hiciste justo antes.
 - Tocá la pantalla durante la cuenta de una captura para adelantarla.
+- Dificultades: cada mazo tiene 5 (estrellas debajo del mazo). Se abre la siguiente ganando la anterior con ese mazo; con `?prueba` están todas abiertas. Al perder se puede Continuar (2 veces en ⭐, 1 en ⭐⭐, ninguna desde ⭐⭐⭐) y esa partida ya no cuenta para logros, Colección, desbloqueos ni récords.
 
 ## Análisis de juego
 
@@ -28,7 +29,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - `src/traducciones.tsv`: los textos en inglés, francés, italiano y portugués (se abre en una planilla; columnas separadas por tabulación). El juego se escribe en español y `src/idiomas.js` traduce lo que aparece en pantalla. Arranca en el idioma del celular (si no es uno de los cinco, en inglés) y se cambia en Configuración > Idioma. Para ver qué textos faltan: abrir el juego con `?faltan` y en la consola `I18N.faltan()`.
 - `musica/`: la música de Joaquín (15, 15 Jefe y 15 Triunfo), en loop; los archivos ya vienen bajos (−17 dB); en Configuración, Volumen, Música y Efectos arrancan en 100 (suben hasta 150).
 - `src/arte.js`: el cartel fileteado de la portada y los símbolos de los palos.
-- `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300`).
+- `herramientas/sim.js`: simulación de equilibrio (`node herramientas/sim.js 300 rojo 1`: partidas, mazo y dificultad).
 - `herramientas/exportar.js`: genera las cartas base en SVG (`node herramientas/exportar.js cartas-svg`).
 - `cartas-svg/`: 40 naipes, dorso, plantillas de Mono y Maldición y moneda provisoria, a 250 × 360 px, para diseñar en Figma.
 - `versiones/v1/`: la primera versión, con mesa.

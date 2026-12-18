@@ -170,18 +170,38 @@
       cartas: 15, mano: -2, descartes: -1, factor: 0.8 },
   ];
 
-  function nuevaPartida(seed, mazoId) {
+  // Dificultades por mazo (⭐ a ⭐⭐⭐⭐⭐). Cada una suma su regla a las anteriores y se abre ganando la anterior con ese mazo.
+  // continuar: cuántas veces se puede volver al inicio de la ronda perdida (la partida deja de contar para logros y desbloqueos).
+  const DIFICULTADES = [
+    { n: 1, regla: 'Normal', continuar: 2 },
+    { n: 2, regla: 'Los Monos no se venden. Un lugar menos para Monos y otro para consumibles', continuar: 1 },
+    { n: 3, regla: 'Cobrás la mitad de monedas', continuar: 0 },
+    { n: 4, regla: 'Objetivos +25%', continuar: 0 },
+    { n: 5, regla: 'Cada Jefe trae dos Maldiciones', continuar: 0 },
+  ];
+  // Parejas de Maldiciones que un mismo Jefe no trae juntas (rondas casi imposibles).
+  const PAREJAS_PROHIBIDAS = [['inflacion', 'malojo'], ['suegra', 'malojo'], ['suegra', 'inflacion']];
+  const prohibida = (a, b) => PAREJAS_PROHIBIDAS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+  function nuevaPartida(seed, mazoId, dif = 1) {
     const mazo = MAZOS.find(m => m.id === mazoId) || MAZOS[0];
     const rand = rng(seed || Date.now());
     // Mazo Quinze: cada partida arranca con 15 cartas al azar de la baraja completa.
+    const d = Math.max(1, Math.min(DIFICULTADES.length, dif | 0));
     const baraja = mazo.cartas ? shuffle(barajaInicial(), rand).slice(0, mazo.cartas).sort((a, b) => a.id - b.id) : barajaInicial();
     return {
       rand, plaza: 1, ronda: 0, plata: 4, baraja,
       monos: [], huecos: 5, maldiciones: [], niveles: { pareja: 1, terna: 1, cuaterna: 1, escoba: 1 },
       vales: { capturas: 0, descartes: 0, mano: 0 }, glotonMult: 0, caciques: [],
       ajuste: { capturas: mazo.capturas || 0, descartes: mazo.descartes || 0, mano: mazo.mano || 0 },
-      mazo: mazo.id, factor: mazo.factor || 1, mitad: !!mazo.mitad, invertido: !!mazo.invertido,
+      mazo: mazo.id, factor: (mazo.factor || 1) * (d >= 4 ? 1.25 : 1), mitad: !!mazo.mitad || d >= 3, dobleJefe: d >= 5, invertido: !!mazo.invertido,
+      ...reglasDificultad(dif),
     };
+  }
+  function reglasDificultad(dif) {
+    const d = Math.max(1, Math.min(DIFICULTADES.length, dif | 0)), o = { dif: d, continuos: 0 };
+    if (d >= 2) { o.invendibles = true; o.huecos = 4; o.lugaresCons = LUGARES_CONSUMIBLE - 1; }
+    return o;
   }
 
   const libre = (run, x) => !(run.bloqueados || []).includes(x.id);
@@ -193,6 +213,18 @@
   function caciqueDePlaza(run, plaza) {
     while (run.caciques.length < plaza) { const ms = malsLibres(run); run.caciques.push(ms[Math.floor(run.rand() * ms.length)].id); }
     return run.caciques[plaza - 1];
+  }
+  // Las Maldiciones que trae el Jefe del nivel: una, o dos en la dificultad ⭐⭐⭐⭐⭐.
+  function jefesDePlaza(run, plaza) {
+    const a = caciqueDePlaza(run, plaza);
+    if (!run.dobleJefe) return [a];
+    run.caciques2 = run.caciques2 || [];
+    let b = run.caciques2[plaza - 1];
+    if (!b || b === a || prohibida(a, b)) {
+      const ms = malsLibres(run).filter(m => m.id !== a && !prohibida(a, m.id));
+      b = run.caciques2[plaza - 1] = ms[Math.floor(run.rand() * ms.length)].id;
+    }
+    return [a, b];
   }
 
   function objetivo(plaza, ronda, factor = 1) {
@@ -225,8 +257,7 @@
 
   function empezarRonda(run) {
     if (run.ronda === 2) {
-      const m = caciqueDePlaza(run, run.plaza);
-      if (!run.maldiciones.includes(m)) run.maldiciones.push(m);
+      for (const m of jefesDePlaza(run, run.plaza)) if (!run.maldiciones.includes(m)) run.maldiciones.push(m);
     }
     const r = {
       objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0,
@@ -245,7 +276,7 @@
 
   // Mesa de la previa: cómo arranca la ronda (sin barajar ni robar), para pintar el fondo.
   function mesaPrevia(run) {
-    const jefe = run.ronda === 2 ? caciqueDePlaza(run, run.plaza) : null, mal = id => maldito(run, id) || jefe === id;
+    const jefes = run.ronda === 2 ? jefesDePlaza(run, run.plaza) : [], mal = id => maldito(run, id) || jefes.includes(id);
     return { objetivo: objetivo(run.plaza, run.ronda, run.factor), puntos: 0, mazo: run.baraja.slice(), mano: [], capturadas: [],
       capturas: manosRonda(run), descartes: mal('suegra') ? 0 : Math.max(0, DESCARTES + aj(run, 'descartes') + (tiene(run, 'descartadora') ? 1 : 0)),
       tamMano: 0, escobas: 0, bonoDescarte: 0, ocultas: new Set(), log: [], estado: 'previa', jugadas: 0, descartados: 0 };
@@ -464,7 +495,7 @@
     ];
     if (activo(run, 'tendera') && r.descartes > 0) partes.push({ txt: `La Tendera (${r.descartes} Descartes)`, n: 2 * r.descartes * veces(run, 'tendera'), tendera: true });
     let premio = partes.reduce((a, p) => a + p.n, 0);
-    if (run.mitad) { const m = Math.ceil(premio / 2); partes.push({ txt: 'Mazo amarillo: la mitad', n: m - premio, mitad: true }); premio = m; }
+    if (run.mitad) { const m = Math.ceil(premio / 2); partes.push({ txt: run.mazo === 'amarillo' ? 'Mazo amarillo: la mitad' : 'Mitad de monedas', n: m - premio, mitad: true }); premio = m; }
     run.plata += premio;
     return { premio, partes };
   }
@@ -642,7 +673,8 @@
     else if (it.id === 'menos1') c.valor--;
     else if (it.id === 'jefe') {
       const plaza = run.plaza;
-      const actual = caciqueDePlaza(run, plaza), otras = malsLibres(run).filter(m => m.id !== actual);
+      const actual = caciqueDePlaza(run, plaza), otra = run.dobleJefe ? jefesDePlaza(run, plaza)[1] : null;
+      const otras = malsLibres(run).filter(m => m.id !== actual && m.id !== otra && !(otra && prohibida(m.id, otra)));
       run.caciques[plaza - 1] = otras[Math.floor(run.rand() * otras.length)].id;
     }
     run.consumibles.splice(i, 1);
@@ -739,6 +771,7 @@
   function vender(run, id) {
     const m = run.monos.find(x => x.id === id);
     if (!m) return { error: 'No tenés ese Mono' };
+    if (run.invendibles) return { error: 'En esta dificultad los Monos no se venden' };
     run.monos = run.monos.filter(x => x.id !== id);
     if (id === 'gloton') run.glotonMult = 0;
     if (id === 'buscavidas') run.buscavidasMult = 0;
@@ -767,6 +800,6 @@
     return run;
   }
 
-  const api = { permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { DIFICULTADES, jefesDePlaza, permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

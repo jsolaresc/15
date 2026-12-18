@@ -666,3 +666,25 @@ Cada {} da x{} mult y cuenta como dos sietes	Each {0} gives x{1} mult and counts
 El Murguero	The Carnival Drummer	Le Musicien de Murga	Il Suonatore di Murga	O Folião
 El Cuartetero	The Cuarteto Singer	Le Chanteur de Cuarteto	Il Cantante di Cuarteto	O Cantor de Cuarteto
 La Milonguera	The Milonga Dancer	La Danseuse de Milonga	La Ballerina di Milonga	A Dançarina de Milonga
+# Dificultades por mazo
+Dificultad	Difficulty	Difficulté	Difficoltà	Dificuldade
+Dificultad {}	Difficulty {0}	Difficulté {0}	Difficoltà {0}	Dificuldade {0}
+Dificultad {}, bloqueada	Difficulty {0}, locked	Difficulté {0}, verrouillée	Difficoltà {0}, bloccata	Dificuldade {0}, bloqueada
+Normal	Normal	Normale	Normale	Normal
+Abierta	Unlocked	Débloquée	Sbloccata	Desbloqueada
+Bloqueada	Locked	Verrouillée	Bloccata	Bloqueada
+Ganada con este mazo	Won with this deck	Gagnée avec ce paquet	Vinta con questo mazzo	Vencida com este baralho
+Los Monos no se venden. Un lugar menos para Monos y otro para consumibles	Monos can't be sold. One less Mono slot and one less consumable slot	Les Monos ne se vendent pas. Une place de Mono et une place de consommable en moins	I Monos non si vendono. Un posto in meno per i Monos e uno per i consumabili	Os Monos não podem ser vendidos. Um espaço a menos para Monos e outro para consumíveis
+Cobrás la mitad de monedas	You earn half the coins	Vous gagnez la moitié des pièces	Guadagni metà delle monete	Você ganha metade das moedas
+Objetivos +{}%	Targets +{0}%	Objectifs +{0} %	Obiettivi +{0}%	Objetivos +{0}%
+Cada Jefe trae dos Maldiciones	Each Boss brings two Curses	Chaque Boss apporte deux Malédictions	Ogni Boss porta due Maledizioni	Cada Chefe traz duas Maldições
+Sin continuar	No continues	Sans continuer	Senza continuare	Sem continuar
+Si perdés, podés continuar 1 vez	If you lose, you can continue once	Si vous perdez, vous pouvez continuer 1 fois	Se perdi, puoi continuare 1 volta	Se perder, você pode continuar 1 vez
+Si perdés, podés continuar {} veces	If you lose, you can continue {0} times	Si vous perdez, vous pouvez continuer {0} fois	Se perdi, puoi continuare {0} volte	Se perder, você pode continuar {0} vezes
+Ganá en dificultad {} con este mazo para abrirla	Win on difficulty {0} with this deck to unlock it	Gagnez en difficulté {0} avec ce paquet pour la débloquer	Vinci a difficoltà {0} con questo mazzo per sbloccarla	Vença na dificuldade {0} com este baralho para desbloqueá-la
+Nueva dificultad	New difficulty	Nouvelle difficulté	Nuova difficoltà	Nova dificuldade
+Mitad de monedas	Half the coins	Moitié des pièces	Metà delle monete	Metade das moedas
+En esta dificultad los Monos no se venden	On this difficulty Monos can't be sold	Dans cette difficulté, les Monos ne se vendent pas	A questa difficoltà i Monos non si vendono	Nesta dificuldade os Monos não podem ser vendidos
+Continuar ({})	Continue ({0})	Continuer ({0})	Continua ({0})	Continuar ({0})
+Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueos	Back to the start of the round. This game stops counting for achievements and unlocks	Retour au début de la manche. La partie ne compte plus pour les succès et déblocages	Torni all'inizio del round. La partita non conta più per obiettivi e sblocchi	Volta ao início da rodada. A partida deixa de contar para conquistas e desbloqueios
+Usaste Continuar: esta partida no cuenta para logros ni desbloqueos	You used Continue: this game doesn't count for achievements or unlocks	Vous avez utilisé Continuer : cette partie ne compte pas pour les succès ni les déblocages	Hai usato Continua: questa partita non conta per obiettivi né sblocchi	Você usou Continuar: esta partida não conta para conquistas nem desbloqueios
