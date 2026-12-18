@@ -115,7 +115,7 @@
   });
 
   const MALDICIONES = [
-    { id: 'cura', nombre: 'El Cura', desc: 'Los oros no dan fichas' },
+    { id: 'cura', nombre: 'El Cura Nicolai', desc: 'Los oros no dan fichas' },
     { id: 'suegra', nombre: 'La Suegra', desc: 'No se puede descartar' },
     { id: 'alguacil', nombre: 'El Alguacil', desc: 'Máximo 4 cartas por Mano' },
     { id: 'sacristan', nombre: 'El Sacristán', desc: 'Prohibidas las Parejas' },
