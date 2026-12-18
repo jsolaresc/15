@@ -105,21 +105,6 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .red{position:relative;color:var(--papel);opacity:.8}
 .red svg.i{stroke-width:1.7}
 .red.pronto::after{content:attr(data-pronto);position:absolute;top:100%;right:0;white-space:nowrap;font:700 13px var(--cond);letter-spacing:.04em;color:var(--papel);background:#000a;padding:4px 8px;border-radius:8px;margin-top:4px}
-/* Intro de la productora: aparece una vez al abrir; tocar la saltea. */
-#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0c0b09;color:var(--papel);transition:opacity .45s;cursor:pointer}
-#intro.fuera{opacity:0;pointer-events:none}
-/* Mientras está la intro, el logo y el abanico esperan para entrar. */
-html.intro #logoCaja,html.intro .logo-brillo,html.intro .abanico .carta{animation-play-state:paused}
-.intro-marca{display:grid;justify-items:center;gap:14px}
-.intro-orn{width:30px;height:30px;fill:var(--dorado1,#e8c36a);animation:introOrn 1s cubic-bezier(.2,.8,.3,1.3) both}
-.intro-nom{display:flex;align-items:center;gap:14px}
-.intro-nom b{font:500 clamp(20px,6.2vw,40px) var(--num);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;animation:introNom 1.1s ease-out .25s both}
-.intro-nom i{display:block;height:1.5px;width:clamp(16px,6vw,60px);background:var(--dorado1,#e8c36a);transform-origin:var(--o,right);animation:introLinea .7s ease-out .55s both}
-.intro-nom i:last-child{--o:left}
-.intro-pres{font:600 14px var(--cond);letter-spacing:.35em;text-transform:uppercase;color:var(--apagado);animation:introNom .8s ease-out .9s both}
-@keyframes introOrn{from{opacity:0;transform:scale(.3) rotate(-90deg)}}
-@keyframes introNom{from{opacity:0;letter-spacing:.5em;filter:blur(4px)}}
-@keyframes introLinea{from{transform:scaleX(0)}}
 .menu{display:grid;gap:14px;width:min(100%,420px)}
 #jugar{min-height:64px;font-size:26px;border-radius:16px}
 .menu-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -658,7 +643,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><div class="intro-marca"><svg class="intro-orn" viewBox="0 0 40 40"><path d="M20 3L24 16L37 20L24 24L20 37L16 24L3 20L16 16Z"/></svg><div class="intro-nom"><i></i><b id="introNom"></b><i></i></div><small class="intro-pres">presenta</small></div></div>
 <div id="app">
 
 <section id="inicio" class="pantalla oscuro" aria-label="Inicio">
@@ -2254,8 +2238,6 @@ function anotarMano(cartas, p) {
 }
 // Logros: desbloquean Monos y Maldiciones nuevos.
 // Versión de prueba (?prueba): todo desbloqueado, sin guardar desbloqueos ni contar en las métricas.
-// Nombre de la productora en la intro (Joaquín, 18 dic: JSC Games, separado de su marca personal).
-const PRODUCTORA = 'JSC Games';
 const PRUEBA = new URLSearchParams(location.search).has('prueba') || location.hash === '#todos';
 function logroOk(k) {
   if (PRUEBA) return true;
@@ -3959,18 +3941,6 @@ $$('#inicio [data-red]').forEach(b => b.onclick = () => {
   if (url) { window.open(url, '_blank', 'noopener'); return; }
   b.dataset.pronto = T('Muy pronto'); b.classList.add('pronto'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('pronto'), 1600);
 });
-// Intro de la productora al abrir el juego (no con #debug). Tocar la saltea.
-(() => {
-  const el = $('intro');
-  $('introNom').textContent = PRODUCTORA;
-  el.querySelector('.intro-pres').textContent = T('presenta');
-  if (/debug/.test(location.hash)) { el.remove(); return; }
-  document.documentElement.classList.add('intro');
-  let listo = false;
-  const fin = () => { if (listo) return; listo = true; el.classList.add('fuera'); document.documentElement.classList.remove('intro'); setTimeout(() => el.remove(), 500); };
-  el.addEventListener('pointerdown', fin);
-  setTimeout(fin, quieto() ? 1200 : 2600);
-})();
 QUIETO.addEventListener?.('change', aplicarMovimiento);
 /* ---------- Análisis de juego (planilla de Google) ----------
    Registra cómo se juega para mejorar el juego: rondas, manos, compras, tutorial, abandonos y propuestas.
@@ -3979,7 +3949,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:33' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-18 20:37' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
