@@ -118,30 +118,28 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mazo-dif{font:700 12px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);text-align:center;margin-top:-4px}
 .puntos{display:flex;gap:10px;justify-content:center}
 /* Dificultad: una estrella por nivel; doradas las ganadas con este mazo, con candado las que faltan abrir. */
-.difs{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 16px 8px}
-.difs.hide{visibility:hidden}
+.difs{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 /* Las estrellas se llenan hasta la elegida: cada una suma su regla a las anteriores. */
 .difs .fila-e{display:flex;gap:2px}
-.difs .dif{position:relative;width:46px;height:46px;display:grid;place-items:center;color:#ffffff40}
-.difs .dif .i{width:34px;height:34px;stroke-width:1.6;transition:transform .15s}
-.difs .dif.abierta{color:#ffffffa6}
-.difs .dif.llena{color:var(--dorado1)}
+.difs .dif{position:relative;width:50px;height:50px;display:grid;place-items:center;color:#1d1a1640}
+.difs .dif .i{width:38px;height:38px;stroke-width:1.5;transition:transform .15s}
+.difs .dif.abierta{color:#1d1a1699}
+.difs .dif.llena{color:#b98a2a}
 .difs .dif.llena .i{fill:var(--dorado1)}
-.difs .dif.llena.bloq{color:#c9a45c80}
-.difs .dif.llena.bloq .i{fill:#c9a45c40}
+.difs .dif.llena.bloq{color:#b98a2a80}
+.difs .dif.llena.bloq .i{fill:#e3c27a66}
 .difs .dif.tope .i{transform:scale(1.18)}
-.difs .dif .cand{position:absolute;right:4px;bottom:4px;width:15px;height:15px;color:var(--papel);stroke-width:2.2}
-.difs .dif .gan{position:absolute;left:50%;bottom:-1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dorado1)}
-.difs .info{width:100%;max-width:340px;min-height:92px;padding:8px 12px;border-radius:12px;background:#0000004d;color:var(--papel);font:600 14px/1.25 var(--cond)}
-.difs .info .tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 17px var(--num);margin-bottom:4px}
-.difs .info .tit small{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--dorado1)}
-.difs .info .tit small.no{color:var(--apagado)}
+.difs .dif .cand{position:absolute;right:3px;bottom:3px;width:16px;height:16px;color:var(--tinta2);stroke-width:2.2}
+.difs .dif .gan{position:absolute;left:50%;bottom:-2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#b98a2a}
+.difs .info{width:100%;min-height:96px;padding:10px 14px;border-radius:12px;background:#0000000d;color:var(--tinta);font:600 15px/1.25 var(--cond);text-align:left}
+.difs .info .tit{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 19px var(--num);margin-bottom:4px}
+.difs .info .tit small{font:700 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:#9a7220}
+.difs .info .tit small.no{color:var(--tinta2)}
 .difs .info .regla{margin:0;font-size:16px}
-.difs .info li{display:flex;gap:6px;align-items:baseline;margin:2px 0}
-.difs .info li .estrellas{flex:none;color:var(--dorado1);min-width:64px}
-.difs .info li .estrellas .i{width:11px;height:11px}
-.difs .info .cont{margin-top:4px;color:var(--apagado);display:flex;align-items:center;gap:6px}
+.difs .info .cont{margin-top:6px;color:var(--tinta2);display:flex;align-items:center;gap:6px}
 .difs .info .cont .i{width:15px;height:15px}
+.mazo-elegido{display:flex;align-items:center;gap:10px;font:800 18px var(--num)}
+.mazo-elegido .mini{--mw:34px}
 .estrellas{display:inline-flex;gap:1px;vertical-align:-2px}
 .estrellas .i{width:14px;height:14px;fill:currentColor}
 .guardada .dif-g{color:var(--ocre)}
@@ -649,7 +647,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
     <button class="ico" id="mazoSig" aria-label="Mazo siguiente"><svg class="i" viewBox="0 0 24 24"><use href="#i-der"/></svg></button>
   </div>
-  <div class="difs" id="difs" role="radiogroup" aria-label="Dificultad"></div>
   <div class="pie pie-marco"><button class="btn main" id="empezar">Jugar</button></div>
 </section>
 
@@ -1403,14 +1400,12 @@ function pintarMazos() {
   const ef = $('carrusel').querySelector('.mazo-ef'), t = ef.firstElementChild;
   ef.style.fontSize = '';
   for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
-  pintarDifs(ok);
 }
 // Elegir dificultad: arranca en la más alta abierta de ese mazo.
 let difVista = 1, difMazo = null;
-function pintarDifs(ok) {
+function pintarDifs() {
   const m = Core.MAZOS[mazoVista], ab = difAbierta(m.id), gan = difGanada(m.id), D = Core.DIFICULTADES;
   if (difMazo !== m.id) { difMazo = m.id; difVista = ab; }
-  $('difs').classList.toggle('hide', !ok);
   const d = difVista, abierta = d <= ab, cont = D[d - 1].continuar;
   $('difs').innerHTML = `<div class="fila-e" role="radiogroup" aria-label="Dificultad">${D.map(({ n }) => `<button class="dif ${n <= ab ? 'abierta' : 'bloq'} ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" role="radio" aria-checked="${n === d}" data-dif="${n}" aria-label="Dificultad ${n}${n <= ab ? '' : ', bloqueada'}">${ico('estrella')}${n <= ab ? '' : ico('candado', 'cand')}${n <= gan ? '<i class="gan"></i>' : ''}</button>`).join('')}</div>
     <div class="info" aria-live="polite">
@@ -1418,8 +1413,8 @@ function pintarDifs(ok) {
       <p class="regla">${esc(D[d - 1].regla)}</p>
       <div class="cont">${abierta ? `${ico('trofeo')}<span>${cont ? (cont === 1 ? 'Si perdés, podés continuar 1 vez' : `Si perdés, podés continuar ${cont} veces`) : 'Sin continuar'}</span>` : `${ico('candado')}<span>Ganá en dificultad ${d - 1} con este mazo para abrirla</span>`}</div>
     </div>`;
-  $('empezar').disabled = !ok || !abierta;
-  $$('#difs .dif').forEach(b => b.onclick = () => { difVista = +b.dataset.dif; Sonido.fx.tocar(); pintarDifs(ok); });
+  $('difJugar').disabled = !abierta;
+  $$('#difs .dif').forEach(b => b.onclick = () => { difVista = +b.dataset.dif; Sonido.fx.tocar(); pintarDifs(); });
 }
 const moverMazo = d => { const n = mazoVista + d; if (n < 0 || n >= Core.MAZOS.length) return; mazoVista = n; Sonido.fx.tocar(); pintarMazos(); };
 $('mazoAnt').onclick = () => moverMazo(-1);
@@ -1436,9 +1431,16 @@ function elegirMazo() {
   mazoVista = Math.max(0, Core.MAZOS.findIndex(m => m.id === libres[libres.length - 1]));
   ir('mazos');
 }
+// Después de elegir el mazo, la dificultad en un modal.
 $('empezar').onclick = () => {
-  const m = Core.MAZOS[mazoVista];
-  nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id)));
+  const m = Core.MAZOS[mazoVista]; Sonido.fx.tocar();
+  hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
+    <div class="sub">Dificultad</div>
+    <div class="difs" id="difs"></div>
+    <div class="botones"><button class="btn" id="difVolver">Volver</button><button class="btn main" id="difJugar">Jugar</button></div>`, 'Elegí la dificultad');
+  pintarDifs();
+  $('difVolver').onclick = () => cerrarHoja();
+  $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
 };
 function nuevaPartida(mazoId, dif = 1) {
   borrarPartida();
