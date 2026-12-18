@@ -35,3 +35,8 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - `versiones/v1/`: la primera versión, con mesa.
 
 Después de cambiar algo en `src/`, corré `python3 build.py` para regenerar `index.html`.
+
+## App de Android (Capacitor)
+- Paquete provisorio: `com.jscgames.quinze` (capacitor.config.json y android/app/build.gradle). No se puede cambiar después de la primera subida a Google Play.
+- Cada push a main corre `.github/workflows/android.yml`: deja un APK de prueba y, si están los secretos de firma, el AAB para Google Play (pestaña Actions).
+- A mano: `npm ci && npm run android:sync` y abrir `android/` en Android Studio. Íconos y pantalla de inicio salen de `assets/` (`npx @capacitor/assets generate --android`).

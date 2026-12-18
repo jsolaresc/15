@@ -2513,12 +2513,14 @@ function datosHTML() {
 }
 
 /* ---------- Arranque ---------- */
-const marcarFS = () => document.documentElement.classList.toggle('fs', !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches);
+// En la app de Android (Capacitor) la pantalla completa la pone la app misma.
+const APP_NATIVA = !!window.Capacitor?.isNativePlatform?.();
+const marcarFS = () => document.documentElement.classList.toggle('fs', APP_NATIVA || !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches);
 document.addEventListener('fullscreenchange', marcarFS); marcarFS();
 // Siempre en pantalla completa (pedido de Joaquín, 18 dic: ya no es un ajuste). El navegador solo la deja
 // pedir al tocar, así que en el celular se pide en cada toque mientras no lo esté. En PC queda la ventana.
 const pedirFS = () => {
-  if (!TACTIL.matches || !document.fullscreenEnabled || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches) return;
+  if (APP_NATIVA || !TACTIL.matches || !document.fullscreenEnabled || document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches) return;
   document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(aplicarOrientacion, () => {});
 };
 addEventListener('pointerup', pedirFS, { capture: true, passive: true });
