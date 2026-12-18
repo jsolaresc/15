@@ -550,8 +550,19 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .pestanas button{flex:1;min-height:44px;border-radius:10px;font:700 16px/1.05 var(--cond);color:var(--apagado);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .pestanas button small{font-size:13px;opacity:.85}
 .pestanas button[aria-selected=true]{background:var(--papel);color:var(--tinta)}
-.vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding-top:8px}
-.datos{display:grid;gap:2px;width:min(440px,86cqw)}
+.vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
+.vitrina.v-mazos{padding:14px 22px}
+.vitrina.v-monos,.vitrina.v-datos{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
+.vitrina::-webkit-scrollbar{display:none}
+.vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
+.datos{display:grid;gap:2px;width:min(440px,92cqw)}
+.datos h3{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);margin:16px 2px 2px;opacity:.9}
+.datos h3:first-child{margin-top:0}
+.jugs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 10px;border-bottom:1px solid #f3ead61a}
+.jugs div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;background:#00000038;font:600 13px var(--cond);color:var(--apagado)}
+.jugs b{font:800 20px/1 var(--num);color:var(--claro)}
+.datos .dato span{white-space:nowrap}.datos .dato b{min-width:0;margin-left:6px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dato{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f3ead61a;font:600 16px var(--ui);color:var(--apagado)}
 .dato span{flex:1}.dato b{font:800 20px/1 var(--num);color:var(--claro)}.dato b small{font:700 14px var(--cond);color:var(--dorado1);margin-left:4px}
 .datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
@@ -743,7 +754,7 @@ let stats = Object.assign(STATS0(), cargar('stats', {}));
 const guardarStats = () => guardar('stats', stats);
 function anotarMano(cartas, p) {
   stats.manos++; cartas.forEach(c => { const k = c.palo + '-' + c.valor; stats.cartas[k] = (stats.cartas[k] || 0) + 1; });
-  stats.jugadas[p.tipo] = (stats.jugadas[p.tipo] || 0) + 1; stats.mejorMano = Math.max(stats.mejorMano, p.total);
+  stats.jugadas[p.tipo] = (stats.jugadas[p.tipo] || 0) + 1; stats.puntos = (stats.puntos || 0) + p.total; stats.mejorMano = Math.max(stats.mejorMano, p.total);
   if (p.tipo === 'escoba' && cartas.length >= 7) stats.escoba7 = true;
   guardarStats(); revisarLogros();
 }
@@ -775,6 +786,8 @@ function revisarLogros() {
   if (recien.length) { nuevos = [...new Set([...nuevos, ...recien])]; guardar('nuevos', nuevos); marcarNuevos(); }
   libres.forEach(x => yaLibres.add(x.id)); guardar('libres', [...yaLibres]);
 }
+// Más puntos en una partida (se revisa al ganar cada ronda y al perder).
+const anotarPartida = () => { const z = run && run.resumen; if (z) stats.mejorPartida = Math.max(stats.mejorPartida || 0, z.puntos || 0); };
 const anotarMono = id => { stats.monos[id] = (stats.monos[id] || 0) + 1; guardarStats(); revisarLogros(); };
 
 /* ---------- Textos cortos ---------- */
@@ -1851,6 +1864,7 @@ $('btnDes').onclick = async () => {
   const r = run.r, n = sel.size, res = Core.descartar(run, r, r.mano.filter(c => sel.has(c.id)));
   if (res.error) { Sonido.fx.error(); $('aviso').textContent = res.error; if (res.error.startsWith('El Contrabandista')) avisarMal('contrabandista'); return; }
   Sonido.fx.descartar(); Sonido.fx.robar(Math.min(n, r.mazo.length + n), .25); vibrar(10); sel = new Set();
+  stats.descartes = (stats.descartes || 0) + 1; guardarStats();
   if (Core.maldito(run, 'contrabandista')) { avisarMal('contrabandista'); flotar($('plata'), '−1', 'p'); golpe($('plata'), 'temblor'); }
   if (guia && guia.paso === 'descartar') guia.paso = 'contadores';
   pintar(); finRonda();
@@ -2051,6 +2065,8 @@ function finRonda() {
   if (r.estado === 'ganada') {
     const plataAntes = run.plata, cobro = Core.cobrar(run, r);
     guardarPartida('cobro');
+    stats.rondas = (stats.rondas || 0) + 1; if (run.ronda === 2) stats.jefes = (stats.jefes || 0) + 1;
+    stats.monedas = (stats.monedas || 0) + (cobro.premio || 0); anotarPartida(); guardarStats();
     Sonido.fx.ganar(); vibrar([20, 40, 20]);
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       const nuevo = desbloquearSiguiente(run.mazo); borrarPartida();
@@ -2083,6 +2099,7 @@ function finRonda() {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
     const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+    anotarPartida(); guardarStats();
     // Récord del Modo Infinito: nivel más alto y puntos de la partida.
     let record = '';
     if (run.plaza > Core.BASES.length) {
@@ -2282,44 +2299,71 @@ function pintarColeccion() {
   $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
     if (lista.some(x => nuevos.includes(x.id))) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
-  if (pestana === 'datos') { $('vitrina').innerHTML = datosHTML(); return; }
+  const vit = $('vitrina'); vit.className = 'vitrina v-' + pestana; vit.scrollTop = 0;
+  vit.onscroll = () => cerrarTip();
+  if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   let items = '', cols = 4;
-  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
+  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => `<div class="mz">${lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) + `<small>${esc(m.titulo)}</small>` : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' }) + '<small>?</small>'}</div>`).join(''); cols = 3; }
   if (pestana === 'monos') items = Core.MONOS.map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
   if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) || PRUEBA ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
   const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
-  if (n > 30) cols = 6;
   const filas = Math.ceil(n / cols);
   // Lo recién desbloqueado brilla una vez; al mirar la pestaña deja de ser nuevo.
   const listaP = pestana === 'monos' ? Core.MONOS : pestana === 'maldiciones' ? Core.MALDICIONES : [];
   const vistos = listaP.filter(x => nuevos.includes(x.id)).map(x => x.id);
   if (vistos.length) { items = items.replace(/data-tip="col:(mono|mal)\.([a-z]+)"/g, (m0, t, id) => vistos.includes(id) ? m0 + ' data-recien="1"' : m0); nuevos = nuevos.filter(id => !vistos.includes(id)); guardar('nuevos', nuevos); marcarNuevos(); }
   setTimeout(() => $$('#vitrina [data-recien]').forEach(el => el.classList.add('recien')));
-  $('vitrina').innerHTML = `<div class="grilla" style="--cols:${cols};--mw:min(calc((100cqw - ${(cols - 1) * 12}px) / ${cols}),calc((100cqh - ${filas * 12}px) / ${filas} * .69),120px)">${items}</div>`;
+  // Mazos y Maldiciones entran enteros en la pantalla; los Monos van en 3 columnas grandes y se recorren con scroll.
+  const gap = pestana === 'mazos' ? 18 : 12, alto = pestana === 'mazos' ? `calc((100cqh - ${filas * 44}px) / ${filas} * .69)` : `calc((100cqh - ${filas * 12}px) / ${filas} * .69)`;
+  if (pestana === 'monos') cols = 3;
+  const mw = pestana === 'monos' ? `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),132px)` : `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),${alto},${pestana === 'mazos' ? 96 : 120}px)`;
+  vit.innerHTML = `<div class="grilla" style="--cols:${cols};--mw:${mw};gap:${gap}px">${items}</div>`;
 }
 
 // La Maldición que trae el próximo Jefe (para decidir si cambiarla).
 function jefeAhora(pre = 'Ahora') { const m = MAL(Core.caciqueDePlaza(run, run.plaza)); return `<div class="jefe-ahora">${mini('mal', m, { tag: 'span' })}<span><b>${pre}: ${esc(m.nombre)}</b><br>${esc(m.desc)}</span></div>`; }
 function datosHTML() {
-  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
-  const carta = top(stats.cartas), jug = top(stats.jugadas), mono = top(stats.monos), mazo = top(stats.mazos || {});
+  const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1])[0];
+  const carta = top(stats.cartas), jug = top(stats.jugadas), mono = top(stats.monos), mazo = top(stats.mazos);
   const mz = mazo && Core.MAZOS.find(x => x.id === mazo[0]);
   const cartaTxt = carta ? (([palo, v]) => nombreCarta({ palo, valor: +v }))(carta[0].split('-')) : '—';
+  const palos = {}; Object.entries(stats.cartas || {}).forEach(([k, v]) => { const pl = k.split('-')[0]; palos[pl] = (palos[pl] || 0) + v; });
+  const palo = top(palos), PALOS = { oros: 'Oros', copas: 'Copas', espadas: 'Espadas', bastos: 'Bastos' };
   const m = mono && Core.MONOS.find(x => x.id === mono[0]);
+  const comprados = Object.values(stats.monos || {}).reduce((a, b) => a + b, 0), distintos = Object.keys(stats.monos || {}).length;
   const pct = stats.partidas ? Math.round(stats.ganadas / stats.partidas * 100) : 0;
-  const fila = (l, v, extra = '') => `<div class="dato"><span>${l}</span><b>${v}</b>${extra}</div>`;
+  const prom = stats.manos ? Math.round((stats.puntos || 0) / stats.manos) : 0;
+  const fila = (l, v, extra = '') => `<div class="dato">${extra}<span>${l}</span><b>${v}</b></div>`;
+  const gp = stats.ganadasPor || {}, lib = desbloqueados();
+  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tag: 'span' })}<span>${esc(x.titulo)}</span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
   return `<div class="datos">
+    <h3>Partidas</h3>
     ${fila('Partidas jugadas', num(stats.partidas))}
     ${fila('Partidas ganadas', `${num(stats.ganadas)} <small>${pct}%</small>`)}
     ${fila('Racha de victorias', `${num(stats.racha || 0)} <small>mejor ${num(stats.mejorRacha || 0)}</small>`)}
     ${fila('Nivel más alto', stats.plazaMax || '—')}
+    ${fila('Rondas ganadas', num(stats.rondas || 0))}
+    ${fila('Jefes vencidos', num(stats.jefes || 0))}
+    ${fila('Más puntos en una partida', stats.mejorPartida ? num(stats.mejorPartida) : '—')}
     ${stats.sinFin ? fila('Récord Modo Infinito', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
-    ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span' }) : '')}
-    ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
+    <h3>Manos</h3>
     ${fila('Manos jugadas', num(stats.manos))}
+    <div class="jugs">${Object.keys(Core.JUGADAS).map(k => `<div><b>${num((stats.jugadas || {})[k] || 0)}</b><span>${Core.JUGADAS[k].nombre}</span></div>`).join('')}</div>
     ${fila('Mano más jugada', jug ? `${Core.JUGADAS[jug[0]] ? Core.JUGADAS[jug[0]].nombre : jug[0]} <small>×${jug[1]}</small>` : '—')}
+    ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
+    ${fila('Puntos por mano', prom ? num(prom) : '—')}
+    ${fila('Puntos en total', num(stats.puntos || 0))}
+    ${fila('Descartes', num(stats.descartes || 0))}
     ${fila('Carta más jugada', carta ? `${esc(cartaTxt)} <small>×${carta[1]}</small>` : '—')}
-    ${fila('Mono favorito', m ? esc(m.nombre) : '—', m ? mini('mono', m, { tag: 'span' }) : '')}
+    ${fila('Palo más jugado', palo ? `${PALOS[palo[0]] || palo[0]} <small>×${palo[1]}</small>` : '—')}
+    <h3>Tienda</h3>
+    ${fila('Monedas ganadas', stats.monedas ? plata(num(stats.monedas)) : '—')}
+    ${fila('Monos comprados', `${num(comprados)} <small>${distintos} distintos</small>`)}
+    ${fila('Mono favorito', m ? `${esc(m.nombre)} <small>×${mono[1]}</small>` : '—', m ? mini('mono', m, { tag: 'span' }) : '')}
+    ${fila('Maldiciones limpiadas', num(stats.limpiadas || 0))}
+    <h3>Mazos</h3>
+    ${fila('Mazo más usado', mz ? `${esc(mz.titulo)} <small>×${mazo[1]}</small>` : '—')}
+    ${porMazo}
   </div>`;
 }
 
