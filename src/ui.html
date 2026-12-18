@@ -1440,8 +1440,6 @@ function elegirMazo() {
 // Después de elegir el mazo, la dificultad en un modal.
 $('empezar').onclick = () => {
   const m = Core.MAZOS[mazoVista]; Sonido.fx.tocar();
-  // Sin dificultades abiertas en este mazo, se juega directo.
-  if (difAbierta(m.id) < 2) { nuevaPartida(m.id, 1); return; }
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
