@@ -30,8 +30,8 @@ for linea in (raiz / 'src/traducciones.tsv').read_text(encoding='utf-8').splitli
     if not linea.strip() or linea.startswith('#') or linea.startswith('es\t'):
         continue
     c = linea.split('\t')
-    if len(c) == 5:
-        trad[c[0]] = c[1:]
+    if len(c) >= 5:
+        trad[c[0]] = (c[1:] + [''])[:5]
 idiomas = 'const TRAD = ' + json.dumps(trad, ensure_ascii=False) + ';\n' + (raiz / 'src/idiomas.js').read_text(encoding='utf-8')
 icono = ''
 for tam, rel in ((64, 'icon'), (192, 'apple-touch-icon')):

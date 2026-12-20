@@ -4,13 +4,19 @@
    descripciones de Monos, Maldiciones, mazos, etc., esas partes se traducen aparte y se arma la frase con la plantilla.
    Por defecto, el idioma del celular; se cambia en Configuración. Lo que no está traducido queda en español (?faltan lo lista). */
 const I18N = (() => {
-  const LANGS = ['es', 'en', 'fr', 'it', 'pt'];
-  const NOMBRES = { es: 'Español', en: 'English', fr: 'Français', it: 'Italiano', pt: 'Português' };
-  const LOCALE = { es: 'es-AR', en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR' };
-  const col = { en: 0, fr: 1, it: 2, pt: 3 };
+  const LANGS = ['es', 'la', 'en', 'fr', 'it', 'pt'];
+  const NOMBRES = { es: 'Español (Argentina)', la: 'Español (Latinoamérica)', en: 'English', fr: 'Français', it: 'Italiano', pt: 'Português' };
+  const LOCALE = { es: 'es-AR', la: 'es-AR', en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR' };
+  const col = { en: 0, fr: 1, it: 2, pt: 3, la: 4 };
+  const HTML_LANG = { es: 'es-AR', la: 'es-419' };
   const guardado = (() => { try { return (JSON.parse(localStorage.getItem('quince.ajustes') || '{}') || {}).idioma; } catch (e) { return null; } })();
   const delCelular = () => {
-    for (const l of (navigator.languages || [navigator.language || 'en'])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+    for (const l of (navigator.languages || [navigator.language || 'en'])) {
+      const c = String(l).slice(0, 2).toLowerCase(), pais = String(l).slice(3, 5).toUpperCase();
+      // Español: con voseo en Argentina, Uruguay y Paraguay; con tú en el resto (también España y sin país).
+      if (c === 'es') return ['AR', 'UY', 'PY'].includes(pais) ? 'es' : 'la';
+      if (LANGS.includes(c)) return c;
+    }
     return 'en';
   };
   let lang = LANGS.includes(guardado) ? guardado : delCelular();
@@ -26,7 +32,8 @@ const I18N = (() => {
     return s;
   }
   const llenar = (plantilla, vals) => plantilla.replace(/\{(\d)\}/g, (_, i) => vals[+i] ?? '');
-  const fila = k => { const f = TRAD[k]; return f ? f[col[lang]] : undefined; };
+  // Español de Latinoamérica: si la columna está vacía, queda igual que el de Argentina.
+  const fila = k => { const f = TRAD[k]; if (!f) return undefined; const v = f[col[lang]]; if (v || lang !== 'la') return v; let i = 0; return k.replace(/\{\}/g, () => `{${i++}}`); };
 
   // Partes con nombre propio: se buscan dentro de frases armadas por el juego.
   function armarAtomos() {
@@ -105,7 +112,7 @@ const I18N = (() => {
   // Lo que ya está traducido no se anota como faltante.
   let salidas = null;
   const yaTraducido = k => {
-    if (!salidas) salidas = new Set(Object.values(TRAD).map(f => f[col[lang]].replace(/\{\d\}/g, '{}')));
+    if (!salidas) salidas = new Set(Object.values(TRAD).map(f => (f[col[lang]] || '').replace(/\{\d\}/g, '{}')));
     return salidas.has(k.replace(NUM, '{}'));
   };
 
@@ -171,16 +178,16 @@ const I18N = (() => {
       else { const m = origAtr.get(n); if (m) { for (const a in m) if (n.getAttribute(a) === m[a][1]) n.setAttribute(a, m[a][0]); origAtr.delete(n); } }
     });
     lang = nuevo; cache.clear(); salidas = null; obs.takeRecords();
-    document.documentElement.lang = lang;
+    document.documentElement.lang = HTML_LANG[lang] || lang;
     if (lang !== 'es') recorrer(document.body);
   }
-  document.documentElement.lang = lang;
+  document.documentElement.lang = HTML_LANG[lang] || lang;
   if (document.body && lang !== 'es') recorrer(document.body);
   document.addEventListener('DOMContentLoaded', () => { if (lang !== 'es') recorrer(document.body); });
 
   // Palabras que el texto pinta de color (fichas en azul, mult en rojo, monedas en cobre).
   const COLOR = {
-    es: { f: 'fichas?', p: 'monedas?' }, en: { f: 'chips?', p: 'coins?' }, fr: { f: 'jetons?', p: 'pièces?' },
+    es: { f: 'fichas?', p: 'monedas?' }, la: { f: 'fichas?', p: 'monedas?' }, en: { f: 'chips?', p: 'coins?' }, fr: { f: 'jetons?', p: 'pièces?' },
     it: { f: 'fiches|fiche', p: 'monete|moneta' }, pt: { f: 'fichas?', p: 'moedas?' },
   };
   return {
