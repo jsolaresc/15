@@ -648,10 +648,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 <section id="inicio" class="pantalla oscuro" aria-label="Inicio">
   <div class="abanico" id="abanico" aria-hidden="true"></div>
-  <div class="redes">
-    <button class="ico red" data-red="instagram" aria-label="Instagram"><svg class="i" viewBox="0 0 24 24"><use href="#i-instagram"/></svg></button>
-    <button class="ico red" data-red="discord" aria-label="Discord"><svg class="i" viewBox="0 0 24 24"><use href="#i-discord"/></svg></button>
-  </div>
   <div id="logoCaja"><img id="logo" src="LOGO_QUINZE" alt="Quinze" draggable="false"><i class="logo-brillo" aria-hidden="true"></i></div>
   <nav class="menu">
     <button id="jugar" class="btn main">Jugar</button>
@@ -2524,7 +2520,8 @@ pintarAbanico();
 aplicarMovimiento(); aplicarOrientacion();
 // Brillo del logo: la máscara es el mismo logo.
 $('logoCaja').style.setProperty('--logo-mask', `url("${$('logo').src}")`);
-// Redes del juego. Joaquín todavía no pasó las cuentas: mientras estén vacías, el botón dice "Muy pronto".
+// Redes del juego: los botones de Instagram y Discord se sacaron de la portada (pedido de Joaquín, 20 dic).
+// Para volver a mostrarlos, reponer el <div class="redes"> en #inicio; vacías, dicen "Muy pronto".
 const REDES = { instagram: '', discord: '' };
 $$('#inicio [data-red]').forEach(b => b.onclick = () => {
   const url = REDES[b.dataset.red]; Sonido.fx.tocar();
