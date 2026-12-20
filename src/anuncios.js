@@ -7,8 +7,8 @@
    El tiempo de juego cuenta solo con la app a la vista y una partida en curso. En la web no hay anuncios. */
 const Anuncios = (() => {
   const APP = 'ca-app-pub-3827483607873337~2405673922';
-  // Bloques de anuncios: mientras sigan vacíos se usan los de prueba de Google.
-  const BLOQUES = { intersticial: '', bonificado: '' };
+  // Bloques de anuncios de AdMob: "Tras Jefe" (intersticial) y "Continuar" (recompensado). Vacíos = anuncios de prueba de Google.
+  const BLOQUES = { intersticial: 'ca-app-pub-3827483607873337/7095727977', bonificado: 'ca-app-pub-3827483607873337/2287767195' };
   const PRUEBA = { intersticial: 'ca-app-pub-3940256099942544/1033173712', bonificado: 'ca-app-pub-3940256099942544/5224354917' };
   const CADA = 10 * 60e3, GRACIA = 15 * 60e3, CLAVE = 'quinze_anuncios';
   const AdMob = window.Capacitor?.isNativePlatform?.() && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin('AdMob') : null;
