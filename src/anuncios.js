@@ -18,6 +18,10 @@ const Anuncios = (() => {
   const premium = () => { try { return localStorage.getItem('quinze_premium') === '1'; } catch (e) { return false; } };
   const id = tipo => BLOQUES[tipo] || PRUEBA[tipo];
   const prueba = tipo => !BLOQUES[tipo];
+  // Diagnóstico: lo último que pasó con los anuncios (7 toques al logo de la portada lo muestra).
+  const log = [];
+  const anotar = txt => { log.push(new Date().toTimeString().slice(0, 8) + ' ' + txt); if (log.length > 30) log.shift(); };
+  const err = e => (e && (e.code !== undefined ? e.code + ' ' : '') + (e.message || e.errorMessage || JSON.stringify(e))) || '?';
   let listo = false, cargado = { intersticial: false, bonificado: false }, enPartida = () => false;
 
   // Reloj de juego: suma de a 5 segundos mientras la app está a la vista y hay partida.
@@ -32,21 +36,23 @@ const Anuncios = (() => {
     try {
       if (tipo === 'intersticial') await AdMob.prepareInterstitial({ adId: id(tipo), isTesting: prueba(tipo) });
       else await AdMob.prepareRewardVideoAd({ adId: id(tipo), isTesting: prueba(tipo) });
-      cargado[tipo] = true;
-    } catch (e) { cargado[tipo] = false; }
+      cargado[tipo] = true; anotar(tipo + ': cargado');
+    } catch (e) { cargado[tipo] = false; anotar(tipo + ': no cargó (' + err(e) + ')'); }
   };
   const toca = () => !premium() && t.total >= GRACIA && t.desde >= CADA;
 
   async function iniciar(opciones) {
     if (opciones?.enPartida) enPartida = opciones.enPartida;
-    if (!AdMob || premium()) return;
+    if (!AdMob) { anotar('sin AdMob (no es la app)'); return; }
+    if (premium()) { anotar('premium: sin anuncios'); return; }
     try {
-      await AdMob.initialize();
+      await AdMob.initialize(); anotar('AdMob iniciado');
       // Aviso de consentimiento (Europa y donde lo pida la ley); AdMob decide si hace falta.
-      const info = await AdMob.requestConsentInfo().catch(() => null);
+      const info = await AdMob.requestConsentInfo().catch(e => { anotar('consentimiento: error ' + err(e)); return null; });
+      if (info) anotar('consentimiento: ' + info.status);
       if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable) await AdMob.showConsentForm().catch(() => {});
       listo = true; cargar('bonificado'); if (toca()) cargar('intersticial');
-    } catch (e) { listo = false; }
+    } catch (e) { listo = false; anotar('no se pudo iniciar (' + err(e) + ')'); }
   }
   const contar = tipo => { t.desde = 0; guardar(); if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('anuncio', { tipo }); };
 
@@ -56,7 +62,7 @@ const Anuncios = (() => {
       if (!cargado.intersticial) await cargar('intersticial');
       if (cargado.intersticial) {
         cargado.intersticial = false;
-        try { await AdMob.showInterstitial(); contar('intersticial'); } catch (e) {}
+        try { await AdMob.showInterstitial(); contar('intersticial'); anotar('intersticial: mostrado'); } catch (e) { anotar('intersticial: no se mostró (' + err(e) + ')'); }
       }
     }
     seguir();
@@ -66,16 +72,17 @@ const Anuncios = (() => {
 
   // Continuar: true si se puede seguir. Si el anuncio no carga (por ejemplo, sin internet), deja seguir igual.
   async function paraContinuar() {
-    if (!listo || premium()) return true;
+    if (!listo || premium()) { anotar('continuar sin anuncio (' + (premium() ? 'premium' : 'AdMob no listo') + ')'); return true; }
     if (!cargado.bonificado) await cargar('bonificado');
-    if (!cargado.bonificado) return true;
+    if (!cargado.bonificado) { anotar('continuar sin anuncio (no cargó)'); return true; }
     cargado.bonificado = false;
     let premio = null;
-    try { premio = await AdMob.showRewardVideoAd(); } catch (e) {}
+    try { premio = await AdMob.showRewardVideoAd(); anotar('recompensado: mostrado, premio ' + (premio ? 'sí' : 'no')); } catch (e) { anotar('recompensado: no se mostró (' + err(e) + ')'); }
     cargar('bonificado');
     if (premio) { contar('bonificado'); return true; }
     return false;
   }
 
-  return { iniciar, trasJefe, paraContinuar, conAnuncio: () => !!AdMob && !premium(), _t: t };
+  const diagnostico = () => ({ app: !!AdMob, listo, premium: premium(), cargado: { ...cargado }, juegoMin: Math.round(t.total / 60e3), desdeUltimoMin: Math.round(t.desde / 60e3), bloques: { intersticial: id('intersticial'), recompensado: id('bonificado') }, log: log.slice() });
+  return { diagnostico, iniciar, trasJefe, paraContinuar, conAnuncio: () => !!AdMob && !premium(), _t: t };
 })();
