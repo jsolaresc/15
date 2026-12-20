@@ -2178,6 +2178,8 @@ async function lanzarCascada(jugadas = null) {
   yo.raf = requestAnimationFrame(cuadro);
 }
 
+// Triángulo de "play": el botón muestra un anuncio antes de seguir.
+const ICO_ANUNCIO = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:.9em;height:.9em;margin-right:.3em;vertical-align:-.08em"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
 function finRonda() {
   const r = run.r; rapido = false;
   if (r.estado === 'ganada') {
@@ -2199,8 +2201,8 @@ function finRonda() {
         ${vale ? '' : `<div class="sub" style="text-transform:none">${ico('trofeo')} Usaste Continuar: esta partida no cuenta para logros ni desbloqueos</div>`}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
-      $('sigue').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
-      $('otra').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
+      $('sigue').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { Core.avanzar(run); abrirTienda(); }); };
+      $('otra').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { run = null; ir('inicio', { atras: true }); }); };
       return;
     }
     const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Ahorro (1 cada 5)'], ['bolsa', run.mazo === 'amarillo' ? 'Mazo amarillo' : 'Mitad de monedas']];
@@ -2208,7 +2210,7 @@ function finRonda() {
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="cobro">${cobro.partes.map((p, i) => p.n || i === 2 ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
-    $('aTienda').onclick = () => { cerrarHoja(); Core.avanzar(run); abrirTienda(); };
+    $('aTienda').onclick = () => { cerrarHoja(); const seguir = () => { Core.avanzar(run); abrirTienda(); }; run.ronda === 2 ? Anuncios.trasJefe(seguir) : seguir(); };
     (async () => {
       const filas = $$('.cobro div'); let saldo = plataAntes, k = 0;
       for (let i = 0; i < cobro.partes.length; i++) {
@@ -2237,9 +2239,11 @@ function finRonda() {
       <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
-      ${quedan ? `<button class="btn main continuar" id="seguirR">Continuar ${estrellas(run.dif || 1)} <small>(${quedan})</small></button><div class="sub" style="text-transform:none;margin-top:-4px">${ico('trofeo')} Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueos</div>` : ''}
+      ${quedan ? `<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar ${estrellas(run.dif || 1)} <small>(${quedan})</small></button><div class="sub" style="text-transform:none;margin-top:-4px">${ico('trofeo')} Vuelve al inicio de la ronda. La partida deja de contar para logros y desbloqueos</div>` : ''}
       <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">Otra vez</button></div>`, 'Perdiste');
-    if (quedan) $('seguirR').onclick = () => {
+    if (quedan) $('seguirR').onclick = async () => {
+      const b = $('seguirR'); if (b.disabled) return; b.disabled = true;
+      if (!(await Anuncios.paraContinuar())) { b.disabled = false; return; }
       cerrarHoja(); const foto = run.foto, usados = (run.continuos || 0) + 1;
       run = Core.restaurar(JSON.parse(foto)); if (!run) { ir('inicio', { atras: true }); return; }
       run.foto = foto; run.continuos = usados; run.marcada = true; sel = new Set();
@@ -2529,6 +2533,8 @@ $$('#inicio [data-red]').forEach(b => b.onclick = () => {
 });
 QUIETO.addEventListener?.('change', aplicarMovimiento);
 /*ANALITICA*/
+/*ANUNCIOS*/
+Anuncios.iniciar({ enPartida: () => !!run });
 }
 </script>
 </body>
