@@ -1,4 +1,4 @@
-package com.ronastudio.quinze;
+package com.ronavideogames.quinze;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
