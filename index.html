@@ -3601,8 +3601,8 @@ async function lanzarCascada(jugadas = null) {
   yo.raf = requestAnimationFrame(cuadro);
 }
 
-// Triángulo de "play": el botón muestra un anuncio antes de seguir.
-const ICO_ANUNCIO = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:.9em;height:.9em;margin-right:.3em;vertical-align:-.08em"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+// Ícono de video (pantalla con play): el botón muestra un anuncio antes de seguir. No aparece con premium.
+const ICO_ANUNCIO = '<svg class="i" viewBox="0 0 24 24" aria-label="Con anuncio" style="width:1.15em;height:1.15em;margin-right:.35em;vertical-align:-.2em;stroke:none"><rect x="2" y="4.5" width="20" height="15" rx="3.5" fill="currentColor"/><path d="M10 8.6v6.8l5.6-3.4z" fill="var(--ocre,#e8b04a)"/></svg>';
 function finRonda() {
   const r = run.r; rapido = false;
   if (r.estado === 'ganada') {
@@ -3962,7 +3962,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-20 08:27' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-20 08:32' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
