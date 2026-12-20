@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.ronastudio.quinze"
+    namespace = "com.ronavideogames.quinze"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.ronastudio.quinze"
+        applicationId "com.ronavideogames.quinze"
         minSdkVersion rootProject.ext.minSdkVersion
         // GitHub Actions pasa el número de compilación: cada archivo subido a Google Play necesita uno mayor.
         versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
