@@ -39,4 +39,5 @@ Después de cambiar algo en `src/`, corré `python3 build.py` para regenerar `in
 ## App de Android (Capacitor)
 - Paquete: `com.ronavideogames.quinze` (desarrollador Rona Videogames) (capacitor.config.json y android/app/build.gradle). No se puede cambiar después de la primera subida a Google Play.
 - Cada push a main corre `.github/workflows/android.yml`: deja un APK de prueba y, si están los secretos de firma, el AAB para Google Play (pestaña Actions).
+- Anuncios: `src/anuncios.js` (AdMob, solo en la app). Los IDs de los bloques van en `BLOQUES`; vacíos = anuncios de prueba de Google.
 - A mano: `npm ci && npm run android:sync` y abrir `android/` en Android Studio. Pantalla de inicio: `assets/` (`npx @capacitor/assets generate --android`). Ícono: `python3 herramientas/icono_android.py` (correrlo después de assets, que lo pisa).
