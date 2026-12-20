@@ -11,7 +11,11 @@ const Anuncios = (() => {
   const BLOQUES = { intersticial: 'ca-app-pub-3827483607873337/7095727977', bonificado: 'ca-app-pub-3827483607873337/2287767195' };
   const PRUEBA = { intersticial: 'ca-app-pub-3940256099942544/1033173712', bonificado: 'ca-app-pub-3940256099942544/5224354917' };
   const CADA = 10 * 60e3, GRACIA = 15 * 60e3, CLAVE = 'quinze_anuncios';
-  const AdMob = window.Capacitor?.isNativePlatform?.() && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin('AdMob') : null;
+  // Sin @capacitor/core empaquetado no existe Capacitor.registerPlugin: se llama al plugin nativo
+  // con nativePromise, que el puente de Capacitor siempre trae dentro de la app.
+  const cap = window.Capacitor;
+  const AdMob = cap?.isNativePlatform?.() && typeof cap.nativePromise === 'function'
+    ? new Proxy({}, { get: (_, metodo) => (opciones = {}) => cap.nativePromise('AdMob', metodo, opciones) }) : null;
   let t = {}; try { t = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) {}
   t.total = t.total || 0; t.desde = t.desde || 0;
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(t)); } catch (e) {} };
