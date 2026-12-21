@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const out = process.argv[2] || 'logros-play';
-const BASE = 'la', LOCALES = { en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR' }; // idioma principal de la ficha: es-419
+const BASE = 'en', LOCALES = { la: 'es-419', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR' }; // principal: el idioma predeterminado del juego en Play Juegos (en-US)
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8').replace('if (/debug/.test(location.hash))', 'window.__logros = { get Logros() { return Logros; }, I18N, T };\nif (/debug/.test(location.hash))');
