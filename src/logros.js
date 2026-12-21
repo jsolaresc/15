@@ -11,7 +11,7 @@ const Logros = (() => {
   const jug = k => (stats.jugadas || {})[k] || 0;
   const mejorDif = () => Math.max(0, ...Core.MAZOS.map(m => difGanada(m.id)));
   // Dibujos hechos por código: abanico de cartas (el mismo de las mejoras) y estrellas de dificultad.
-  const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 3: 1.05, 4: .95, 5: .88, 7: .72 }[n], abre: n > 5 ? 11 : undefined })}</svg>`;
+  const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 3: 1.05, 4: .95, 5: .88, 7: .87 }[n], abre: n > 5 ? 9.5 : undefined })}</svg>`;
   const ESTRELLAS = { 3: [[50, 32, 2.1], [28, 66, 2.1], [72, 66, 2.1]], 5: [[50, 24, 1.65], [22, 45, 1.65], [78, 45, 1.65], [32, 77, 1.65], [68, 77, 1.65]] };
   const estrellasD = n => `<svg viewBox="0 0 100 100">${ESTRELLAS[n].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k}) translate(-12 -11.5)" d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z" fill="#ffc83d" stroke="#4a2513" stroke-width="1.5" stroke-linejoin="round"/>`).join('')}</svg>`;
   // Cifras con relieve para los puntos: cada una más espectacular que la anterior (1: cobre liso, 2: oro con rayos, 3: arco dorado sobre un estallido).
@@ -81,6 +81,7 @@ const Logros = (() => {
     { id: 'dif5', nombre: 'Cinco estrellas', desc: 'Ganá una partida con 5 estrellas de dificultad', dib: estrellasD(5), pts: 75, meta: 5, val: mejorDif },
     // Mazos
     { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'logro-cascada', llena: true, pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
+    { id: 'unPalo', nombre: 'De tal palo', desc: 'Tené todas las cartas del mazo del mismo palo', dib: `<svg viewBox="0 0 100 100">${IconosClasicos.abanico([1, 2, 3, 4].map(() => ({ palo: 'bastos' })), { cy: 52, s: .95 })}</svg>`, pts: 75, meta: 1, val: () => +!!stats.unPalo },
     { id: 'negro', nombre: 'Al revés', desc: 'Ganá una partida con el Mazo negro', fig: 'logro-q', llena: true, vuelta: true, secreto: true, pts: 40, meta: 1, val: () => +(difGanada('negro') > 0) },
     { id: 'quinze', nombre: 'Quinze', desc: 'Ganá una partida con el Mazo Quinze', fig: 'logro-q', llena: true, secreto: true, pts: 75, meta: 1, val: () => +(difGanada('quinze') > 0) },
     // Todo
