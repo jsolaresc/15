@@ -608,7 +608,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .pestanas button[aria-selected=true]{background:var(--papel);color:var(--tinta)}
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
-.vitrina.v-monos,.vitrina.v-datos,.vitrina.v-logros{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
+.vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
@@ -2460,23 +2460,21 @@ function pintarColeccion() {
   vit.onscroll = () => cerrarTip();
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   if (pestana === 'logros') { vit.innerHTML = Logros.html(); const vp = $('verPlay'); if (vp) vp.onclick = () => { Sonido.fx.tocar(); Logros.verEnPlay(); }; Logros.vistos(); $$('#pestanas [data-p=logros] .nuevo-dot').forEach(d => d.remove()); return; }
-  let items = '', cols = 4;
-  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); cols = 3; }
+  let items = '';
+  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
   // Monos de común a legendario (dentro de cada rareza, el orden de siempre).
   const ORDEN_R = ['Común', 'Poco común', 'Raro', 'Legendario'];
   if (pestana === 'monos') items = [...Core.MONOS].sort((a, b) => ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza)).map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
   if (pestana === 'maldiciones') items = Core.MALDICIONES.map(m => col.maldiciones.includes(m.id) || PRUEBA ? mini('mal', m, { tip: 'col:mal.' + m.id, label: etiquetaMal(m) }) : mini('bloq', null, { tip: 'col:mal.' + m.id, label: 'Maldición bloqueada' , candado: bloqueado(m) })).join('');
-  const n = { mazos: Core.MAZOS.length, monos: Core.MONOS.length, maldiciones: Core.MALDICIONES.length }[pestana];
-  const filas = Math.ceil(n / cols);
   // Lo recién desbloqueado brilla una vez; al mirar la pestaña deja de ser nuevo.
   const listaP = pestana === 'monos' ? Core.MONOS : pestana === 'maldiciones' ? Core.MALDICIONES : [];
   const vistos = listaP.filter(x => nuevos.includes(x.id)).map(x => x.id);
   if (vistos.length) { items = items.replace(/data-tip="col:(mono|mal)\.([a-z]+)"/g, (m0, t, id) => vistos.includes(id) ? m0 + ' data-recien="1"' : m0); nuevos = nuevos.filter(id => !vistos.includes(id)); guardar('nuevos', nuevos); marcarNuevos(); }
   setTimeout(() => $$('#vitrina [data-recien]').forEach(el => el.classList.add('recien')));
-  // Mazos y Maldiciones entran enteros en la pantalla; los Monos van en 3 columnas grandes y se recorren con scroll.
-  const gap = pestana === 'mazos' ? 18 : 12, alto = pestana === 'mazos' ? `calc((100cqh - ${filas * 18}px) / ${filas} * .69)` : `calc((100cqh - ${filas * 12}px) / ${filas} * .69)`;
-  if (pestana === 'monos') cols = 3;
-  const mw = pestana === 'monos' ? `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),132px)` : `min(calc((100cqw - ${(cols - 1) * gap}px) / ${cols}),${alto},${pestana === 'mazos' ? 100 : 120}px)`;
+  // Tres por línea. Los mazos entran enteros en la pantalla; Monos y Maldiciones van grandes y se recorren con scroll.
+  const cols = 3, gap = pestana === 'mazos' ? 18 : 12, ancho = `calc((100cqw - ${(cols - 1) * gap}px) / ${cols})`;
+  const filas = Math.ceil(Core.MAZOS.length / cols);
+  const mw = pestana === 'mazos' ? `min(${ancho},calc((100cqh - ${filas * gap}px) / ${filas} * .69),100px)` : `min(${ancho},132px)`;
   vit.innerHTML = `<div class="grilla" style="--cols:${cols};--mw:${mw};gap:${gap}px">${items}</div>`;
 }
 
