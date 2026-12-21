@@ -45,7 +45,7 @@ const Logros = (() => {
     { id: 'jefes1000', nombre: 'Terror de los Jefes', desc: 'Vencé a 1.000 Jefes', fig: 'mono-padrino', pts: 75, meta: 1000, pasos: true, val: () => stats.jefes },
     { id: 'jefe10', nombre: 'El décimo Jefe', desc: 'Llegá al Jefe del Nivel 10', fig: 'mal-viuda', pts: 75, meta: 10, val: () => Math.max(stats.jefeMax || 0, (stats.plazaMax || 0) - 1) },
     // Maldiciones
-    { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 25, meta: 10, pasos: true, val: () => stats.limpiadas },
+    { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 15, meta: 10, pasos: true, val: () => stats.limpiadas },
     { id: 'maldiciones', nombre: 'Mala leche', desc: 'Encontrá todas las Maldiciones', fig: 'mal-malojo', pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
     // Partidas
     { id: 'gana1', nombre: 'Primera victoria', desc: 'Ganá una partida', fig: 'mono-rey', pts: 40, meta: 1, val: () => stats.ganadas },
