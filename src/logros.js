@@ -14,13 +14,38 @@ const Logros = (() => {
   const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 3: 1.05, 4: .95, 5: .88, 7: .72 }[n], abre: n > 5 ? 11 : undefined })}</svg>`;
   const ESTRELLAS = { 3: [[50, 32, 2.1], [28, 66, 2.1], [72, 66, 2.1]], 5: [[50, 24, 1.65], [22, 45, 1.65], [78, 45, 1.65], [32, 77, 1.65], [68, 77, 1.65]] };
   const estrellasD = n => `<svg viewBox="0 0 100 100">${ESTRELLAS[n].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k}) translate(-12 -11.5)" d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z" fill="#ffc83d" stroke="#4a2513" stroke-width="1.5" stroke-linejoin="round"/>`).join('')}</svg>`;
+  // Cifras con relieve para los puntos: cada una más espectacular que la anterior (1: cobre liso, 2: oro con rayos, 3: arco dorado sobre un estallido).
+  // Son funciones porque el separador de miles cambia con el idioma y cada copia necesita sus propios ids de degradé.
+  let copias = 0;
+  const rayos = (n, color, r = 75) => Array.from({ length: n }, (_, i) => { const p = a => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`, a = 2 * Math.PI * i / n; return `<path d="M50 50L${p(a)}L${p(a + Math.PI / n)}z" fill="${color}"/>`; }).join('');
+  const destello = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="#fffdf0"/>`;
+  const CIFRAS = {
+    1: { letra: 31, alto: 1.3, fondo: 3.5, cara: ['#fff0dc', '#f0b98c', '#d98450', '#f3bd90'], canto: '#7a3512', borde: '#3a1a0c', y: 63 },
+    2: { letra: 25.5, alto: 1.6, fondo: 5.5, cara: ['#fffbe0', '#ffd95e', '#eda21f', '#ffe07a'], canto: '#96560f', borde: '#3a1a0c', y: 64, giro: -7,
+      atras: () => rayos(12, '#ffffff8c'), adelante: () => destello(20, 27, 8) + destello(80, 79, 9) + destello(74, 21, 5) },
+    3: { letra: 21.5, alto: 2.15, fondo: 8, cara: ['#fffef0', '#ffe373', '#f6a81c', '#fff0a0'], canto: '#8a3d08', borde: '#2c0f08', y: 69, giro: -5, arco: 1,
+      atras: id => `<radialGradient id="${id}f"><stop stop-color="#ffb03a"/><stop offset=".55" stop-color="#d8351f"/><stop offset="1" stop-color="#7d1010"/></radialGradient><radialGradient id="${id}h"><stop stop-color="#fff6c0"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient><rect width="100" height="100" fill="url(#${id}f)"/>${rayos(16, '#ffd24a8c')}<circle cx="50" cy="50" r="40" fill="url(#${id}h)"/>`,
+      adelante: () => destello(27, 19, 8) + destello(52, 13, 10) + destello(80, 22, 11) + destello(24, 84, 9) + destello(50, 90, 7) + destello(77, 80, 9) },
+  };
+  const cifra = (n, k) => () => {
+    const c = CIFRAS[k], id = 'cf' + ++copias, letras = [...n.toLocaleString(I18N.locale, { useGrouping: 'always' })], ancho = l => /\d/.test(l) ? .64 : .3;
+    const total = letras.reduce((t, l) => t + ancho(l), 0); let x = -total / 2;
+    const sitios = letras.map(l => { const w = ancho(l), cx = x + w / 2, u = cx / (total / 2); x += w; return { l, x: cx * c.letra, s: c.arco ? 1.18 - .3 * u * u : 1, y: c.arco ? 5 * u * u - 2.5 : 0 }; });
+    const capa = (dy, extra) => `<g transform="translate(0 ${dy})" ${extra}>${sitios.map(p => `<text transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(1 ${(c.alto * p.s).toFixed(3)})">${p.l}</text>`).join('')}</g>`;
+    const pasos = Math.ceil(c.fondo / .8);
+    return `<svg viewBox="0 0 100 100"><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.cara.map((col, i) => `<stop offset="${[.2, .5, .52, .85][i]}" stop-color="${col}"/>`).join('')}</linearGradient>${c.atras ? c.atras(id) : ''}
+      <g transform="translate(50 ${c.y - c.fondo / 2}) rotate(${c.giro || 0})" text-anchor="middle" font-size="${c.letra}" font-weight="900" stroke-linejoin="round" style="font-family:var(--num)">
+      ${capa(c.fondo, `fill="${c.borde}" stroke="${c.borde}" stroke-width="4.4"`)}${capa(0, `fill="${c.borde}" stroke="${c.borde}" stroke-width="4.4"`)}
+      ${Array.from({ length: pasos }, (_, i) => capa((c.fondo * (1 - i / pasos)).toFixed(2), `fill="${c.canto}" stroke="${c.canto}" stroke-width="1.2"`)).join('')}
+      ${capa(0, `fill="url(#${id})" stroke="${c.cara[0]}" stroke-width=".7"`)}</g>${c.adelante ? c.adelante() : ''}</svg>`;
+  };
   // fig: imagen de figuras/ · dib: dibujo por código · llena: la imagen ya viene compuesta para todo el círculo · vuelta: patas para arriba.
   const LISTA = [
     // Los de "todos" crecen cuando se suman Monos, Maldiciones o mazos: en Play van sin barra, porque los pasos quedan fijos al publicar.
     // Puntos en una sola mano
-    { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', fig: 'mono-contable', pts: 10, meta: 1000, val: () => stats.mejorMano },
-    { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', fig: 'mono-cajero', pts: 25, meta: 10000, val: () => stats.mejorMano },
-    { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', fig: 'mono-banquero', pts: 75, meta: 100000, val: () => stats.mejorMano },
+    { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', dib: cifra(1000, 1), pts: 10, meta: 1000, val: () => stats.mejorMano },
+    { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', dib: cifra(10000, 2), pts: 25, meta: 10000, val: () => stats.mejorMano },
+    { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', dib: cifra(100000, 3), pts: 75, meta: 100000, val: () => stats.mejorMano },
     // Manos jugadas
     { id: 'manos500', nombre: 'Mano limpia', desc: 'Jugá 500 manos', fig: 'logro-manolimpia', llena: true, pts: 15, meta: 500, pasos: true, val: () => stats.manos },
     { id: 'manos5000', nombre: 'Mano pesada', desc: 'Jugá 5.000 manos', fig: 'logro-manopesada', llena: true, pts: 75, meta: 5000, pasos: true, val: () => stats.manos },
@@ -43,7 +68,6 @@ const Logros = (() => {
     // Jefes
     { id: 'jefes100', nombre: 'Cazajefes', desc: 'Vencé a 100 Jefes', fig: 'mono-cuatrero', pts: 25, meta: 100, pasos: true, val: () => stats.jefes },
     { id: 'jefes1000', nombre: 'Terror de los Jefes', desc: 'Vencé a 1.000 Jefes', fig: 'mono-padrino', pts: 75, meta: 1000, pasos: true, val: () => stats.jefes },
-    { id: 'jefe10', nombre: 'El décimo Jefe', desc: 'Llegá al Jefe del Nivel 10', fig: 'mal-viuda', pts: 75, meta: 10, val: () => Math.max(stats.jefeMax || 0, (stats.plazaMax || 0) - 1) },
     // Maldiciones
     { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 15, meta: 10, pasos: true, val: () => stats.limpiadas },
     { id: 'maldiciones', nombre: 'Mala leche', desc: 'Encontrá todas las Maldiciones', fig: 'mal-malojo', pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
@@ -51,12 +75,12 @@ const Logros = (() => {
     { id: 'gana1', nombre: 'Primera victoria', desc: 'Ganá una partida', fig: 'mono-rey', pts: 40, meta: 1, val: () => stats.ganadas },
     { id: 'gana10', nombre: 'De taquito', desc: 'Ganá 10 partidas', fig: 'mono-patron', pts: 50, meta: 10, pasos: true, val: () => stats.ganadas },
     { id: 'racha3', nombre: 'En racha', desc: 'Ganá 3 partidas seguidas', fig: 'logro-pasos', llena: true, pts: 50, meta: 3, val: () => stats.mejorRacha },
-    { id: 'nivel8', nombre: 'Más allá', desc: 'Llegá al Nivel 8 en el Modo Infinito', fig: 'logro-ouija', llena: true, pts: 50, meta: 8, val: () => stats.plazaMax },
+    { id: 'nivel10', nombre: 'Más allá', desc: 'Llegá al Nivel 10 en el Modo Infinito', fig: 'logro-ouija', llena: true, pts: 75, meta: 10, val: () => stats.plazaMax },
     // Dificultad
     { id: 'dif3', nombre: 'Tres estrellas', desc: 'Ganá una partida con 3 estrellas de dificultad', dib: estrellasD(3), pts: 50, meta: 3, val: mejorDif },
     { id: 'dif5', nombre: 'Cinco estrellas', desc: 'Ganá una partida con 5 estrellas de dificultad', dib: estrellasD(5), pts: 75, meta: 5, val: mejorDif },
     // Mazos
-    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'mono-coleccionista', pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
+    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'logro-cascada', llena: true, pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
     { id: 'negro', nombre: 'Al revés', desc: 'Ganá una partida con el Mazo negro', fig: 'logro-q', llena: true, vuelta: true, secreto: true, pts: 40, meta: 1, val: () => +(difGanada('negro') > 0) },
     { id: 'quinze', nombre: 'Quinze', desc: 'Ganá una partida con el Mazo Quinze', fig: 'logro-q', llena: true, secreto: true, pts: 75, meta: 1, val: () => +(difGanada('quinze') > 0) },
     // Todo
@@ -71,7 +95,7 @@ const Logros = (() => {
   let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []), avisoLibre = 0;
   const tiene = l => PRUEBA || (ganados || []).includes(l.id);
   const nivel = l => l.id === 'platino' ? 'platino' : l.pts >= 75 ? 'oro' : l.pts >= 25 ? 'plata' : 'bronce';
-  const medalla = l => `<span class="medalla m-${nivel(l)}${l.llena || l.dib ? ' llena' : ''}${l.vuelta ? ' vuelta' : ''}" aria-hidden="true">${l.dib || `<img src="${FIGURAS[l.fig]}" alt="" draggable="false">`}</span>`;
+  const medalla = l => `<span class="medalla m-${nivel(l)}${l.llena || l.dib ? ' llena' : ''}${l.vuelta ? ' vuelta' : ''}" aria-hidden="true">${(typeof l.dib === 'function' ? l.dib() : l.dib) || `<img src="${FIGURAS[l.fig]}" alt="" draggable="false">`}</span>`;
 
   const TAPADA = '<span class="medalla m-tapada" aria-hidden="true">?</span>';
 

@@ -1564,7 +1564,6 @@ function previaRonda() {
   Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego');
   const jefes = Core.jefesDePlaza(run, run.plaza).map(MAL);
   const obj = Core.objetivo(run.plaza, run.ronda, run.factor);
-  if (run.ronda === 2 && cuenta() && (stats.jefeMax || 0) < run.plaza) { stats.jefeMax = run.plaza; guardarStats(); revisarLogros(); }
   const esJefe = run.ronda === 2, clave = run.plaza + '-' + run.ronda;
   if (!esJefe && (!run.promesaActual || run.promesaActual.clave !== clave)) run.promesaActual = { clave, p: Core.promesa(run) };
   const prom = esJefe ? null : run.promesaActual.p;
