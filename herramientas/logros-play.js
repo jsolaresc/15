@@ -14,10 +14,10 @@ const BASE = 'la', LOCALES = { en: 'en-US', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR
   p.on('pageerror', e => console.error(String(e)));
   await p.goto('http://localhost/', { waitUntil: 'domcontentloaded' });
   const textos = async l => p.evaluate(l => { const { Logros, I18N, T } = __logros; I18N.cambiar(l);
-    return Logros.LISTA.map(x => ({ id: x.id, nombre: T(x.nombre), desc: T(x.desc).replace(/(\d)[,\u202f](?=\d{3})/g, '$1'), pts: x.pts, meta: x.meta, pasos: !!x.pasos })); }, l);
+    return Logros.LISTA.map(x => ({ id: x.id, nombre: T(x.nombre), desc: T(x.desc).replace(/(\d)[,\u202f](?=\d{3})/g, '$1'), pts: x.pts, meta: x.meta, pasos: !!x.pasos, secreto: !!x.secreto })); }, l);
   const base = await textos(BASE);
   const csv = (n, filas) => { filas.forEach(f => f.forEach(c => { if (/[,"\n]/.test(String(c))) throw new Error('Coma o comilla en: ' + c); })); fs.writeFileSync(path.join(out, n), filas.map(f => f.join(',')).join('\n') + '\n'); };
-  csv('AchievementsMetadata.csv', base.map((l, i) => [l.nombre, l.desc, l.pasos ? 'True' : 'False', l.pasos ? l.meta : '', 'Revealed', l.pts, i + 1]));
+  csv('AchievementsMetadata.csv', base.map((l, i) => [l.nombre, l.desc, l.pasos ? 'True' : 'False', l.pasos ? l.meta : '', l.secreto ? 'Hidden' : 'Revealed', l.pts, i + 1]));
   const loc = []; for (const [l, codigo] of Object.entries(LOCALES)) (await textos(l)).forEach((x, i) => loc.push([base[i].nombre, x.nombre, x.desc, codigo]));
   csv('AchievementsLocalizations.csv', loc);
   csv('AchievementsIconsMappings.csv', base.map(l => [l.nombre, l.id + '.png']));
