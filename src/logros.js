@@ -13,7 +13,7 @@ const Logros = (() => {
     { id: 'quince', nombre: '¡Quince!', desc: 'Jugá tu primera mano', fig: 'obj-cartaextra', pts: 5, meta: 1, val: () => stats.manos },
     { id: 'ronda', nombre: 'Primera ronda', desc: 'Ganá una ronda', fig: 'mono-cuarteto', pts: 5, meta: 1, val: () => stats.rondas },
     { id: 'mono', nombre: 'Monada', desc: 'Conseguí tu primer Mono', fig: 'gen-mono', pts: 5, meta: 1, val: () => col.monos.length },
-    { id: 'jefe', nombre: 'Chau, Jefe', desc: 'Vencé a un Jefe', fig: 'mal-alguacil', pts: 10, meta: 1, val: () => stats.jefes },
+    { id: 'jefe', nombre: 'Chau al Jefe', desc: 'Vencé a un Jefe', fig: 'mal-alguacil', pts: 10, meta: 1, val: () => stats.jefes },
     { id: 'escoba', nombre: 'A barrer', desc: 'Jugá una Escoba', fig: 'mono-barrendero', pts: 10, meta: 1, val: () => jug('escoba') },
     { id: 'nivel3', nombre: 'Entrando en calor', desc: 'Llegá al Nivel 3', fig: 'mono-caballerizo', pts: 10, meta: 3, val: () => stats.plazaMax },
     { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', fig: 'mono-contable', pts: 10, meta: 1000, val: () => stats.mejorMano },
