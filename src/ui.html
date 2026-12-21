@@ -2450,7 +2450,7 @@ function pintarColeccion() {
   const tabs = [['mazos', 'Mazos', t.mz, Core.MAZOS.length], ['monos', 'Monos', t.mo, Core.MONOS.length], ['maldiciones', 'Maldiciones', t.ma, Core.MALDICIONES.length]];
   $('pestanas').innerHTML = tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
     + `<button role="tab" aria-selected="${pestana === 'logros'}" data-p="logros">Logros<small>${Logros.total()}/${Logros.LISTA.length}</small></button>`
-    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos<small>${stats.partidas}</small></button>`;
+    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`;
   $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
     if (lista.some(x => nuevos.includes(x.id)) || (k === 'logros' && Logros.hayNuevos())) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
