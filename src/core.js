@@ -595,7 +595,9 @@
       pool.push({ tipo: 'carta', item: { id: 'carta', carta: { palo, valor, mejora: mej }, nombre: nombreCarta({ palo, valor }), desc: `Se suma a tu baraja. Carta ${mej}: ${MEJORAS[mej]}` }, precio: 4 });
     }
     // Una mejora permanente al azar: de la partida (vale) o del mazo.
-    pool.push(shuffle(permanentes(run), run.rand)[0]);
+    // El cambio de palo tiene su propia frecuencia, para que se pueda armar un mazo de un solo palo.
+    const perms = permanentes(run), cambio = perms.find(o => o.tipo === 'palo');
+    pool.push(cambio && run.rand() < CAMBIO_PALO ? cambio : shuffle(perms.filter(o => o !== cambio), run.rand)[0]);
     // Un consumible: se guarda en tus 2 lugares y se usa cuando quieras.
     pool.push(shuffle(consumiblesTienda(run), run.rand)[0]);
     marcarDestacado(run, pool);
@@ -614,8 +616,9 @@
   function permanentes(run) {
     const out = Object.entries(VALES).map(([id, nombre]) => ({ tipo: 'vale', item: { id, nombre, desc: 'Mejora fija para el resto de la partida' }, precio: 8 }));
     // Del mazo: convertir un palo en otro (para aprovechar Monos de un palo).
-    const [de, a] = shuffle(PALOS.slice(), run.rand);
-    if (run.baraja.some(c => c.palo === de)) out.push({ tipo: 'palo', item: { id: 'palo', de, a, nombre: `${cap(de)} → ${cap(a)}`, desc: `Todas tus cartas de ${de} pasan a ser de ${a}` }, precio: 6 });
+    // Siempre entre palos que todavía están en la baraja, así cada compra acerca al mazo de un solo palo.
+    const [de, a] = shuffle(PALOS.filter(p => run.baraja.some(c => c.palo === p)), run.rand);
+    if (a) out.push({ tipo: 'palo', item: { id: 'palo', de, a, nombre: `${cap(de)} → ${cap(a)}`, desc: `Todas tus cartas de ${de} pasan a ser de ${a}` }, precio: 6 });
     if (!run.imparesFigura) out.push({ tipo: 'impares', item: { id: 'impares', nombre: 'Impares = figuras', desc: 'El 1, 3, 5, 7 y 9 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     if (!run.paresFigura) out.push({ tipo: 'pares', item: { id: 'pares', nombre: 'Pares = figuras', desc: 'El 2, 4 y 6 cuentan también como figuras (para bonos, Monos y recuento). Su número no cambia' }, precio: 8 });
     const jug = shuffle(Object.keys(JUGADAS), run.rand)[0];
@@ -635,6 +638,7 @@
     if (!run.primeraX2) out.push({ tipo: 'primera', item: { id: 'primera', nombre: 'Primera Mano x2', desc: 'La primera Mano de cada ronda da x2 mult' }, precio: 8 });
     return out;
   }
+  const CAMBIO_PALO = 1 / 8; // en cuántas tiendas sale "todas tus cartas de un palo pasan a otro"
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
   // ---------- Consumibles: 2 lugares, se usan una vez ----------
