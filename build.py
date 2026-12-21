@@ -54,6 +54,8 @@ analitica = (raiz / 'src/analitica.js').read_text(encoding='utf-8').replace('VER
 ui = ui.replace('/*ANALITICA*/', analitica)
 # Anuncios de AdMob (src/anuncios.js): solo funcionan dentro de la app de Android.
 ui = ui.replace('/*ANUNCIOS*/', (raiz / 'src/anuncios.js').read_text(encoding='utf-8'))
+# Logros (src/logros.js): los del juego y su envío a Google Play Juegos.
+ui = ui.replace('/*LOGROS*/', (raiz / 'src/logros.js').read_text(encoding='utf-8'))
 # Figuras (sota, caballo, rey) por palo: figuras/<palo>-<figura>.webp, dibujos de Joaquín.
 figuras = {f.stem: f'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode() for f in sorted((raiz / 'figuras').glob('*.webp'))}
 ui = ui.replace('/*FIGURAS*/', 'const FIGURAS = ' + json.dumps(figuras) + ';')

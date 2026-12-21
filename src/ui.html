@@ -601,13 +601,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 }
 
 /* ---------- colección ---------- */
-.pestanas{display:flex;gap:6px;background:#00000040;border-radius:14px;padding:4px;flex:none}
-.pestanas button{flex:1;min-height:44px;border-radius:10px;font:700 16px/1.05 var(--cond);color:var(--apagado);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pestanas{display:flex;gap:2px;background:#00000040;border-radius:14px;padding:4px;flex:none}
+.pestanas button{flex:1 1 auto;padding:0 4px;min-height:44px;border-radius:10px;font:700 clamp(13.5px,4.1vw,16px)/1.05 var(--cond);white-space:nowrap;position:relative;color:var(--apagado);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .pestanas button small{font-size:13px;opacity:.85}
+.pestanas .nuevo-dot{position:absolute;top:3px;right:3px;margin:0;width:8px;height:8px}
 .pestanas button[aria-selected=true]{background:var(--papel);color:var(--tinta)}
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
-.vitrina.v-monos,.vitrina.v-datos{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
+.vitrina.v-monos,.vitrina.v-datos,.vitrina.v-logros{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
@@ -639,6 +640,26 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #toast{visibility:hidden;opacity:0}
 #toast.ver{transform:translate(-50%,0);visibility:visible;opacity:1}
 #toast .mini{--mw:30px}
+#toast .medalla{width:44px;height:44px}
+.t-logro{display:grid;gap:1px;line-height:1.1}.t-logro small{font:700 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+
+/* ---------- logros ---------- */
+.medalla{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:3px solid var(--bm);background:radial-gradient(circle at 50% 38%,var(--c1),var(--c2))}
+.medalla img{width:88%;height:88%;object-fit:contain;object-position:50% 100%}
+.m-bronce{--c1:#f0b98a;--c2:#a85a2c;--bm:#7c3d1a}.m-plata{--c1:#eef3f6;--c2:#8fa3b1;--bm:#5e7280}.m-oro{--c1:#ffe9a6;--c2:#d99a1e;--bm:#94600c}
+.logros{display:grid;gap:8px;width:min(440px,92cqw)}
+.logros>.btn{justify-self:center;margin-bottom:4px}
+.logro{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:14px;background:#00000038;color:var(--apagado)}
+.logro>div{flex:1;min-width:0;display:grid;gap:2px}
+.logro b{font:700 18px/1.1 var(--cond);color:var(--claro)}
+.logro span{font:600 15px/1.2 var(--ui)}
+.logro:not(.ok) .medalla{filter:grayscale(1) brightness(.62)}
+.logro.ok{background:#f3ead61f}
+.logro.recien{box-shadow:0 0 0 2px var(--ocre),0 0 14px #e3a83a66}
+.logro .tilde{flex:none;width:24px;height:24px;color:var(--ocre);stroke-width:3}
+.avance{display:flex;align-items:center;gap:8px;margin-top:3px}
+.avance>i{flex:1;height:6px;border-radius:3px;background:#0006;overflow:hidden}.avance u{display:block;height:100%;background:var(--ocre);border-radius:3px}
+.avance small{font:700 13px var(--num);white-space:nowrap}
 
 .quieto *,.quieto *::before,.quieto *::after{transition:none!important;animation:none!important}
 </style>
@@ -835,7 +856,7 @@ let yaLibres = null, nuevos = cargar('nuevos', []);
 // Punto dorado en Colección (portada y pestañas) hasta que mirás lo nuevo.
 function marcarNuevos() {
   const b = document.querySelector('[data-ir="coleccion"]'); if (!b) return;
-  const d = b.querySelector('.nuevo-dot'); if (nuevos.length && !d) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot" aria-label="Nuevo desbloqueo"></span>'); else if (!nuevos.length && d) d.remove();
+  const d = b.querySelector('.nuevo-dot'); if ((nuevos.length || Logros.hayNuevos()) && !d) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot" aria-label="Nuevo desbloqueo"></span>'); else if (!nuevos.length && !Logros.hayNuevos() && d) d.remove();
 }
 function revisarLogros() {
   if (PRUEBA) return;
@@ -845,6 +866,7 @@ function revisarLogros() {
   const recien = libres.filter(x => !yaLibres.has(x.id)).map(x => x.id);
   if (recien.length) { nuevos = [...new Set([...nuevos, ...recien])]; guardar('nuevos', nuevos); marcarNuevos(); }
   libres.forEach(x => yaLibres.add(x.id)); guardar('libres', [...yaLibres]);
+  Logros.revisar(recien.length);
 }
 // Más puntos en una partida (se revisa al ganar cada ronda y al perder).
 const anotarPartida = () => { const z = run && run.resumen; if (z && cuenta()) stats.mejorPartida = Math.max(stats.mejorPartida || 0, z.puntos || 0); };
@@ -1172,7 +1194,6 @@ function ir(id, { atras = false } = {}) {
 function volver() { const p = volverA.pop() || 'inicio'; ir(p, { atras: true }); if ((p === 'juego' && run && run.r) || (p === 'tienda' && run)) menuPausa(); }
 $$('[data-volver]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); volver(); });
 $$('[data-ir]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); ir(b.dataset.ir); });
-marcarNuevos();
 if (PRUEBA) document.getElementById('logoCaja').insertAdjacentHTML('afterend', '<div class="prueba-tag">Versión de prueba · todo desbloqueado</div>');
 const vivo = t => { $('vivo').textContent = ''; setTimeout(() => $('vivo').textContent = t, 30); };
 
@@ -1213,6 +1234,7 @@ function coleccionar(tipo, id) {
   col[tipo].push(id); guardar('coleccion', col);
   const x = tipo === 'monos' ? Core.MONOS.find(m => m.id === id) : MAL(id);
   toast(mini(tipo === 'monos' ? 'mono' : 'mal', x, { tag: 'span' }) + '<span>Colección +1</span>');
+  revisarLogros();
 }
 let toastT = null;
 function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('ver'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), 1800); }
@@ -2181,8 +2203,10 @@ function finRonda() {
   if (r.estado === 'ganada') {
     const plataAntes = run.plata, cobro = Core.cobrar(run, r);
     guardarPartida('cobro');
-    stats.rondas = (stats.rondas || 0) + 1; if (run.ronda === 2) stats.jefes = (stats.jefes || 0) + 1;
-    stats.monedas = (stats.monedas || 0) + (cobro.premio || 0); anotarPartida(); guardarStats();
+    if (cuenta()) {
+      stats.rondas = (stats.rondas || 0) + 1; if (run.ronda === 2) stats.jefes = (stats.jefes || 0) + 1;
+      stats.monedas = (stats.monedas || 0) + (cobro.premio || 0); anotarPartida(); guardarStats(); setTimeout(revisarLogros, 900);
+    }
     Sonido.fx.ganar(); vibrar([20, 40, 20]);
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       // Con Continuar la partida no desbloquea mazos ni dificultades, ni cuenta como ganada.
@@ -2409,7 +2433,7 @@ function pintarAjustes() {
     const b = $('borrar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Seguro?'; return; }
     try { localStorage.removeItem('quince.mazos'); localStorage.removeItem('quince.coleccion'); localStorage.removeItem('quince.stats'); } catch (e) {}
-    col = { monos: [], maldiciones: [] }; stats = STATS0(); pintarAjustes(); vivo('Progreso borrado');
+    col = { monos: [], maldiciones: [] }; stats = STATS0(); Logros.borrar(); pintarAjustes(); vivo('Progreso borrado');
   };
 }
 const guardarAj = () => guardar('ajustes', aj);
@@ -2422,13 +2446,15 @@ function pintarColeccion() {
   $('colTotal').setAttribute('aria-label', `${t.tot} de ${t.max} desbloqueados`);
   const tabs = [['mazos', 'Mazos', t.mz, Core.MAZOS.length], ['monos', 'Monos', t.mo, Core.MONOS.length], ['maldiciones', 'Maldiciones', t.ma, Core.MALDICIONES.length]];
   $('pestanas').innerHTML = tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
+    + `<button role="tab" aria-selected="${pestana === 'logros'}" data-p="logros">Logros<small>${Logros.total()}/${Logros.LISTA.length}</small></button>`
     + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos<small>${stats.partidas}</small></button>`;
   $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
-    if (lista.some(x => nuevos.includes(x.id))) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
+    if (lista.some(x => nuevos.includes(x.id)) || (k === 'logros' && Logros.hayNuevos())) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
   const vit = $('vitrina'); vit.className = 'vitrina v-' + pestana; vit.scrollTop = 0;
   vit.onscroll = () => cerrarTip();
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
+  if (pestana === 'logros') { vit.innerHTML = Logros.html(); const vp = $('verPlay'); if (vp) vp.onclick = () => { Sonido.fx.tocar(); Logros.verEnPlay(); }; Logros.vistos(); $$('#pestanas [data-p=logros] .nuevo-dot').forEach(d => d.remove()); return; }
   let items = '', cols = 4;
   if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); cols = 3; }
   // Monos de común a legendario (dentro de cada rareza, el orden de siempre).
@@ -2531,6 +2557,8 @@ $$('#inicio [data-red]').forEach(b => b.onclick = () => {
 QUIETO.addEventListener?.('change', aplicarMovimiento);
 /*ANALITICA*/
 /*ANUNCIOS*/
+/*LOGROS*/
+marcarNuevos(); Logros.iniciar();
 Anuncios.iniciar({ enPartida: () => !!run });
 // Diagnóstico oculto de anuncios: 7 toques seguidos al logo de la portada.
 { let n = 0, tt = 0; $('logoCaja').addEventListener('click', () => { const ahora = Date.now(); n = ahora - tt < 800 ? n + 1 : 1; tt = ahora;
