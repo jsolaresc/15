@@ -22,8 +22,8 @@ const Logros = (() => {
     { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', fig: 'mono-cajero', pts: 25, meta: 10000, val: () => stats.mejorMano },
     { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', fig: 'mono-banquero', pts: 75, meta: 100000, val: () => stats.mejorMano },
     // Manos jugadas
-    { id: 'manos100', nombre: 'Buena mano', desc: 'Jugá 100 manos', fig: 'mono-manollena', pts: 15, meta: 100, pasos: true, val: () => stats.manos },
-    { id: 'manos1000', nombre: 'Mano maestra', desc: 'Jugá 1.000 manos', fig: 'mono-tahur', pts: 50, meta: 1000, pasos: true, val: () => stats.manos },
+    { id: 'manos500', nombre: 'Mano limpia', desc: 'Jugá 500 manos', fig: 'logro-manolimpia', llena: true, pts: 15, meta: 500, pasos: true, val: () => stats.manos },
+    { id: 'manos5000', nombre: 'Mano pesada', desc: 'Jugá 5.000 manos', fig: 'logro-manopesada', llena: true, pts: 75, meta: 5000, pasos: true, val: () => stats.manos },
     // Tipos de mano
     { id: 'parejas500', nombre: 'Pareja estable', desc: 'Jugá 500 Parejas', dib: cartas(2), pts: 25, meta: 500, pasos: true, val: () => jug('pareja') },
     { id: 'ternas500', nombre: 'No hay dos sin tres', desc: 'Jugá 500 Ternas', dib: cartas(3), pts: 25, meta: 500, pasos: true, val: () => jug('terna') },
