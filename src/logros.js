@@ -11,7 +11,7 @@ const Logros = (() => {
   const jug = k => (stats.jugadas || {})[k] || 0;
   const mejorDif = () => Math.max(0, ...Core.MAZOS.map(m => difGanada(m.id)));
   // Dibujos hechos por código: abanico de cartas (el mismo de las mejoras) y estrellas de dificultad.
-  const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 4: .95, 5: .88, 7: .72 }[n], abre: n > 5 ? 11 : undefined })}</svg>`;
+  const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 3: 1.05, 4: .95, 5: .88, 7: .72 }[n], abre: n > 5 ? 11 : undefined })}</svg>`;
   const ESTRELLAS = { 3: [[50, 32, 2.1], [28, 66, 2.1], [72, 66, 2.1]], 5: [[50, 24, 1.65], [22, 45, 1.65], [78, 45, 1.65], [32, 77, 1.65], [68, 77, 1.65]] };
   const estrellasD = n => `<svg viewBox="0 0 100 100">${ESTRELLAS[n].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k}) translate(-12 -11.5)" d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z" fill="#ffc83d" stroke="#4a2513" stroke-width="1.5" stroke-linejoin="round"/>`).join('')}</svg>`;
   // fig: imagen de figuras/ · dib: dibujo por código · llena: la imagen ya viene compuesta para todo el círculo · vuelta: patas para arriba.
@@ -20,7 +20,6 @@ const Logros = (() => {
     // Puntos en una sola mano
     { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', fig: 'mono-contable', pts: 10, meta: 1000, val: () => stats.mejorMano },
     { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', fig: 'mono-cajero', pts: 25, meta: 10000, val: () => stats.mejorMano },
-    { id: 'puntos50', nombre: 'Mano pesada', desc: 'Hacé 50.000 puntos en una sola mano', fig: 'mono-usurero', pts: 50, meta: 50000, val: () => stats.mejorMano },
     { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', fig: 'mono-banquero', pts: 75, meta: 100000, val: () => stats.mejorMano },
     // Manos jugadas
     { id: 'manos100', nombre: 'Buena mano', desc: 'Jugá 100 manos', fig: 'mono-manollena', pts: 15, meta: 100, pasos: true, val: () => stats.manos },
