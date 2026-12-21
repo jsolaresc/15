@@ -27,7 +27,7 @@ const Logros = (() => {
     { id: 'manos1000', nombre: 'Mano maestra', desc: 'Jugá 1.000 manos', fig: 'mono-tahur', pts: 50, meta: 1000, pasos: true, val: () => stats.manos },
     // Tipos de mano
     { id: 'parejas500', nombre: 'Pareja estable', desc: 'Jugá 500 Parejas', dib: cartas(2), pts: 25, meta: 500, pasos: true, val: () => jug('pareja') },
-    { id: 'ternas500', nombre: 'No hay dos sin tres', desc: 'Jugá 500 Ternas', fig: 'obj-manos', pts: 25, meta: 500, pasos: true, val: () => jug('terna') },
+    { id: 'ternas500', nombre: 'No hay dos sin tres', desc: 'Jugá 500 Ternas', dib: cartas(3), pts: 25, meta: 500, pasos: true, val: () => jug('terna') },
     { id: 'cuaternas500', nombre: 'Cuarteto afinado', desc: 'Jugá 500 Cuaternas', dib: cartas(4), pts: 25, meta: 500, pasos: true, val: () => jug('cuaterna') },
     { id: 'escobas100', nombre: 'Escoba nueva', desc: 'Jugá 100 Escobas', dib: cartas(5), pts: 25, meta: 100, pasos: true, val: () => jug('escoba') },
     { id: 'escobas1000', nombre: 'Escoba de oro', desc: 'Jugá 1.000 Escobas', dib: cartas(5), pts: 75, meta: 1000, pasos: true, val: () => jug('escoba') },
