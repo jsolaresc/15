@@ -22,9 +22,9 @@ const BASE = 'en', LOCALES = { la: 'es-419', fr: 'fr-FR', it: 'it-IT', pt: 'pt-B
   csv('AchievementsLocalizations.csv', loc);
   csv('AchievementsIconsMappings.csv', base.map(l => [l.nombre, l.id + '.png']));
   // Íconos: Play los recorta en círculo, así que el dibujo queda dentro y el color llega a los bordes.
-  await p.evaluate(() => { document.body.innerHTML = '<style>body{margin:0}.medalla{width:512px!important;height:512px!important;border:0!important;border-radius:0!important;box-sizing:border-box}.medalla img{width:76%!important;height:82%!important}</style><div id="ic"></div>'; });
+  await p.evaluate(() => { document.body.innerHTML = '<style>body{margin:0}.medalla{width:512px!important;height:512px!important;border:0!important;border-radius:0!important;box-sizing:border-box}.medalla:not(.llena) img{width:76%!important;height:82%!important}</style><div id="ic"></div>'; });
   for (const l of base) {
-    await p.evaluate(async id => { const { Logros } = __logros; document.getElementById('ic').innerHTML = Logros.medalla(Logros.LISTA.find(x => x.id === id)); await document.querySelector('#ic img').decode(); }, l.id);
+    await p.evaluate(async id => { const { Logros } = __logros; document.getElementById('ic').innerHTML = Logros.medalla(Logros.LISTA.find(x => x.id === id)); const im = document.querySelector('#ic img'); if (im) await im.decode(); }, l.id);
     await p.screenshot({ path: path.join(out, l.id + '.png') });
   }
   await b.close(); console.log(base.length, 'logros,', base.reduce((t, l) => t + l.pts, 0), 'puntos');
