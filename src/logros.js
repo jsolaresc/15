@@ -90,7 +90,42 @@ const Logros = (() => {
   ];
   LISTA.at(-1).meta = LISTA.length - 1; // Platino: todos los demás
   // IDs que da Play Console al cargar los logros (id nuestro -> id de Play). Vacío = la app no usa Play Juegos.
-  const PLAY = {};
+  const PLAY = {
+    puntos4: 'CgkIkpje4r8HEAIQIQ', // Four Figures
+    puntos5: 'CgkIkpje4r8HEAIQBA', // Five Figures
+    puntos6: 'CgkIkpje4r8HEAIQDA', // Six Figures
+    manos500: 'CgkIkpje4r8HEAIQDw', // Clean Hands
+    manos5000: 'CgkIkpje4r8HEAIQCw', // Heavy Hand
+    parejas500: 'CgkIkpje4r8HEAIQGg', // Going Steady
+    ternas500: 'CgkIkpje4r8HEAIQIw', // Third Time's the Charm
+    cuaternas500: 'CgkIkpje4r8HEAIQGQ', // Fab Four
+    escobas100: 'CgkIkpje4r8HEAIQDQ', // New Broom
+    escobas1000: 'CgkIkpje4r8HEAIQIg', // Golden Broom
+    escoba7: 'CgkIkpje4r8HEAIQGw', // Sweep of Seven
+    monedas: 'CgkIkpje4r8HEAIQAw', // Piggy Bank
+    monedas1000: 'CgkIkpje4r8HEAIQHA', // Under the Mattress
+    monedas10000: 'CgkIkpje4r8HEAIQJA', // Vault
+    monos20: 'CgkIkpje4r8HEAIQBQ', // Mono Gathering
+    monosTodos: 'CgkIkpje4r8HEAIQCg', // King of the Monos
+    mismo50: 'CgkIkpje4r8HEAIQIA', // Mono Love
+    compra1000: 'CgkIkpje4r8HEAIQEw', // Mono Farm
+    jefes100: 'CgkIkpje4r8HEAIQFQ', // Boss Hunter
+    jefes1000: 'CgkIkpje4r8HEAIQFg', // Terror of the Bosses
+    limpia10: 'CgkIkpje4r8HEAIQEA', // Spring Cleaning
+    limpia100: 'CgkIkpje4r8HEAIQBw', // Curse Breaker
+    maldiciones: 'CgkIkpje4r8HEAIQHQ', // All Trapped
+    gana1: 'CgkIkpje4r8HEAIQFw', // First Win
+    gana10: 'CgkIkpje4r8HEAIQHg', // Piece of Cake
+    racha3: 'CgkIkpje4r8HEAIQGA', // On a Roll
+    nivel10: 'CgkIkpje4r8HEAIQCA', // Beyond
+    dif3: 'CgkIkpje4r8HEAIQHw', // Three Stars
+    dif5: 'CgkIkpje4r8HEAIQEQ', // Five Stars
+    mazos: 'CgkIkpje4r8HEAIQEg', // Every Deck
+    unPalo: 'CgkIkpje4r8HEAIQFA', // Well Suited
+    negro: 'CgkIkpje4r8HEAIQBg', // Upside Down
+    quinze: 'CgkIkpje4r8HEAIQCQ', // Quinze
+    platino: 'CgkIkpje4r8HEAIQDg', // Platinum
+  };
 
   const lleva = l => Math.min(l.meta, l.val() || 0);
   const cumplido = l => lleva(l) >= l.meta;
