@@ -861,6 +861,8 @@ function marcarNuevos() {
   const b = document.querySelector('[data-ir="coleccion"]'); if (!b) return;
   const d = b.querySelector('.nuevo-dot'); if ((nuevos.length || Logros.hayNuevos()) && !d) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot" aria-label="Nuevo desbloqueo"></span>'); else if (!nuevos.length && !Logros.hayNuevos() && d) d.remove();
 }
+// Logro del mazo de un solo palo: se mira después de cada cambio en la baraja (compras y consumibles).
+function anotarPalo() { if (cuenta() && !stats.unPalo && new Set(run.baraja.map(c => c.palo)).size === 1) { stats.unPalo = true; guardarStats(); revisarLogros(); } }
 function revisarLogros() {
   if (PRUEBA) return;
   const libres = [...Core.MONOS, ...Core.MALDICIONES].filter(x => x.logro && logroOk(x.logro));
@@ -1399,7 +1401,7 @@ function accionTip(a, btn) {
     const cartas = pantalla === 'juego' && run.r ? run.r.mano.filter(c => sel.has(c.id)) : [];
     const it = run.consumibles[+i], res = Core.usarConsumible(run, +i, cartas);
     if (res.error) { Sonido.fx.error(); return; }
-    Sonido.fx.brillo(); vibrar(12); vivo(`Usaste: ${it.desc}`); cerrarTip();
+    Sonido.fx.brillo(); vibrar(12); vivo(`Usaste: ${it.desc}`); cerrarTip(); anotarPalo();
     if (res.it && res.it.nuevo) { coleccionar('monos', res.it.nuevo.id); toast(mini('mono', res.it.nuevo, { tag: 'span' }) + `<span>${esc(res.it.nuevo.nombre)}</span>`); }
     if (pantalla === 'tienda') pintarTienda(); else pintar();
     return;
@@ -1418,7 +1420,7 @@ function accionTip(a, btn) {
     if (res.error) { Sonido.fx.error(); return; }
     Sonido.fx.moneda(); vibrar(12);
     if (o.tipo === 'mono') { coleccionar('monos', o.item.id); anotarMono(o.item.id); }
-    vivo(`Compraste ${o.item.nombre}`);
+    anotarPalo(); vivo(`Compraste ${o.item.nombre}`);
     cerrarTip(); pintarTienda();
     if (guia && guia.tienda && guia.paso === 't_ofertas') guiaPaso('t_tuyos');
   }
