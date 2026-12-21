@@ -647,6 +647,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .medalla{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border:3px solid var(--bm);background:radial-gradient(circle at 50% 38%,var(--c1),var(--c2))}
 .medalla img{width:88%;height:88%;object-fit:contain;object-position:50% 100%}
 .m-bronce{--c1:#f0b98a;--c2:#a85a2c;--bm:#7c3d1a}.m-plata{--c1:#eef3f6;--c2:#8fa3b1;--bm:#5e7280}.m-oro{--c1:#ffe9a6;--c2:#d99a1e;--bm:#94600c}
+.m-platino{--c1:#fff;--c2:#7fb6bd;--bm:#d5eef0}
+.m-tapada{align-items:center;background:#0005;border-color:#f3ead633;font:700 28px var(--num);color:var(--apagado)}
 .logros{display:grid;gap:8px;width:min(440px,92cqw)}
 .logros>.btn{justify-self:center;margin-bottom:4px}
 .logro{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:14px;background:#00000038;color:var(--apagado)}
@@ -1561,6 +1563,7 @@ function previaRonda() {
   Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego');
   const jefes = Core.jefesDePlaza(run, run.plaza).map(MAL);
   const obj = Core.objetivo(run.plaza, run.ronda, run.factor);
+  if (run.ronda === 2 && cuenta() && (stats.jefeMax || 0) < run.plaza) { stats.jefeMax = run.plaza; guardarStats(); revisarLogros(); }
   const esJefe = run.ronda === 2, clave = run.plaza + '-' + run.ronda;
   if (!esJefe && (!run.promesaActual || run.promesaActual.clave !== clave)) run.promesaActual = { clave, p: Core.promesa(run) };
   const prom = esJefe ? null : run.promesaActual.p;
