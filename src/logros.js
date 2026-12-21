@@ -71,7 +71,7 @@ const Logros = (() => {
     // Maldiciones
     { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 15, meta: 10, pasos: true, val: () => stats.limpiadas },
     { id: 'limpia100', nombre: 'Rompemaldiciones', desc: 'Quitá 100 Maldiciones', fig: 'logro-jeferoto', llena: true, pts: 75, meta: 100, pasos: true, val: () => stats.limpiadas },
-    { id: 'maldiciones', nombre: 'Mala leche', desc: 'Encontrá todas las Maldiciones', fig: 'mal-malojo', pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
+    { id: 'maldiciones', nombre: 'Todas atrapadas', desc: 'Encontrá todas las Maldiciones', fig: 'logro-trampa', llena: true, pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
     // Partidas
     { id: 'gana1', nombre: 'Primera victoria', desc: 'Ganá una partida', fig: 'mono-rey', pts: 40, meta: 1, val: () => stats.ganadas },
     { id: 'gana10', nombre: 'De taquito', desc: 'Ganá 10 partidas', fig: 'logro-taquito', llena: true, pts: 50, meta: 10, pasos: true, val: () => stats.ganadas },
