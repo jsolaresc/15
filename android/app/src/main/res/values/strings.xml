@@ -6,5 +6,5 @@
     <string name="custom_url_scheme">com.ronavideogames.quinze</string>
     <string name="admob_app_id">ca-app-pub-3827483607873337~2405673922</string>
     <!-- ID del proyecto de Servicios de juego de Play (solo números). Vacío = la app no usa Play Juegos. -->
-    <string name="game_services_project_id" translatable="false"></string>
+    <string name="game_services_project_id" translatable="false">257636666386</string>
 </resources>
