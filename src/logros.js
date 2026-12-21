@@ -1,5 +1,5 @@
 /* ---------- Logros ----------
-   35 logros propios del juego. Se calculan con los datos guardados (stats, Colección y dificultades), así que valen
+   Logros propios del juego. Se calculan con los datos guardados (stats, Colección y dificultades), así que valen
    también para lo que ya se había jugado. Las partidas con Continuar no suman (stats no las cuenta).
    En la app de Android además se mandan a Google Play Juegos (plugin JuegosPlay.java). Para otra tienda (Game Center,
    Steam) alcanza con otro mapa de IDs: el juego no depende de ninguna.
@@ -11,42 +11,43 @@ const Logros = (() => {
   const jug = k => (stats.jugadas || {})[k] || 0;
   const mejorDif = () => Math.max(0, ...Core.MAZOS.map(m => difGanada(m.id)));
   const LISTA = [
-    { id: 'quince', nombre: '¡Quinze!', desc: 'Jugá tu primera mano', fig: 'obj-cartaextra', pts: 5, meta: 1, val: () => stats.manos },
-    { id: 'ronda', nombre: 'Primera ronda', desc: 'Ganá una ronda', fig: 'mono-cuarteto', pts: 5, meta: 1, val: () => stats.rondas },
-    { id: 'mono', nombre: 'Monada', desc: 'Conseguí tu primer Mono', fig: 'gen-mono', pts: 5, meta: 1, val: () => col.monos.length },
-    { id: 'jefe', nombre: 'Chau al Jefe', desc: 'Vencé a un Jefe', fig: 'mal-alguacil', pts: 10, meta: 1, val: () => stats.jefes },
-    { id: 'escoba', nombre: 'A barrer', desc: 'Jugá una Escoba', fig: 'mono-barrendero', pts: 10, meta: 1, val: () => jug('escoba') },
-    { id: 'nivel3', nombre: 'Entrando en calor', desc: 'Llegá al Nivel 3', fig: 'mono-caballerizo', pts: 10, meta: 3, val: () => stats.plazaMax },
     { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', fig: 'mono-contable', pts: 10, meta: 1000, val: () => stats.mejorMano },
     { id: 'manos100', nombre: 'Buena mano', desc: 'Jugá 100 manos', fig: 'mono-manollena', pts: 15, meta: 100, pasos: true, val: () => stats.manos },
-    { id: 'monedas', nombre: 'Chanchito', desc: 'Ganá 500 monedas entre todas tus partidas', fig: 'obj-bolsa', pts: 25, meta: 500, pasos: true, val: () => stats.monedas },
-    { id: 'jefes25', nombre: 'Cazajefes', desc: 'Vencé a 25 Jefes', fig: 'mono-cuatrero', pts: 25, meta: 25, pasos: true, val: () => stats.jefes },
-    { id: 'escobas25', nombre: 'Escoba nueva', desc: 'Jugá 25 Escobas', fig: 'mono-escobero', pts: 25, meta: 25, pasos: true, val: () => jug('escoba') },
-    { id: 'parejas', nombre: 'Pareja estable', desc: 'Jugá 100 Parejas', fig: 'mono-novios', pts: 25, meta: 100, pasos: true, val: () => jug('pareja') },
-    { id: 'ternas', nombre: 'No hay dos sin tres', desc: 'Jugá 100 Ternas', fig: 'mono-milonga', pts: 25, meta: 100, pasos: true, val: () => jug('terna') },
+    { id: 'monedas', nombre: 'Chanchito', desc: 'Ganá 500 monedas entre todas tus partidas', fig: 'obj-bolsa', pts: 15, meta: 500, pasos: true, val: () => stats.monedas },
+    { id: 'monedas1000', nombre: 'Bajo el colchón', desc: 'Ganá 1.000 monedas entre todas tus partidas', fig: 'mono-changarin', pts: 25, meta: 1000, pasos: true, val: () => stats.monedas },
     { id: 'monos20', nombre: 'Junta de Monos', desc: 'Conseguí 20 Monos distintos', fig: 'mono-murga', pts: 25, meta: 20, pasos: true, val: () => col.monos.length },
     { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 25, meta: 10, pasos: true, val: () => stats.limpiadas },
     { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', fig: 'mono-cajero', pts: 25, meta: 10000, val: () => stats.mejorMano },
+    { id: 'jefes100', nombre: 'Cazajefes', desc: 'Vencé a 100 Jefes', fig: 'mono-cuatrero', pts: 25, meta: 100, pasos: true, val: () => stats.jefes },
+    { id: 'escobas100', nombre: 'Escoba nueva', desc: 'Jugá 100 Escobas', fig: 'mono-escobero', pts: 25, meta: 100, pasos: true, val: () => jug('escoba') },
+    { id: 'parejas500', nombre: 'Pareja estable', desc: 'Jugá 500 Parejas', fig: 'mono-novios', pts: 25, meta: 500, pasos: true, val: () => jug('pareja') },
+    { id: 'ternas500', nombre: 'No hay dos sin tres', desc: 'Jugá 500 Ternas', fig: 'mono-milonga', pts: 25, meta: 500, pasos: true, val: () => jug('terna') },
+    { id: 'cuaternas500', nombre: 'Cuarteto afinado', desc: 'Jugá 500 Cuaternas', fig: 'mono-payador', pts: 25, meta: 500, pasos: true, val: () => jug('cuaterna') },
     { id: 'escoba7', nombre: 'Escoba de siete', desc: 'Hacé una Escoba de 7 cartas', fig: 'mono-sietebello', pts: 30, meta: 1, val: () => +!!stats.escoba7 },
     { id: 'gana1', nombre: 'Primera victoria', desc: 'Ganá una partida', fig: 'mono-rey', pts: 40, meta: 1, val: () => stats.ganadas },
     { id: 'negro', nombre: 'Al revés', desc: 'Ganá una partida con el Mazo negro', fig: 'mono-equilibrista', pts: 40, meta: 1, val: () => +(difGanada('negro') > 0) },
-    { id: 'cuaternas', nombre: 'Cuarteto afinado', desc: 'Jugá 50 Cuaternas', fig: 'mono-payador', pts: 50, meta: 50, pasos: true, val: () => jug('cuaterna') },
-    { id: 'mismomono', nombre: 'Amor de Mono', desc: 'Comprá 10 veces el mismo Mono', fig: 'mono-tendera', pts: 50, meta: 10, pasos: true, val: () => Math.max(0, ...Object.values(stats.monos || {})) },
     { id: 'puntos50', nombre: 'Mano pesada', desc: 'Hacé 50.000 puntos en una sola mano', fig: 'mono-usurero', pts: 50, meta: 50000, val: () => stats.mejorMano },
-    { id: 'maldiciones', nombre: 'Mala suerte', desc: 'Encontrá las 17 Maldiciones', fig: 'mal-malojo', pts: 50, meta: 17, pasos: true, val: () => col.maldiciones.length },
     { id: 'manos1000', nombre: 'Mano maestra', desc: 'Jugá 1.000 manos', fig: 'mono-tahur', pts: 50, meta: 1000, pasos: true, val: () => stats.manos },
-    { id: 'gana10', nombre: 'De taquito', desc: 'Ganá 10 partidas', fig: 'mono-patron', pts: 75, meta: 10, pasos: true, val: () => stats.ganadas },
-    { id: 'racha3', nombre: 'En racha', desc: 'Ganá 3 partidas seguidas', fig: 'obj-quemar', pts: 75, meta: 3, val: () => stats.mejorRacha },
-    { id: 'quinze', nombre: 'Con quince alcanza', desc: 'Ganá una partida con el Mazo Quinze', fig: 'mono-mezquino', pts: 75, meta: 1, val: () => +(difGanada('quinze') > 0) },
-    { id: 'dif3', nombre: 'Tres estrellas', desc: 'Ganá una partida con 3 estrellas de dificultad', fig: 'mono-guapo', pts: 75, meta: 3, val: mejorDif },
-    { id: 'nivel8', nombre: 'Más allá', desc: 'Llegá al Nivel 8 en el Modo Infinito', fig: 'mono-bombardino', pts: 75, meta: 8, val: () => stats.plazaMax },
+    // Los de "todos" crecen cuando se suman Monos, Maldiciones o mazos: en Play van sin barra, porque los pasos quedan fijos al publicar.
+    { id: 'maldiciones', nombre: 'Mala suerte', desc: 'Encontrá todas las Maldiciones', fig: 'mal-malojo', pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
+    { id: 'gana10', nombre: 'De taquito', desc: 'Ganá 10 partidas', fig: 'mono-patron', pts: 50, meta: 10, pasos: true, val: () => stats.ganadas },
+    { id: 'racha3', nombre: 'En racha', desc: 'Ganá 3 partidas seguidas', fig: 'obj-quemar', pts: 50, meta: 3, val: () => stats.mejorRacha },
+    { id: 'dif3', nombre: 'Tres estrellas', desc: 'Ganá una partida con 3 estrellas de dificultad', fig: 'mono-guapo', pts: 50, meta: 3, val: mejorDif },
+    { id: 'nivel8', nombre: 'Más allá', desc: 'Llegá al Nivel 8 en el Modo Infinito', fig: 'mono-bombardino', pts: 50, meta: 8, val: () => stats.plazaMax },
+    { id: 'monedas10000', nombre: 'Caja fuerte', desc: 'Ganá 10.000 monedas entre todas tus partidas', fig: 'mono-joyero', pts: 75, meta: 10000, pasos: true, val: () => stats.monedas },
+    { id: 'jefes1000', nombre: 'Terror de los Jefes', desc: 'Vencé a 1.000 Jefes', fig: 'mono-padrino', pts: 75, meta: 1000, pasos: true, val: () => stats.jefes },
+    { id: 'escobas1000', nombre: 'Escoba de oro', desc: 'Jugá 1.000 Escobas', fig: 'mono-barrendero', pts: 75, meta: 1000, pasos: true, val: () => jug('escoba') },
+    { id: 'mismo50', nombre: 'Amor de Mono', desc: 'Comprá 50 veces el mismo Mono', fig: 'mono-tendera', pts: 75, meta: 50, pasos: true, val: () => Math.max(0, ...Object.values(stats.monos || {})) },
+    { id: 'compra1000', nombre: 'Zoológico propio', desc: 'Comprá 1.000 Monos', fig: 'gen-mono', pts: 75, meta: 1000, pasos: true, val: () => Object.values(stats.monos || {}).reduce((a, b) => a + b, 0) },
+    { id: 'quinze', nombre: 'Con quince alcanza', desc: 'Ganá una partida con el Mazo Quinze', fig: 'mono-mezquino', secreto: true, pts: 75, meta: 1, val: () => +(difGanada('quinze') > 0) },
     { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', fig: 'mono-banquero', secreto: true, pts: 75, meta: 100000, val: () => stats.mejorMano },
     { id: 'jefe10', nombre: 'El décimo Jefe', desc: 'Llegá al Jefe del Nivel 10', fig: 'mal-viuda', secreto: true, pts: 75, meta: 10, val: () => Math.max(stats.jefeMax || 0, (stats.plazaMax || 0) - 1) },
-    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con cada uno de los 6 mazos', fig: 'mono-coleccionista', pts: 100, meta: 6, pasos: true, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
-    { id: 'monos55', nombre: 'Rey de los Monos', desc: 'Conseguí los 55 Monos', fig: 'gen-monorey', pts: 100, meta: 55, pasos: true, val: () => col.monos.length },
-    { id: 'dif5', nombre: 'Cinco estrellas', desc: 'Ganá una partida con 5 estrellas de dificultad', fig: 'oros-rey', pts: 100, meta: 5, val: mejorDif },
-    { id: 'platino', nombre: 'Platino', desc: 'Conseguí todos los demás logros', fig: 'logro-q', secreto: true, pts: 200, meta: 34, val: () => LISTA.filter(l => l.id !== 'platino' && (tiene(l) || cumplido(l))).length },
+    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'mono-coleccionista', pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
+    { id: 'monosTodos', nombre: 'Rey de los Monos', desc: 'Conseguí todos los Monos', fig: 'gen-monorey', pts: 75, meta: Core.MONOS.length, val: () => col.monos.length },
+    { id: 'dif5', nombre: 'Cinco estrellas', desc: 'Ganá una partida con 5 estrellas de dificultad', fig: 'oros-rey', pts: 75, meta: 5, val: mejorDif },
+    { id: 'platino', nombre: 'Platino', desc: 'Conseguí todos los demás logros', fig: 'logro-q', secreto: true, pts: 150, meta: 0, val: () => LISTA.filter(l => l.id !== 'platino' && (tiene(l) || cumplido(l))).length },
   ];
+  LISTA.at(-1).meta = LISTA.length - 1; // Platino: todos los demás
   // IDs que da Play Console al cargar los logros (id nuestro -> id de Play). Vacío = la app no usa Play Juegos.
   const PLAY = {};
 
