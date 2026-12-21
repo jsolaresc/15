@@ -68,7 +68,6 @@ const Logros = (() => {
     // Jefes
     { id: 'jefes100', nombre: 'Cazajefes', desc: 'Vencé a 100 Jefes', fig: 'mono-cuatrero', pts: 25, meta: 100, pasos: true, val: () => stats.jefes },
     { id: 'jefes1000', nombre: 'Terror de los Jefes', desc: 'Vencé a 1.000 Jefes', fig: 'mono-padrino', pts: 75, meta: 1000, pasos: true, val: () => stats.jefes },
-    { id: 'jefe10', nombre: 'El décimo Jefe', desc: 'Llegá al Jefe del Nivel 10', fig: 'mal-viuda', pts: 75, meta: 10, val: () => Math.max(stats.jefeMax || 0, (stats.plazaMax || 0) - 1) },
     // Maldiciones
     { id: 'limpia10', nombre: 'Limpieza general', desc: 'Quitá 10 Maldiciones', fig: 'obj-limpieza', pts: 15, meta: 10, pasos: true, val: () => stats.limpiadas },
     { id: 'maldiciones', nombre: 'Mala leche', desc: 'Encontrá todas las Maldiciones', fig: 'mal-malojo', pts: 50, meta: Core.MALDICIONES.length, val: () => col.maldiciones.length },
@@ -76,12 +75,12 @@ const Logros = (() => {
     { id: 'gana1', nombre: 'Primera victoria', desc: 'Ganá una partida', fig: 'mono-rey', pts: 40, meta: 1, val: () => stats.ganadas },
     { id: 'gana10', nombre: 'De taquito', desc: 'Ganá 10 partidas', fig: 'mono-patron', pts: 50, meta: 10, pasos: true, val: () => stats.ganadas },
     { id: 'racha3', nombre: 'En racha', desc: 'Ganá 3 partidas seguidas', fig: 'logro-pasos', llena: true, pts: 50, meta: 3, val: () => stats.mejorRacha },
-    { id: 'nivel8', nombre: 'Más allá', desc: 'Llegá al Nivel 8 en el Modo Infinito', fig: 'logro-ouija', llena: true, pts: 50, meta: 8, val: () => stats.plazaMax },
+    { id: 'nivel10', nombre: 'Más allá', desc: 'Llegá al Nivel 10 en el Modo Infinito', fig: 'logro-ouija', llena: true, pts: 75, meta: 10, val: () => stats.plazaMax },
     // Dificultad
     { id: 'dif3', nombre: 'Tres estrellas', desc: 'Ganá una partida con 3 estrellas de dificultad', dib: estrellasD(3), pts: 50, meta: 3, val: mejorDif },
     { id: 'dif5', nombre: 'Cinco estrellas', desc: 'Ganá una partida con 5 estrellas de dificultad', dib: estrellasD(5), pts: 75, meta: 5, val: mejorDif },
     // Mazos
-    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'mono-coleccionista', pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
+    { id: 'mazos', nombre: 'Todos los mazos', desc: 'Ganá una partida con todos los mazos', fig: 'logro-cascada', llena: true, pts: 75, meta: Core.MAZOS.length, val: () => Core.MAZOS.filter(m => difGanada(m.id) > 0).length },
     { id: 'negro', nombre: 'Al revés', desc: 'Ganá una partida con el Mazo negro', fig: 'logro-q', llena: true, vuelta: true, secreto: true, pts: 40, meta: 1, val: () => +(difGanada('negro') > 0) },
     { id: 'quinze', nombre: 'Quinze', desc: 'Ganá una partida con el Mazo Quinze', fig: 'logro-q', llena: true, secreto: true, pts: 75, meta: 1, val: () => +(difGanada('quinze') > 0) },
     // Todo
