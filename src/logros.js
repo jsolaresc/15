@@ -103,6 +103,8 @@ const Logros = (() => {
     puntos4: 'CgkIkpje4r8HEAIQIQ', // Four Figures
     puntos5: 'CgkIkpje4r8HEAIQBA', // Five Figures
     puntos6: 'CgkIkpje4r8HEAIQDA', // Six Figures
+    puntos7: 'CgkIkpje4r8HEAIQJg', // Seven Figures
+    puntos8: 'CgkIkpje4r8HEAIQJQ', // Eight Figures
     manos500: 'CgkIkpje4r8HEAIQDw', // Clean Hands
     manos5000: 'CgkIkpje4r8HEAIQCw', // Heavy Hand
     parejas500: 'CgkIkpje4r8HEAIQGg', // Going Steady
