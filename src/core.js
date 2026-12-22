@@ -89,7 +89,7 @@
     { id: 'murga', nombre: 'El Murguero', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
     { id: 'milonga', nombre: 'La Milonguera', rareza: 'Raro', precio: 8, fam: { jugada: 'terna', t: 'x', v: 3 }, logro: 'jug:terna:30' },
     { id: 'cuarteto', nombre: 'El Cuartetero', rareza: 'Raro', precio: 8, fam: { jugada: 'cuaterna', t: 'x', v: 3 }, logro: 'jug:cuaterna:20' },
-    { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 2 }, logro: 'jug:escoba:10' },
+    { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 3 }, logro: 'jug:escoba:10' },
   ];
   // Cómo se desbloquea cada Mono o Maldición bloqueado (la interfaz lleva la cuenta).
   const LOGROS = {
