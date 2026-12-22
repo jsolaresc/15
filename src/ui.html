@@ -126,7 +126,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mazo-grande .dorso{position:absolute;inset:0;border-radius:inherit}
 .mazo-grande .dorso.oculto{background:#0b261b;box-shadow:inset 0 0 0 3px #ffffff1c}
 .mazo-grande .candado{position:absolute;inset:0;display:grid;place-items:center;background:#000a;border-radius:inherit;color:var(--papel)}
-.mazo-grande .candado svg{width:40%;height:auto;stroke-width:1.6}
+.mazo-grande .candado svg{width:40%;height:auto;opacity:.55}
 .mazo-ef{font:800 26px/1.1 var(--num);color:var(--papel);min-height:30px;text-align:center;padding:0 8px}
 .mazo-ef.bloq{color:var(--apagado)}
 .mazo-ef span{white-space:nowrap;display:inline-block}
@@ -243,8 +243,10 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mini.vacio{background:none;box-shadow:inset 0 0 0 2px #ffffff26;border-radius:9%/6.2%}
 .mini.conarte{background:center/100% 100% no-repeat}
 .mini.conarte>*{display:none}
-.mini.bloq{background:#0b261b;box-shadow:inset 0 0 0 2px #ffffff1c;color:#ffffff6b}
-.mini.bloq .ini{font-family:var(--num)}.mini.bloq .ini svg{width:40%;height:auto;fill:none;stroke:currentColor;stroke-width:2}
+.mini.bloq{background:#0b261b;box-shadow:inset 0 0 0 2px #ffffff1c;color:#fff}
+/* La transparencia va en todo el ícono (no en cada trazo), así no se ve más fuerte donde se pisan. */
+.mini.bloq .ini{opacity:.42}
+.mini.bloq .ini{font-family:var(--num)}.mini.bloq .ini svg{width:40%;height:auto}
 .r-comun{background:#8aa596}.r-poco{background:#4f86c6}.r-raro{background:#9b55b8}.r-legendario{background:linear-gradient(90deg,#b07a18,#f6dc8a 45%,#c08a1e)}
 .mini.mono.leg{box-shadow:0 0 0 1.5px var(--dorado1),0 0 12px #f1cf7f70}
 
@@ -813,6 +815,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 const $ = id => document.getElementById(id);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+// Candado de lo bloqueado: relleno, del mismo peso que el "?" de las cartas sin conseguir, con una cerradura que se lee aun en cartas chicas.
+const CANDADO = '<svg class="cand-r" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 10.6V8a3.7 3.7 0 0 1 7.4 0v2.6" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M7.5 10.3h9a2.5 2.5 0 0 1 2.5 2.5v6.2a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19v-6.2a2.5 2.5 0 0 1 2.5-2.5ZM12 12.6a2.15 2.15 0 0 0-1 4.05v2.15h2v-2.15a2.15 2.15 0 0 0-1-4.05Z"/></svg>';
 const ico = (id, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const num = n => Math.round(n).toLocaleString(I18N.locale);
 // Números de Datos que pueden crecer sin tope (no hay máximo de puntos por mano): enteros hasta 9.999.999,
@@ -1048,7 +1052,7 @@ function mini(tipo, x, { tip = '', label = '', tag = 'button', extra = '', canda
   const t = tip ? ` data-tip="${tip}" aria-expanded="false"` : '';
   const l = label ? ` aria-label="${esc(label)}"` : '';
   if (tipo === 'vacio') return `<span class="mini vacio" aria-hidden="true"></span>`;
-  if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">${candado ? ico('candado') : '?'}</span></${tag}>`;
+  if (tipo === 'bloq') return `<${tag} class="mini bloq"${t}${l} ${extra}><span class="ini">${candado ? CANDADO : '?'}</span></${tag}>`;
   // Estilo Clásico: dibujo con lo que hace; Sencillo: los íconos de línea.
   const clasico = aj.cartas === 'simples' || !['mono', 'mal', 'cons', 'obj', 'prom'].includes(tipo) ? '' : IconosClasicos.dibujar(tipo, x);
   if (tipo === 'mono') { const a = arte('mono-' + slug(x.nombre)); return `<${tag} class="mini mono ${a ? 'conarte' : ''} ${x.rareza === 'Legendario' ? 'leg' : ''}"${t}${l} data-mono="${x.id}"${fondo(a)} ${extra}>${a ? '' : dibujoDe('mono', x.id, ICO_MONO[x.id])}${clasico ? '' : `<span class="banda r-${RAREZA[x.rareza]}"></span>`}${a || (USAR_DIBUJOS && DIB[x.id]) ? '' : clasico ? clasico : x.id === 'seissiete' ? '<span class="fam" aria-hidden="true"><span class="n" style="font-size:46cqw">67</span></span>' : x.fam ? glifoFam(x.fam) : ICO_MONO[x.id] ? ico(ICO_MONO[x.id], 'glifo') : `<span class="ini">${esc(inicial(x.nombre))}</span>`}</${tag}>`; }
@@ -1461,7 +1465,7 @@ let run = null, sel = new Set(), ofertas = [], tiradas = 0, ocupado = false, rap
 
 function pintarMazos() {
   const libres = desbloqueados(), m = Core.MAZOS[mazoVista], ok = libres.includes(m.id), a = arte('mazo-' + m.id);
-  $('carrusel').innerHTML = `<div class="mazo-grande">${ok ? `<span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>` : '<span class="dorso oculto"></span>'}${ok ? '' : `<span class="candado">${ico('candado')}</span>`}</div>
+  $('carrusel').innerHTML = `<div class="mazo-grande">${ok ? `<span class="dorso ${a ? 'img' : ''}" style="--dorso:${m.color};--dorso-img:url('${a || ''}')"></span>` : '<span class="dorso oculto"></span>'}${ok ? '' : `<span class="candado">${CANDADO}</span>`}</div>
     <div class="mazo-ef ${ok ? '' : 'bloq'}"><span>${ok ? esc(m.titulo) : '???'}</span></div>
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
@@ -2510,7 +2514,7 @@ function pintarColeccion() {
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   if (pestana === 'logros') { vit.innerHTML = Logros.html(); ajustarRenglon(vit.querySelector('.aviso-logros')); const vp = $('verPlay'); if (vp) vp.onclick = () => { Sonido.fx.tocar(); Logros.verEnPlay(); }; Logros.vistos(); $$('#pestanas [data-p=logros] .nuevo-dot').forEach(d => d.remove()); return; }
   let items = '';
-  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado' })).join(''); }
+  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado', candado: true })).join(''); }
   // Monos de común a legendario (dentro de cada rareza, el orden de siempre).
   const ORDEN_R = ['Común', 'Poco común', 'Raro', 'Legendario'];
   if (pestana === 'monos') items = [...Core.MONOS].sort((a, b) => ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza)).map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
