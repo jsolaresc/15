@@ -1,7 +1,7 @@
 /* ---------- Actualizar el juego (solo en la app de Android instalada desde Google Play) ----------
    Pedido de Joaquín (22 dic): media pantalla de Google en la portada y nada dentro de la partida.
    - Si acepta, una hoja nuestra muestra el avance; al terminar se instala y el juego se vuelve a abrir solo.
-   - "Jugar igual" cierra la hoja: la descarga sigue y se instala la próxima vez que esté en la portada.
+   - La cruz cierra la hoja: la descarga sigue y se instala la próxima vez que esté en la portada.
    - Si cierra el cuadro de Google, no se le vuelve a ofrecer por 3 días.
    Lo nativo está en Actualizar.java. En la web no hace nada. */
 const Actualizar = (() => {
@@ -13,10 +13,10 @@ const Actualizar = (() => {
   const enPortada = () => pantalla === 'inicio' && $('hoja').classList.contains('hide');
   let ocupado = false, fallo = false, abierta = false;
 
-  function mostrar(titulo, conBoton) {
+  function mostrar(titulo, conCruz) {
     abierta = true;
-    hoja(`<h2 class="baja-t">${titulo}</h2><div class="baja" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avance"><i><u id="bajaU"></u></i><b id="bajaN"></b></div>${conBoton ? '<div class="botones"><button class="btn" id="bajaJugar">Jugar igual</button></div>' : ''}`, titulo);
-    if (conBoton) $('bajaJugar').onclick = () => { Sonido.fx.tocar(); cerrar(); };
+    hoja(`${conCruz ? '<button class="ico baja-x" id="bajaX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' : ''}<h2 class="baja-t">${titulo}</h2><div class="baja" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Avance"><i><u id="bajaU"></u></i><b id="bajaN"></b></div>`, titulo);
+    if (conCruz) $('bajaX').onclick = () => { Sonido.fx.tocar(); cerrar(); };
   }
   function pintar(parte) {
     const n = Math.floor(Math.min(1, parte) * 100);
@@ -27,12 +27,12 @@ const Actualizar = (() => {
   function error() { fallo = true; cerrar(); toast('<span>No se pudo actualizar</span>'); }
 
   async function instalar() {
-    mostrar('Instalando la nueva versión', false); pintar(1);
+    mostrar('Instalando', false); pintar(1);
     await pausa(GUARDADO); // el navegador interno tarda un poco en escribir la partida guardada
     await Play('instalar');
   }
   async function bajar() {
-    mostrar('Descargando la nueva versión', true); pintar(0);
+    mostrar('Descargando', true); pintar(0);
     while (abierta) {
       const a = await Play('avance');
       if (!abierta) return;
