@@ -527,6 +527,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .eliminar.usada .et{opacity:.45}
 .eliminar.usada .mini{filter:saturate(.6)}
 #tienda .pie .btn{min-width:0;flex:1;max-width:240px}
+/* Barajar: ícono, texto y precio entran siempre en el botón (celulares angostos, cinco idiomas, precio de dos cifras). */
+#tienda .pie #renovar,#tienda .pie #seguir{flex:1 1 0}
+#renovar{flex-direction:column;gap:3px;padding:4px 8px;letter-spacing:0}#renovar>svg.i{display:none}#renovar .bt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1}#renovar .cuesta{display:inline-flex;align-items:center;white-space:nowrap;font:700 15px/1 var(--cond);opacity:.9}#renovar .moneda{margin-right:3px}
 #tienda .pie{align-items:center}#tienda .pie .baraja-b{flex:none;width:40px;height:54px;margin-right:6px}
 @media (orientation:landscape) and (max-width:0px) and (max-height:600px){
   .papel{width:min(560px,100%);padding:14px 18px;gap:8px}
@@ -2367,7 +2370,7 @@ function pintarTienda() {
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
   $('ofertas').style.setProperty('--th', `${120 + 80 * $('tuyos').children.length}px`);
-  $('renovar').innerHTML = `${ico('descartar')}Barajar <span class="precio" style="white-space:nowrap">${plata(costo)}</span>`;
+  $('renovar').innerHTML = `${ico('descartar')}<span class="bt">Barajar</span><span class="cuesta">${plata(costo)}</span>`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
 }
