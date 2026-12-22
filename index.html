@@ -888,7 +888,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     { id: 'murga', nombre: 'El Murguero', rareza: 'Poco común', precio: 6, fam: { jugada: 'cuaterna', t: 'm', v: 10 }, logro: 'jug:cuaterna:15' },
     { id: 'milonga', nombre: 'La Milonguera', rareza: 'Raro', precio: 8, fam: { jugada: 'terna', t: 'x', v: 3 }, logro: 'jug:terna:30' },
     { id: 'cuarteto', nombre: 'El Cuartetero', rareza: 'Raro', precio: 8, fam: { jugada: 'cuaterna', t: 'x', v: 3 }, logro: 'jug:cuaterna:20' },
-    { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 2 }, logro: 'jug:escoba:10' },
+    { id: 'mayordomo', nombre: 'El Mayordomo', rareza: 'Raro', precio: 8, fam: { jugada: 'escoba', t: 'x', v: 3 }, logro: 'jug:escoba:10' },
   ];
   // Cómo se desbloquea cada Mono o Maldición bloqueado (la interfaz lleva la cuenta).
   const LOGROS = {
@@ -4000,7 +4000,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:09' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:11' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
