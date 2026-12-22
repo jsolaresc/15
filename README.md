@@ -11,7 +11,7 @@ Quinze es un roguelike de cartas con baraja española de 40 cartas, inspirado en
 - La Colección y la Configuración se guardan en el navegador. `#todos` al final de la dirección desbloquea todos los mazos.
 - Si algo se ve mal o no anda, anotá qué dispositivo y navegador usabas, en qué nivel y ronda estabas, y qué hiciste justo antes.
 - Tocá la pantalla durante la cuenta de una captura para adelantarla.
-- Dificultades: cada mazo tiene 5 (estrellas debajo del mazo). Se abre la siguiente ganando la anterior con ese mazo; con `?prueba` están todas abiertas. Al perder se puede Continuar (2 veces en ⭐, 1 en ⭐⭐, ninguna desde ⭐⭐⭐) y esa partida ya no cuenta para logros, Colección, desbloqueos ni récords.
+- Dificultades: cada mazo tiene 5 (estrellas, en un modal al tocar Jugar). Se abre la siguiente ganando la anterior con ese mazo; con `?prueba` están todas abiertas. Al perder se puede Continuar sin límite y esa partida ya no cuenta para logros, Colección, desbloqueos ni récords.
 
 ## Análisis de juego
 
@@ -38,6 +38,6 @@ Después de cambiar algo en `src/`, corré `python3 build.py` para regenerar `in
 
 ## App de Android (Capacitor)
 - Paquete: `com.ronavideogames.quinze` (desarrollador Rona Videogames) (capacitor.config.json y android/app/build.gradle). No se puede cambiar después de la primera subida a Google Play.
-- Cada push a main corre `.github/workflows/android.yml`: deja un APK de prueba y, si están los secretos de firma, el AAB para Google Play (pestaña Actions).
+- `.github/workflows/android.yml` corre solo a mano (Actions > Android > Run workflow), así los cambios se prueban primero en la web: deja un APK de prueba y, si están los secretos de firma, el AAB para Google Play (pestaña Actions).
 - Anuncios: `src/anuncios.js` (AdMob, solo en la app). Los IDs de los bloques van en `BLOQUES`; vacíos = anuncios de prueba de Google.
 - A mano: `npm ci && npm run android:sync` y abrir `android/` en Android Studio. Pantalla de inicio: `assets/` (`npx @capacitor/assets generate --android`). Ícono: `python3 herramientas/icono_android.py` (correrlo después de assets, que lo pisa).

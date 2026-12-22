@@ -171,13 +171,13 @@
   ];
 
   // Dificultades por mazo (⭐ a ⭐⭐⭐⭐⭐). Cada una suma su regla a las anteriores y se abre ganando la anterior con ese mazo.
-  // continuar: cuántas veces se puede volver al inicio de la ronda perdida (la partida deja de contar para logros y desbloqueos).
+  // Continuar (volver al inicio de la ronda perdida) no tiene límite en ninguna: la partida deja de contar para logros y desbloqueos.
   const DIFICULTADES = [
-    { n: 1, regla: 'Normal', continuar: 2 },
-    { n: 2, regla: 'Monos invendibles', continuar: 1 },
-    { n: 3, regla: 'Cobrás la mitad de monedas', continuar: 0 },
-    { n: 4, regla: 'Objetivos +25%', continuar: 0 },
-    { n: 5, regla: 'Cada Jefe trae dos Maldiciones', continuar: 0 },
+    { n: 1, regla: 'Normal' },
+    { n: 2, regla: 'Monos invendibles' },
+    { n: 3, regla: 'Cobrás la mitad de monedas' },
+    { n: 4, regla: 'Objetivos +25%' },
+    { n: 5, regla: 'Cada Jefe trae dos Maldiciones' },
   ];
   // Parejas de Maldiciones que un mismo Jefe no trae juntas (rondas casi imposibles).
   const PAREJAS_PROHIBIDAS = [['inflacion', 'malojo'], ['suegra', 'malojo'], ['suegra', 'inflacion']];
