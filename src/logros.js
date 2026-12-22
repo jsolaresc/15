@@ -187,7 +187,8 @@ const Logros = (() => {
     return d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', ...anio }).replace(/ de /g, ' ').replace(/\./g, '');
   }
   // Debajo de la descripción de los conseguidos (donde los demás llevan la barra): fecha, con un punto si todavía no se había visto.
-  const cuando = (l, nuevo) => nuevo || fechas[l.id] ? `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</div>` : '';
+  // Los de antes de guardar la fecha dicen "Conseguido", así todos tienen la misma altura.
+  const cuando = (l, nuevo) => `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : 'Conseguido'}</div>`;
 
   // Pestaña de Colección.
   function html() {
