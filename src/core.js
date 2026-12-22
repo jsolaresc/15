@@ -12,13 +12,20 @@
   };
   const BONO_PALO = { fichas: 10, mult: 1 };
   const BONO_FIGURA = 10; // fichas extra por cada sota, caballo o rey jugado
-  // Mazo negro: la tabla al revés, menos cartas paga más.
+  // Mazo negro: la tabla al revés, menos cartas paga más (y las fichas de cada carta también: ver fichasCarta).
   const INVERTIDAS = {
     pareja:   { fichas: 35, mult: 4, upF: 20, upM: 2 },
     terna:    { fichas: 25, mult: 3, upF: 15, upM: 1 },
     cuaterna: { fichas: 15, mult: 2, upF: 10, upM: 1 },
     escoba:   { fichas: 10, mult: 1, upF: 10, upM: 1 },
   };
+  // Fichas que da una carta al jugarla: su número, más el bono de las figuras.
+  // Mazo negro: se da vuelta la escala entera (el 1 da lo que daría el 10 y el 10 lo que daría el 1); el número para sumar 15 no cambia.
+  // Las cartas que son figura por una mejora ("Impares/Pares = figuras") suman el bono igual, una sola vez.
+  function fichasCarta(run, c) {
+    const v = run && run.invertido ? 11 - c.valor : c.valor;
+    return v + (v >= 8 || (c.valor < 8 && esFigura(run, c)) ? BONO_FIGURA : 0);
+  }
   // Base de una jugada en esta partida, con sus rangos (run.niveles).
   function base(run, tipo) {
     const J = JUGADAS[tipo], B = run && run.invertido ? INVERTIDAS[tipo] : J, lvl = run ? run.niveles[tipo] - 1 : 0;
@@ -164,7 +171,7 @@
     { id: 'rojo', nombre: 'Mazo rojo', titulo: 'Clásico', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
     { id: 'azul', nombre: 'Mazo azul', titulo: '+1 Descarte −1 Mano', desc: '+1 Descarte y −1 Mano por ronda', color: '#1f4f8f', descartes: 1, capturas: -1 },
     { id: 'verde', nombre: 'Mazo verde', titulo: '−1 Carta +1 Descarte', desc: '−1 carta en la mano y +1 Descarte por ronda', color: '#2f6b35', mano: -1, descartes: 1 },
-    { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Jugadas al revés: cuantas menos cartas, más puntos', color: '#1b1b1b', invertido: true },
+    { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Todo al revés: menos cartas y más bajas dan más puntos', color: '#1b1b1b', invertido: true },
     { id: 'amarillo', nombre: 'Mazo amarillo', titulo: 'Menos monedas', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
     { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, 2 Descartes', color: '#0f3d24', dificil: true,
       cartas: 15, mano: -2, descartes: -1, factor: 0.8 },
@@ -365,7 +372,7 @@
     const cura = maldito(run, 'cura'), avaro = maldito(run, 'avaro');
     for (const c of cartas) {
       const nula = cura && c.palo === 'oros';
-      suma('carta', { id: c.id, f: nula ? 0 : c.valor + (esFigura(run, c) ? BONO_FIGURA : 0) + ((run.paloFichas || {})[c.palo] || 0), ...(nula ? { mal: 'cura' } : {}) });
+      suma('carta', { id: c.id, f: nula ? 0 : fichasCarta(run, c) + ((run.paloFichas || {})[c.palo] || 0), ...(nula ? { mal: 'cura' } : {}) });
       if (c.mejora === 'bordada') suma('carta', { id: c.id, f: 30, txt: 'Bordada' });
       if (c.mejora === 'marcada') suma('carta', avaro ? { id: c.id, mal: 'avaro' } : { id: c.id, m: 4, txt: 'Marcada' });
     }
@@ -826,6 +833,6 @@
     return run;
   }
 
-  const api = { malInfo, baseMal, mojados, DIFICULTADES, jefesDePlaza, permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
+  const api = { malInfo, baseMal, mojados, DIFICULTADES, jefesDePlaza, permanentes, esXMult, aTiempo, mesaPrevia, LOGROS, efectos, activo, veces, moverMono, monedasDeCartas, lugaresCons, venderConsumible, precioVentaCons, esFigura, CONSUMIBLES, LUGARES_CONSUMIBLE, usarConsumible, trabaConsumible, marcarDestacado, entrarTienda, limpiar, PRECIO_LIMPIEZA, sumas, sumaVista, MEJORAS, BONO_FIGURA, serializar, restaurar, base, fichasCarta, jugarCiega, vender, precioVenta, meta, MAZOS, promesa, cumplirPromesa, PALOS, FIGURA, JUGADAS, BONO_PALO, BASES, NOMBRE_RONDA, MONOS, MALDICIONES, MAX_DESCARTE, nuevaPartida, empezarRonda, objetivo, puntuar, capturar, descartar, opciones, errorCaptura, cobrar, avanzar, tienda, comprar, caciqueDePlaza, recuento, nombreCarta, tiene, maldito, suma };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
