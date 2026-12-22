@@ -1380,6 +1380,7 @@ function contenidoTip(k, el) {
     }
     case 'col': {
       const [t2, id] = arg.split('.');
+      if (t2 === 'mazot') { const m = Core.MAZOS.find(x => x.id === id); return `<p>${esc(T(m.titulo))}</p>`; } // Datos: solo el título
       if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? `<p>${realzar(esc(T(m.desc)))}</p>` : cab('???', '', ''); } // mazos: un solo texto, su efecto
       if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) || PRUEBA || (stats.monos || {})[id] ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
@@ -2548,7 +2549,7 @@ function datosHTML() {
   const prom = stats.manos ? Math.round((stats.puntos || 0) / stats.manos) : 0;
   const fila = (l, v, extra = '') => `<div class="dato">${extra}<span>${l}</span><b>${v}</b></div>`;
   const gp = stats.ganadasPor || {}, lib = desbloqueados();
-  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tip: 'col:mazo.' + x.id, label: x.desc })}<span></span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
+  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tip: 'col:mazot.' + x.id, label: x.desc })}<span></span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
   return `<div class="datos">
     <h3>Partidas</h3>
     ${fila('Partidas jugadas', num(stats.partidas))}
@@ -2575,7 +2576,7 @@ function datosHTML() {
     ${fila('Mono favorito', m ? `${mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) })}<small>×${mono[1]}</small>` : '—')}
     ${fila('Maldiciones limpiadas', num(stats.limpiadas || 0))}
     <h3>Mazos</h3>
-    ${fila('Mazo más usado', mz ? `${mini('mazo', mz, { tip: 'col:mazo.' + mz.id, label: mz.desc })}<small>×${mazo[1]}</small>` : '—')}
+    ${fila('Mazo más usado', mz ? `${mini('mazo', mz, { tip: 'col:mazot.' + mz.id, label: mz.desc })}<small>×${mazo[1]}</small>` : '—')}
     ${porMazo}
   </div>`;
 }
