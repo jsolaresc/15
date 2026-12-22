@@ -14,7 +14,8 @@ const Logros = (() => {
   const cartas = n => `<svg viewBox="0 0 100 100">${IconosClasicos.abanico(Array.from({ length: n }, () => ({ dorso: true })), { cy: 52, s: { 2: 1.15, 3: 1.05, 4: .95, 5: .88, 7: .87 }[n], abre: n > 5 ? 9.5 : undefined })}</svg>`;
   const ESTRELLAS = { 3: [[50, 32, 2.1], [28, 66, 2.1], [72, 66, 2.1]], 5: [[50, 24, 1.65], [22, 45, 1.65], [78, 45, 1.65], [32, 77, 1.65], [68, 77, 1.65]] };
   const estrellasD = n => `<svg viewBox="0 0 100 100">${ESTRELLAS[n].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k}) translate(-12 -11.5)" d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z" fill="#ffc83d" stroke="#4a2513" stroke-width="1.5" stroke-linejoin="round"/>`).join('')}</svg>`;
-  // Cifras con relieve para los puntos: cada una más espectacular que la anterior (1: cobre liso, 2: oro con rayos, 3: arco dorado sobre un estallido).
+  // Cifras con relieve para los puntos: cada una más espectacular que la anterior
+  // (1: cobre liso, 2: oro con rayos, 3: arco dorado sobre un estallido, 4: oro sobre una galaxia, 5: diamante sobre un arcoíris).
   // Son funciones porque el separador de miles cambia con el idioma y cada copia necesita sus propios ids de degradé.
   let copias = 0;
   const rayos = (n, color, r = 75) => Array.from({ length: n }, (_, i) => { const p = a => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`, a = 2 * Math.PI * i / n; return `<path d="M50 50L${p(a)}L${p(a + Math.PI / n)}z" fill="${color}"/>`; }).join('');
@@ -26,6 +27,12 @@ const Logros = (() => {
     3: { letra: 21.5, alto: 2.15, fondo: 8, cara: ['#fffef0', '#ffe373', '#f6a81c', '#fff0a0'], canto: '#8a3d08', borde: '#2c0f08', y: 69, giro: -5, arco: 1,
       atras: id => `<radialGradient id="${id}f"><stop stop-color="#ffb03a"/><stop offset=".55" stop-color="#d8351f"/><stop offset="1" stop-color="#7d1010"/></radialGradient><radialGradient id="${id}h"><stop stop-color="#fff6c0"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient><rect width="100" height="100" fill="url(#${id}f)"/>${rayos(16, '#ffd24a8c')}<circle cx="50" cy="50" r="40" fill="url(#${id}h)"/>`,
       adelante: () => destello(27, 19, 8) + destello(52, 13, 10) + destello(80, 22, 11) + destello(24, 84, 9) + destello(50, 90, 7) + destello(77, 80, 9) },
+    4: { letra: 17.7, alto: 2.75, fondo: 8, trazo: 3.7, cara: ['#fffef0', '#ffe884', '#ffae1f', '#fff3b0'], canto: '#8c2f6b', borde: '#1c0836', y: 70, giro: -5, arco: 1,
+      atras: id => `<radialGradient id="${id}f"><stop stop-color="#e05cff"/><stop offset=".5" stop-color="#6a1fd0"/><stop offset="1" stop-color="#160a4a"/></radialGradient><radialGradient id="${id}h"><stop stop-color="#ffe9ff"/><stop offset=".45" stop-color="#ff8af0" stop-opacity=".75"/><stop offset="1" stop-color="#c04cff" stop-opacity="0"/></radialGradient><rect width="100" height="100" fill="url(#${id}f)"/>${rayos(20, '#ff9df05c')}<g fill="none" stroke-linecap="round" transform="rotate(-24 50 50)"><ellipse cx="50" cy="50" rx="47" ry="17" stroke="#7de8ff" stroke-width="2.4" opacity=".75"/><ellipse cx="50" cy="50" rx="40" ry="28" stroke="#ffd1fb" stroke-width="1.4" opacity=".6"/></g><circle cx="50" cy="50" r="38" fill="url(#${id}h)"/>`,
+      adelante: () => destello(30, 16, 9) + destello(52, 9, 8) + destello(75, 18, 12) + destello(22, 82, 11) + destello(49, 91, 8) + destello(76, 83, 10) },
+    5: { letra: 15.3, alto: 3.25, fondo: 8, trazo: 3, cara: ['#ffffff', '#c9f6ff', '#6fcdf5', '#f2fdff'], canto: '#2b5fb8', borde: '#0a1440', y: 71, giro: -5, arco: 1,
+      atras: id => `<radialGradient id="${id}h"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><rect width="100" height="100" fill="#fff"/>${['#ff3d5a', '#ff8a1f', '#ffd21f', '#3ecf5a', '#22b8f0', '#4a5cf0', '#b04af0', '#ff4ab8'].map((c, i) => `<g transform="rotate(${i * 45} 50 50)"><path d="M50 50L125 50L103.1 103.1z" fill="${c}"/></g>`).join('')}${rayos(24, '#ffffff5c')}<circle cx="50" cy="50" r="43" fill="url(#${id}h)"/>`,
+      adelante: () => destello(28, 15, 10) + destello(51, 8, 9) + destello(75, 14, 12) + destello(22, 85, 11) + destello(48, 92, 9) + destello(76, 86, 12) },
   };
   const cifra = (n, k) => () => {
     const c = CIFRAS[k], id = 'cf' + ++copias, letras = [...n.toLocaleString(I18N.locale, { useGrouping: 'always' })], ancho = l => /\d/.test(l) ? .64 : .3;
@@ -35,7 +42,7 @@ const Logros = (() => {
     const pasos = Math.ceil(c.fondo / .8);
     return `<svg viewBox="0 0 100 100"><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.cara.map((col, i) => `<stop offset="${[.2, .5, .52, .85][i]}" stop-color="${col}"/>`).join('')}</linearGradient>${c.atras ? c.atras(id) : ''}
       <g transform="translate(50 ${c.y - c.fondo / 2}) rotate(${c.giro || 0})" text-anchor="middle" font-size="${c.letra}" font-weight="900" stroke-linejoin="round" style="font-family:var(--num)">
-      ${capa(c.fondo, `fill="${c.borde}" stroke="${c.borde}" stroke-width="4.4"`)}${capa(0, `fill="${c.borde}" stroke="${c.borde}" stroke-width="4.4"`)}
+      ${capa(c.fondo, `fill="${c.borde}" stroke="${c.borde}" stroke-width="${c.trazo || 4.4}"`)}${capa(0, `fill="${c.borde}" stroke="${c.borde}" stroke-width="${c.trazo || 4.4}"`)}
       ${Array.from({ length: pasos }, (_, i) => capa((c.fondo * (1 - i / pasos)).toFixed(2), `fill="${c.canto}" stroke="${c.canto}" stroke-width="1.2"`)).join('')}
       ${capa(0, `fill="url(#${id})" stroke="${c.cara[0]}" stroke-width=".7"`)}</g>${c.adelante ? c.adelante() : ''}</svg>`;
   };
@@ -46,6 +53,8 @@ const Logros = (() => {
     { id: 'puntos4', nombre: 'Cuatro cifras', desc: 'Hacé 1.000 puntos en una sola mano', dib: cifra(1000, 1), pts: 10, meta: 1000, val: () => stats.mejorMano },
     { id: 'puntos5', nombre: 'Cinco cifras', desc: 'Hacé 10.000 puntos en una sola mano', dib: cifra(10000, 2), pts: 25, meta: 10000, val: () => stats.mejorMano },
     { id: 'puntos6', nombre: 'Seis cifras', desc: 'Hacé 100.000 puntos en una sola mano', dib: cifra(100000, 3), pts: 75, meta: 100000, val: () => stats.mejorMano },
+    { id: 'puntos7', nombre: 'Siete cifras', desc: 'Hacé 1.000.000 puntos en una sola mano', dib: cifra(1000000, 4), pts: 75, meta: 1000000, val: () => stats.mejorMano },
+    { id: 'puntos8', nombre: 'Ocho cifras', desc: 'Hacé 10.000.000 puntos en una sola mano', dib: cifra(10000000, 5), pts: 75, meta: 10000000, val: () => stats.mejorMano },
     // Manos jugadas
     { id: 'manos500', nombre: 'Mano limpia', desc: 'Jugá 500 manos', fig: 'logro-manolimpia', llena: true, pts: 15, meta: 500, pasos: true, val: () => stats.manos },
     { id: 'manos5000', nombre: 'Mano pesada', desc: 'Jugá 5.000 manos', fig: 'logro-manopesada', llena: true, pts: 75, meta: 5000, pasos: true, val: () => stats.manos },
@@ -191,6 +200,9 @@ const Logros = (() => {
   // "Conseguido" solo aparece en ?prueba, donde están todos desbloqueados sin haberlos ganado.
   const cuando = (l, nuevo) => `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : 'Conseguido'}</div>`;
 
+  // Avance junto a la barra: desde un millón, abreviado y sin redondear para arriba (9,9 M / 10 M), para que quede lugar para la barra.
+  const corto = n => numG(n < 1e6 ? n : Math.floor(n / 1e5) * 1e5, 1e6);
+
   // Pestaña de Colección.
   function html() {
     const recientes = new Set(nuevosL);
@@ -198,7 +210,7 @@ const Logros = (() => {
       const ok = tiene(l), v = lleva(l);
       if (l.secreto && !ok) return `<div class="logro" aria-label="Logro secreto">${TAPADA}<div><b>???</b><span>Logro secreto</span></div></div>`;
       return `<div class="logro${ok ? ' ok' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>
-        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}${ok ? cuando(l, recientes.has(l.id)) : ''}</div>${ok ? '<svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`;
+        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small translate="no">${corto(v)} / ${corto(l.meta)}</small></div>` : ''}${ok ? cuando(l, recientes.has(l.id)) : ''}</div>${ok ? '<svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`;
     }).join('')}</div>`;
   }
   async function iniciar() {
