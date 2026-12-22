@@ -621,7 +621,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .jugs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 10px;border-bottom:1px solid #f3ead61a}
 .jugs div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;background:#00000038;font:600 13px var(--cond);color:var(--apagado)}
 .jugs b{font:800 20px/1 var(--num);color:var(--claro)}
-.datos .dato span{min-width:0;flex:1 1 38%;line-height:1.2}.datos .dato b{flex:0 1 auto;min-width:0;max-width:64%;margin-left:6px;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap;overflow:hidden}.datos .dato b small{margin-left:-4px}.datos .dato b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.datos .dato b small,.datos .dato b .mini{flex:none}
+.datos .dato span{min-width:0;flex:1 1 38%;line-height:1.2}.datos .dato b{flex:0 1 auto;min-width:0;max-width:64%;margin-left:6px;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap;overflow:visible}.datos .dato b small{margin-left:-4px}.datos .dato b small,.datos .dato b .mini{flex:none}
 .dato{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f3ead61a;font:600 16px var(--ui);color:var(--apagado)}
 .dato span{flex:1}.dato b{font:800 20px/1 var(--num);color:var(--claro)}.dato b small{font:700 14px var(--cond);color:var(--dorado1);margin-left:4px}
 .datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
@@ -4000,7 +4000,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:11' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:13' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
