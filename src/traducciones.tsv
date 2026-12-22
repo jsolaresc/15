@@ -152,9 +152,9 @@ Mejora	Upgrade	Amélioration	Potenziamento	Melhoria
 Ya usado	Already used	Déjà utilisé	Già usato	Já usado	
 Eliminar	Remove	Retirer	Elimina	Remover	
 Eliminar Maldiciones	Remove Curses	Retirer des Malédictions	Elimina Maledizioni	Remover Maldições	
-Barajar	Reroll	Relancer	Rimescola	Renovar	
-Barajar {}	Reroll {0}	Relancer {0}	Rimescola {0}	Renovar {0}	
-Barajar: ofertas nuevas por {} monedas	Reroll: new offers for {0} coins	Relancer : nouvelles offres pour {0} pièces	Rimescola: nuove offerte per {0} monete	Renovar: novas ofertas por {0} moedas	
+Barajar	Reroll	Relancer	Mischia	Renovar	
+Barajar {}	Reroll {0}	Relancer {0}	Mischia {0}	Renovar {0}	
+Barajar: ofertas nuevas por {} monedas	Reroll: new offers for {0} coins	Relancer : nouvelles offres pour {0} pièces	Mischia: nuove offerte per {0} monete	Renovar: novas ofertas por {0} moedas	
 Vender · {}	Sell · {0}	Vendre · {0}	Vendi · {0}	Vender · {0}	
 Vender ·	Sell ·	Vendre ·	Vendi ·	Vender ·	
 Vender {}	Sell {0}	Vendre {0}	Vendi {0}	Vender {0}	
@@ -237,7 +237,7 @@ Llegá al objetivo antes de quedarte sin Manos.	Reach the target before you run 
 Llegá al objetivo antes de quedarte sin Manos	Reach the target before you run out of Hands	Atteins l'objectif avant d'être à court de Mains	Raggiungi l'obiettivo prima di finire le Mani	Chegue à meta antes de ficar sem Mãos	Llega al objetivo antes de quedarte sin Manos
 En la tienda podés comprar Monos y mejoras o eliminar Maldiciones.	In the shop you can buy Monos and upgrades or remove Curses.	Dans la boutique, tu peux acheter des Monos et des améliorations ou retirer des Malédictions.	Nel negozio puoi comprare Monos e potenziamenti o eliminare Maledizioni.	Na loja você pode comprar Monos e melhorias ou remover Maldições.	En la tienda puedes comprar Monos y mejoras o eliminar Maldiciones.
 Tus Monos y consumibles. Las Maldiciones se eliminan acá.	Your Monos and consumables. Curses are removed here.	Tes Monos et consommables. Les Malédictions se retirent ici.	I tuoi Monos e consumabili. Le Maledizioni si eliminano qui.	Seus Monos e consumíveis. As Maldições são removidas aqui.	Tus Monos y consumibles. Las Maldiciones se eliminan aquí.
-Barajar cambia las ofertas. Continuar sigue a la próxima ronda.	Reroll changes the offers. Continue goes to the next round.	Relancer change les offres. Continuer passe à la manche suivante.	Rimescola cambia le offerte. Continua passa al round successivo.	Renovar troca as ofertas. Continuar vai para a próxima rodada.	
+Barajar cambia las ofertas. Continuar sigue a la próxima ronda.	Reroll changes the offers. Continue goes to the next round.	Relancer change les offres. Continuer passe à la manche suivante.	Mischia cambia le offerte. Continua passa al round successivo.	Renovar troca as ofertas. Continuar vai para a próxima rodada.	
 Maldición: dura hasta que la elimines en la tienda.	Curse: it lasts until you remove it in the shop.	Malédiction : elle dure jusqu'à ce que tu la retires à la boutique.	Maledizione: dura finché non la elimini nel negozio.	Maldição: dura até você removê-la na loja.	
 Consumible: tocalo y Usar. Algunos piden elegir una carta.	Consumable: tap it and Use. Some ask you to pick a card.	Consommable : touche-le puis Utiliser. Certains demandent de choisir une carte.	Consumabile: toccalo e Usa. Alcuni chiedono di scegliere una carta.	Consumível: toque nele e em Usar. Alguns pedem para escolher uma carta.	Consumible: tócalo y Usar. Algunos piden elegir una carta.
 Carta mejorada: tocá la pestaña para ver su bono.	Upgraded card: tap the tab to see its bonus.	Carte améliorée : touche l'onglet pour voir son bonus.	Carta potenziata: tocca la linguetta per vedere il bonus.	Carta melhorada: toque na aba para ver o bônus.	Carta mejorada: toca la pestaña para ver su bono.
