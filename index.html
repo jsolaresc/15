@@ -669,10 +669,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .logro span{font:600 15px/1.2 var(--ui)}
 .logro:not(.ok) .medalla{filter:grayscale(1) brightness(.62)}
 .logro.ok{background:#f3ead61f}
-.logro .hito{flex:none;justify-items:center;min-width:44px}
-.logro .hito small{display:flex;align-items:center;gap:6px;font:600 14px/1.1 var(--cond);color:var(--apagado);text-align:center;white-space:nowrap}
-.logro .hito .nuevo-dot{flex:none;width:8px;height:8px;margin:0}
-.logro .tilde{width:24px;height:24px;color:var(--ocre);stroke-width:3}
+.logro .cuando{display:flex;align-items:center;gap:8px;margin-top:3px;font:600 15px/1.2 var(--cond);color:var(--ocre)}
+.logro .cuando .nuevo-dot{width:8px;height:8px;margin:0 0 0 3px}
+.logro .tilde{flex:none;width:24px;height:24px;color:var(--ocre);stroke-width:3}
 .avance{display:flex;align-items:center;gap:8px;margin-top:3px}
 .avance>i{flex:1;height:6px;border-radius:3px;background:#0006;overflow:hidden}.avance u{display:block;height:100%;background:var(--ocre);border-radius:3px}
 .avance small{font:700 13px var(--num);white-space:nowrap}
@@ -4042,7 +4041,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:53' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:58' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4460,13 +4459,13 @@ const Logros = (() => {
   const vistos = () => { nuevosL = []; guardar('logrosNuevos', nuevosL); marcarNuevos(); };
   function borrar() { ganados = []; guardar('logros', ganados); for (const id in fechas) delete fechas[id]; guardar('logrosFechas', fechas); vistos(); }
 
-  // "22 dic", con el año debajo si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
+  // "22 dic", con el año si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
   function fecha(t) {
-    const d = new Date(t), dia = d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short' }).replace(/ de /g, ' ').replace(/\./g, '');
-    return dia + (d.getFullYear() === new Date().getFullYear() ? '' : `<br>${d.getFullYear()}`);
+    const d = new Date(t), anio = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+    return d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', ...anio }).replace(/ de /g, ' ').replace(/\./g, '');
   }
-  // A la derecha de cada logro conseguido: tilde, fecha y un punto si todavía no se había visto.
-  const hito = (l, nuevo) => `<div class="hito"><svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${nuevo || fechas[l.id] ? `<small>${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</small>` : ''}</div>`;
+  // Debajo de la descripción de los conseguidos (donde los demás llevan la barra): fecha, con un punto si todavía no se había visto.
+  const cuando = (l, nuevo) => nuevo || fechas[l.id] ? `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</div>` : '';
 
   // Pestaña de Colección.
   function html() {
@@ -4475,7 +4474,7 @@ const Logros = (() => {
       const ok = tiene(l), v = lleva(l);
       if (l.secreto && !ok) return `<div class="logro" aria-label="Logro secreto">${TAPADA}<div><b>???</b><span>Logro secreto</span></div></div>`;
       return `<div class="logro${ok ? ' ok' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>
-        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}</div>${ok ? hito(l, recientes.has(l.id)) : ''}</div>`;
+        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}${ok ? cuando(l, recientes.has(l.id)) : ''}</div>${ok ? '<svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`;
     }).join('')}</div>`;
   }
   async function iniciar() {
