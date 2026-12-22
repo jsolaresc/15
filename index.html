@@ -4055,7 +4055,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 23:36' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 23:39' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4395,6 +4395,8 @@ const Logros = (() => {
     puntos4: 'CgkIkpje4r8HEAIQIQ', // Four Figures
     puntos5: 'CgkIkpje4r8HEAIQBA', // Five Figures
     puntos6: 'CgkIkpje4r8HEAIQDA', // Six Figures
+    puntos7: 'CgkIkpje4r8HEAIQJg', // Seven Figures
+    puntos8: 'CgkIkpje4r8HEAIQJQ', // Eight Figures
     manos500: 'CgkIkpje4r8HEAIQDw', // Clean Hands
     manos5000: 'CgkIkpje4r8HEAIQCw', // Heavy Hand
     parejas500: 'CgkIkpje4r8HEAIQGg', // Going Steady
