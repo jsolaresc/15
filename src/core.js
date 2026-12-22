@@ -171,7 +171,7 @@
     { id: 'rojo', nombre: 'Mazo rojo', titulo: 'Clásico', desc: 'El mazo normal, sin ventajas ni desventajas', color: '#9e2a22' },
     { id: 'azul', nombre: 'Mazo azul', titulo: '+1 Descarte −1 Mano', desc: '+1 Descarte y −1 Mano por ronda', color: '#1f4f8f', descartes: 1, capturas: -1 },
     { id: 'verde', nombre: 'Mazo verde', titulo: '−1 Carta +1 Descarte', desc: '−1 carta en la mano y +1 Descarte por ronda', color: '#2f6b35', mano: -1, descartes: 1 },
-    { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Todo al revés: menos cartas y más bajas dan más puntos', color: '#1b1b1b', invertido: true },
+    { id: 'negro', nombre: 'Mazo negro', titulo: 'Valores invertidos', desc: 'Valores invertidos', color: '#1b1b1b', invertido: true },
     { id: 'amarillo', nombre: 'Mazo amarillo', titulo: 'Menos monedas', desc: 'Cobrás la mitad de monedas al ganar o saltar una ronda', color: '#c99a1c', mitad: true },
     { id: 'quinze', nombre: 'Mazo Quinze', titulo: 'Quinze', desc: 'Difícil: 15 cartas al azar, mano de 5, 2 Descartes', color: '#0f3d24', dificil: true,
       cartas: 15, mano: -2, descartes: -1, factor: 0.8 },
