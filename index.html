@@ -2807,7 +2807,7 @@ function contenidoTip(k, el) {
     }
     case 'col': {
       const [t2, id] = arg.split('.');
-      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.titulo, '', m.desc) : cab('???', '', ''); }
+      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? `<p>${realzar(esc(T(m.desc)))}</p>` : cab('???', '', ''); } // mazos: un solo texto, su efecto
       if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) || PRUEBA || (stats.monos || {})[id] ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
     }
@@ -4047,7 +4047,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 05:41' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 06:59' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));

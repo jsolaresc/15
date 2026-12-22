@@ -1380,7 +1380,7 @@ function contenidoTip(k, el) {
     }
     case 'col': {
       const [t2, id] = arg.split('.');
-      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.titulo, '', m.desc) : cab('???', '', ''); }
+      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? `<p>${realzar(esc(T(m.desc)))}</p>` : cab('???', '', ''); } // mazos: un solo texto, su efecto
       if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) || PRUEBA || (stats.monos || {})[id] ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
     }
