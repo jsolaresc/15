@@ -770,3 +770,6 @@ Ganá una partida con todos los mazos	Win a game with every deck	Gagne une parti
 De tal palo	Well Suited	Monochrome	Tinta unita	Tudo do mesmo naipe	
 Tené todas las cartas del mazo del mismo palo	Have every card in your deck be the same suit	Aie toutes les cartes du paquet de la même couleur	Abbi tutte le carte del mazzo dello stesso seme	Tenha todas as cartas do baralho do mesmo naipe	Ten todas las cartas del mazo del mismo palo
 Rompemaldiciones	Curse Breaker	Brise-malédictions	Spezzamaledizioni	Quebra-maldições	
+Continuar impide conseguir logros	Continuing prevents earning achievements	Continuer empêche d'obtenir des succès	Continuare impedisce di ottenere obiettivi	Continuar impede conseguir conquistas
+Continuar usados: {}	Continues used: {0}	Continuations utilisées : {0}	Continua usati: {0}	Continuações usadas: {0}
+Los logros solo están disponibles en partidas sin Continuar.	Achievements are only available in games without Continue.	Les succès ne sont disponibles que dans les parties sans Continuer.	Gli obiettivi sono disponibili solo nelle partite senza Continua.	As conquistas só estão disponíveis em partidas sem Continuar.

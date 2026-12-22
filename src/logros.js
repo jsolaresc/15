@@ -182,7 +182,7 @@ const Logros = (() => {
   // Pestaña de Colección.
   function html() {
     const recientes = new Set(nuevosL);
-    return `<div class="logros">${Play ? `<button class="btn" id="verPlay">${ico('trofeo')}Ver en Google Play</button>` : ''}${LISTA.map(l => {
+    return `<div class="logros">${Play ? `<button class="btn" id="verPlay">${ico('trofeo')}Ver en Google Play</button>` : ''}<p class="aviso-logros">Los logros solo están disponibles en partidas sin Continuar.</p>${LISTA.map(l => {
       const ok = tiene(l), v = lleva(l);
       if (l.secreto && !ok) return `<div class="logro" aria-label="Logro secreto">${TAPADA}<div><b>???</b><span>Logro secreto</span></div></div>`;
       return `<div class="logro${ok ? ' ok' : ''}${recientes.has(l.id) ? ' recien' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>

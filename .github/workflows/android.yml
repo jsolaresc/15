@@ -1,11 +1,11 @@
 # Compila la app de Android de Quinze.
 # - Siempre: APK de prueba (quinze-prueba.apk) para instalar directo en un celular.
 # - Si están los secretos de firma: AAB firmado (quinze.aab) para subir a Google Play.
+# Solo corre a mano (Actions > Android > Run workflow): los cambios se prueban primero en la web
+# y la versión de Android (1.0.N, N = número de corrida) sale únicamente cuando se pide.
 name: Android
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
