@@ -2270,7 +2270,7 @@ function finRonda() {
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
       ${quedan ? `<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button><div class="sub aviso-cont">Continuar impide conseguir logros</div>` : ''}
-      <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">Otra vez</button></div>`, 'Perdiste');
+      <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">Nueva partida</button></div>`, 'Perdiste');
     if (quedan) $('seguirR').onclick = async () => {
       const b = $('seguirR'); if (b.disabled) return; b.disabled = true;
       if (!(await Anuncios.paraContinuar())) { b.disabled = false; return; }
