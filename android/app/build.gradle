@@ -52,6 +52,8 @@ dependencies {
     implementation project(':capacitor-android')
     // Logros en Google Play Juegos
     implementation "com.google.android.gms:play-services-games-v2:22.1.0"
+    // Aviso de nueva versión y actualización dentro del juego
+    implementation "com.google.android.play:app-update:2.1.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
