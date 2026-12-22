@@ -436,6 +436,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .papel .botones{display:flex;gap:10px;width:100%}
 .papel .botones .btn{flex:1}
 .papel .botones .btn.main{flex:2}
+.papel h2.baja-t{font-size:27px}.baja{display:flex;align-items:center;gap:12px;width:100%}.baja>i{flex:1;height:10px;border-radius:5px;background:#22180f22;overflow:hidden}.baja u{display:block;height:100%;width:0;background:var(--ocre2);transition:width .4s linear}.baja b{font:700 19px var(--cond);min-width:46px;text-align:right}
 .btn.sec{background:transparent;color:inherit}
 .btn.sec:active{transform:translateY(1px)}
 .tip-prom{display:flex;gap:12px;align-items:center}
@@ -1212,6 +1213,7 @@ function ir(id, { atras = false } = {}) {
   pantalla = id;
   if (!['juego', 'tienda'].includes(id)) Sonido.musica('menu');
   if (id === 'inicio' && typeof pintarAbanico === 'function') pintarAbanico();
+  if (id === 'inicio') Actualizar.revisar();
   const al = { ayuda: pintarAyuda, ajustes: pintarAjustes, coleccion: pintarColeccion, mazos: pintarMazos }[id];
   if (al) al();
   if (typeof guiaPintar === 'function') guiaPintar();
@@ -2614,8 +2616,10 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
 /*ANALITICA*/
 /*ANUNCIOS*/
 /*LOGROS*/
+/*ACTUALIZAR*/
 marcarNuevos(); Logros.iniciar();
-Anuncios.iniciar({ enPartida: () => !!run });
+// Primero el aviso de consentimiento de los anuncios, después el de nueva versión: nunca los dos juntos.
+Anuncios.iniciar({ enPartida: () => !!run }).finally(Actualizar.revisar);
 // Diagnóstico oculto de anuncios: 7 toques seguidos al logo de la portada.
 { let n = 0, tt = 0; $('logoCaja').addEventListener('click', () => { const ahora = Date.now(); n = ahora - tt < 800 ? n + 1 : 1; tt = ahora;
   if (n < 7) return; n = 0; const d = Anuncios.diagnostico();
