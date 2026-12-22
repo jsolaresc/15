@@ -130,6 +130,7 @@ const Logros = (() => {
   const lleva = l => Math.min(l.meta, l.val() || 0);
   const cumplido = l => lleva(l) >= l.meta;
   let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []), avisoLibre = 0;
+  const fechas = cargar('logrosFechas', {}); // id -> cuándo se consiguió (los de antes de guardar la fecha no tienen)
   const tiene = l => PRUEBA || (ganados || []).includes(l.id);
   const nivel = l => l.id === 'platino' ? 'platino' : l.pts >= 75 ? 'oro' : l.pts >= 25 ? 'plata' : 'bronce';
   const medalla = l => `<span class="medalla m-${nivel(l)}${l.llena || l.dib ? ' llena' : ''}${l.vuelta ? ' vuelta' : ''}" aria-hidden="true">${(typeof l.dib === 'function' ? l.dib() : l.dib) || `<img src="${FIGURAS[l.fig]}" alt="" draggable="false">`}</span>`;
@@ -168,6 +169,7 @@ const Logros = (() => {
     if (primera || recien.length) {
       ganados.push(...recien.map(l => l.id)); guardar('logros', ganados);
       nuevosL = [...new Set([...nuevosL, ...recien.map(l => l.id)])]; guardar('logrosNuevos', nuevosL); marcarNuevos();
+      if (!primera) { recien.forEach(l => { fechas[l.id] = Date.now(); }); guardar('logrosFechas', fechas); }
       // La primera vez se reconocen todos los de antes sin llenar la pantalla de avisos (queda el punto dorado).
       if (!primera) {
         const ahora = Date.now(); avisoLibre = Math.max(avisoLibre, ahora + (espera ? espera * 1800 : $('toast').classList.contains('ver') ? 1800 : 0));
@@ -177,7 +179,15 @@ const Logros = (() => {
     mandar();
   }
   const vistos = () => { nuevosL = []; guardar('logrosNuevos', nuevosL); marcarNuevos(); };
-  function borrar() { ganados = []; guardar('logros', ganados); vistos(); }
+  function borrar() { ganados = []; guardar('logros', ganados); for (const id in fechas) delete fechas[id]; guardar('logrosFechas', fechas); vistos(); }
+
+  // "22 dic", con el año debajo si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
+  function fecha(t) {
+    const d = new Date(t), dia = d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short' }).replace(/ de /g, ' ').replace(/\./g, '');
+    return dia + (d.getFullYear() === new Date().getFullYear() ? '' : `<br>${d.getFullYear()}`);
+  }
+  // A la derecha de cada logro conseguido: tilde, fecha y un punto si todavía no se había visto.
+  const hito = (l, nuevo) => `<div class="hito"><svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${nuevo || fechas[l.id] ? `<small>${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</small>` : ''}</div>`;
 
   // Pestaña de Colección.
   function html() {
@@ -185,8 +195,8 @@ const Logros = (() => {
     return `<div class="logros">${Play ? `<button class="btn" id="verPlay">${ico('trofeo')}Ver en Google Play</button>` : ''}<p class="aviso-logros">Los logros solo están disponibles en partidas sin Continuar.</p>${LISTA.map(l => {
       const ok = tiene(l), v = lleva(l);
       if (l.secreto && !ok) return `<div class="logro" aria-label="Logro secreto">${TAPADA}<div><b>???</b><span>Logro secreto</span></div></div>`;
-      return `<div class="logro${ok ? ' ok' : ''}${recientes.has(l.id) ? ' recien' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>
-        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}</div>${ok ? '<svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`;
+      return `<div class="logro${ok ? ' ok' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>
+        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}</div>${ok ? hito(l, recientes.has(l.id)) : ''}</div>`;
     }).join('')}</div>`;
   }
   async function iniciar() {
