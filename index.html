@@ -2789,8 +2789,8 @@ function contenidoTip(k, el) {
     }
     case 'col': {
       const [t2, id] = arg.split('.');
-      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.nombre, '', m.desc) : cab('???', '', ''); }
-      if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
+      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? cab(m.titulo, '', m.desc) : cab('???', '', ''); }
+      if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) || PRUEBA || (stats.monos || {})[id] ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
     }
   }
@@ -3928,7 +3928,7 @@ function datosHTML() {
   const prom = stats.manos ? Math.round((stats.puntos || 0) / stats.manos) : 0;
   const fila = (l, v, extra = '') => `<div class="dato">${extra}<span>${l}</span><b>${v}</b></div>`;
   const gp = stats.ganadasPor || {}, lib = desbloqueados();
-  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tag: 'span', label: x.nombre })}<span></span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
+  const porMazo = Core.MAZOS.filter(x => lib.includes(x.id)).map(x => `<div class="dato">${mini('mazo', x, { tip: 'col:mazo.' + x.id, label: x.desc })}<span></span><b>${num((stats.mazos || {})[x.id] || 0)} <small>${num(gp[x.id] || 0)} ganadas</small></b></div>`).join('');
   return `<div class="datos">
     <h3>Partidas</h3>
     ${fila('Partidas jugadas', num(stats.partidas))}
@@ -3952,10 +3952,10 @@ function datosHTML() {
     <h3>Tienda</h3>
     ${fila('Monedas ganadas', stats.monedas ? plata(num(stats.monedas)) : '—')}
     ${fila('Monos comprados', `${num(comprados)} <small>${distintos} distintos</small>`)}
-    ${fila('Mono favorito', m ? `${mini('mono', m, { tag: 'span' })}<i class="nm" style="font-style:normal">${esc(m.nombre)}</i> <small>×${mono[1]}</small>` : '—')}
+    ${fila('Mono favorito', m ? `${mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) })}<small>×${mono[1]}</small>` : '—')}
     ${fila('Maldiciones limpiadas', num(stats.limpiadas || 0))}
     <h3>Mazos</h3>
-    ${fila('Mazo más usado', mz ? `${mini('mazo', mz, { tag: 'span', label: mz.nombre })}<small>×${mazo[1]}</small>` : '—')}
+    ${fila('Mazo más usado', mz ? `${mini('mazo', mz, { tip: 'col:mazo.' + mz.id, label: mz.desc })}<small>×${mazo[1]}</small>` : '—')}
     ${porMazo}
   </div>`;
 }
@@ -4000,7 +4000,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:04' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:09' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
