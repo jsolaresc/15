@@ -181,13 +181,13 @@ const Logros = (() => {
   const vistos = () => { nuevosL = []; guardar('logrosNuevos', nuevosL); marcarNuevos(); };
   function borrar() { ganados = []; guardar('logros', ganados); for (const id in fechas) delete fechas[id]; guardar('logrosFechas', fechas); vistos(); }
 
-  // "22 dic", con el año debajo si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
+  // "22 dic", con el año si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
   function fecha(t) {
-    const d = new Date(t), dia = d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short' }).replace(/ de /g, ' ').replace(/\./g, '');
-    return dia + (d.getFullYear() === new Date().getFullYear() ? '' : `<br>${d.getFullYear()}`);
+    const d = new Date(t), anio = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+    return d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', ...anio }).replace(/ de /g, ' ').replace(/\./g, '');
   }
-  // A la derecha de cada logro conseguido: tilde, fecha y un punto si todavía no se había visto.
-  const hito = (l, nuevo) => `<div class="hito"><svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${nuevo || fechas[l.id] ? `<small>${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</small>` : ''}</div>`;
+  // Debajo de la descripción de los conseguidos (donde los demás llevan la barra): fecha, con un punto si todavía no se había visto.
+  const cuando = (l, nuevo) => nuevo || fechas[l.id] ? `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : ''}</div>` : '';
 
   // Pestaña de Colección.
   function html() {
@@ -196,7 +196,7 @@ const Logros = (() => {
       const ok = tiene(l), v = lleva(l);
       if (l.secreto && !ok) return `<div class="logro" aria-label="Logro secreto">${TAPADA}<div><b>???</b><span>Logro secreto</span></div></div>`;
       return `<div class="logro${ok ? ' ok' : ''}">${medalla(l)}<div><b>${esc(l.nombre)}</b><span>${esc(l.desc)}</span>
-        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}</div>${ok ? hito(l, recientes.has(l.id)) : ''}</div>`;
+        ${!ok && l.meta > 1 ? `<div class="avance"><i><u style="width:${100 * v / l.meta}%"></u></i><small>${num(v)} / ${num(l.meta)}</small></div>` : ''}${ok ? cuando(l, recientes.has(l.id)) : ''}</div>${ok ? '<svg class="i tilde" viewBox="0 0 24 24" aria-label="Conseguido"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`;
     }).join('')}</div>`;
   }
   async function iniciar() {
