@@ -621,7 +621,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .jugs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 10px;border-bottom:1px solid #f3ead61a}
 .jugs div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;background:#00000038;font:600 13px var(--cond);color:var(--apagado)}
 .jugs b{font:800 20px/1 var(--num);color:var(--claro)}
-.datos .dato span{white-space:nowrap}.datos .dato b{min-width:0;margin-left:6px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datos .dato span{min-width:0;flex:1 1 38%;line-height:1.2}.datos .dato b{flex:0 1 auto;min-width:0;max-width:64%;margin-left:6px;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap;overflow:hidden}.datos .dato b small{margin-left:-4px}.datos .dato b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.datos .dato b small,.datos .dato b .mini{flex:none}
 .dato{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #f3ead61a;font:600 16px var(--ui);color:var(--apagado)}
 .dato span{flex:1}.dato b{font:800 20px/1 var(--num);color:var(--claro)}.dato b small{font:700 14px var(--cond);color:var(--dorado1);margin-left:4px}
 .datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
@@ -1838,6 +1838,9 @@ const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const ico = (id, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const num = n => Math.round(n).toLocaleString(I18N.locale);
+// Números de Datos que pueden crecer sin tope (no hay máximo de puntos por mano): enteros hasta 9.999.999,
+// después abreviados (12,3 M; 4,5 mil M) y, pasado el billón, en notación científica.
+const numG = n => !isFinite(n) ? '∞' : n < 1e7 ? num(n) : n < 1e15 ? n.toLocaleString(I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }) : n.toExponential(1).replace('.', I18N.locale.startsWith('en') ? '.' : ',').replace('e+', 'e');
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', I18N.lang === 'en' ? '.' : ',');
 
 /* ---------- Arte reemplazable (carpeta arte/, ver arte/LEEME.md) ---------- */
@@ -3934,25 +3937,25 @@ function datosHTML() {
     ${fila('Nivel más alto', stats.plazaMax || '—')}
     ${fila('Rondas ganadas', num(stats.rondas || 0))}
     ${fila('Jefes vencidos', num(stats.jefes || 0))}
-    ${fila('Más puntos en una partida', stats.mejorPartida ? num(stats.mejorPartida) : '—')}
-    ${stats.sinFin ? fila('Récord Modo Infinito', `Nivel ${stats.sinFin.nivel} <small>${num(stats.sinFin.puntos)}</small>`) : ''}
+    ${fila('Más puntos en una partida', stats.mejorPartida ? numG(stats.mejorPartida) : '—')}
+    ${stats.sinFin ? fila('Récord Modo Infinito', `Nivel ${stats.sinFin.nivel} <small>${numG(stats.sinFin.puntos)}</small>`) : ''}
     <h3>Manos</h3>
     ${fila('Manos jugadas', num(stats.manos))}
     <div class="jugs">${Object.keys(Core.JUGADAS).map(k => `<div><b>${num((stats.jugadas || {})[k] || 0)}</b><span>${Core.JUGADAS[k].nombre}</span></div>`).join('')}</div>
     ${fila('Mano más jugada', jug ? `${Core.JUGADAS[jug[0]] ? Core.JUGADAS[jug[0]].nombre : jug[0]} <small>×${jug[1]}</small>` : '—')}
-    ${fila('Más puntos en una mano', stats.mejorMano ? num(stats.mejorMano) : '—')}
-    ${fila('Puntos por mano', prom ? num(prom) : '—')}
-    ${fila('Puntos en total', num(stats.puntos || 0))}
+    ${fila('Más puntos en una mano', stats.mejorMano ? numG(stats.mejorMano) : '—')}
+    ${fila('Puntos por mano', prom ? numG(prom) : '—')}
+    ${fila('Puntos en total', numG(stats.puntos || 0))}
     ${fila('Descartes', num(stats.descartes || 0))}
     ${fila('Carta más jugada', carta ? `${esc(cartaTxt)} <small>×${carta[1]}</small>` : '—')}
     ${fila('Palo más jugado', palo ? `${PALOS[palo[0]] || palo[0]} <small>×${palo[1]}</small>` : '—')}
     <h3>Tienda</h3>
     ${fila('Monedas ganadas', stats.monedas ? plata(num(stats.monedas)) : '—')}
     ${fila('Monos comprados', `${num(comprados)} <small>${distintos} distintos</small>`)}
-    ${fila('Mono favorito', m ? `${esc(m.nombre)} <small>×${mono[1]}</small>` : '—', m ? mini('mono', m, { tag: 'span' }) : '')}
+    ${fila('Mono favorito', m ? `${mini('mono', m, { tag: 'span' })}<i class="nm" style="font-style:normal">${esc(m.nombre)}</i> <small>×${mono[1]}</small>` : '—')}
     ${fila('Maldiciones limpiadas', num(stats.limpiadas || 0))}
     <h3>Mazos</h3>
-    ${fila('Mazo más usado', mz ? `<small>×${mazo[1]}</small>` : '—', mz ? mini('mazo', mz, { tag: 'span', label: mz.nombre }) : '')}
+    ${fila('Mazo más usado', mz ? `${mini('mazo', mz, { tag: 'span', label: mz.nombre })}<small>×${mazo[1]}</small>` : '—')}
     ${porMazo}
   </div>`;
 }
@@ -3997,7 +4000,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 03:42' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:04' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
