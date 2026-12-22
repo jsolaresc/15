@@ -807,8 +807,10 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>
 const ico = (id, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const num = n => Math.round(n).toLocaleString(I18N.locale);
 // Números de Datos que pueden crecer sin tope (no hay máximo de puntos por mano): enteros hasta 9.999.999,
-// después abreviados (12,3 M; 4,5 mil M) y, pasado el billón, en notación científica.
-const numG = n => !isFinite(n) ? '∞' : n < 1e7 ? num(n) : n < 1e15 ? n.toLocaleString(I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }) : n.toExponential(1).replace('.', I18N.locale.startsWith('en') ? '.' : ',').replace('e+', 'e');
+// después abreviados (12,3 M; 4,5 mil M) y, desde mil billones, en notación científica. También en la partida.
+// Fichas y mult (las fichas de colores) se abrevian antes, desde 100.000.
+const numF = n => n < 1e5 ? n : numG(n, 0);
+const numG = (n, entero = 1e7) => !isFinite(n) ? '∞' : n < entero ? num(n) : n < 1e15 ? n.toLocaleString(I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }) : n.toExponential(1).replace('.', I18N.locale.startsWith('en') ? '.' : ',').replace('e+', 'e');
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', I18N.lang === 'en' ? '.' : ',');
 
 /* ---------- Arte reemplazable (carpeta arte/, ver arte/LEEME.md) ---------- */
@@ -1585,7 +1587,7 @@ function previaRonda() {
     <div class="rondas" aria-label="Ronda ${run.ronda + 1} de 3: ${Core.NOMBRE_RONDA[run.ronda]}">${rondasHTML(run.ronda)}</div>
     <div class="jefes">${jefes.map(jefe => `<button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>`).join('')}</div>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
-    <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${num(obj)}</div>
+    <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${numG(obj)}</div>
     <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); run.foto = null; run.foto = JSON.stringify(Core.serializar(run)); Core.empezarRonda(run); sel = new Set();
@@ -1878,7 +1880,7 @@ let plataVista = null;
 function pintarPlata() { $('plata').innerHTML = plata(plataVista ?? run.plata); $('plata').setAttribute('aria-label', `Monedas: ${run.plata}`); }
 function pintarPuntos() {
   const r = run.r, pv = puntosVista ?? r.puntos;
-  $('pts').textContent = num(pv); $('obj').textContent = num(r.objetivo);
+  $('pts').textContent = numG(pv); $('obj').textContent = numG(r.objetivo);
   $('barra').style.width = Math.min(100, 100 * pv / r.objetivo) + '%';
 }
 
@@ -1926,7 +1928,7 @@ function vista() {
   if (err) return;
   const p = Core.puntuar(run, r, cartas), lvl = run.niveles[p.tipo];
   $('jugada').innerHTML = `${esc(p.nombre)}${lvl > 1 ? `<small>Rango ${lvl}</small>` : ''}${p.detalle.length ? `<small>+ ${esc(p.detalle.join(' + '))}</small>` : ''}`;
-  $('cF').textContent = p.fichas; $('cM').textContent = p.mult;
+  $('cF').textContent = numF(p.fichas); $('cM').textContent = numF(p.mult);
   if (p.recMult > 1) { $('cR').textContent = fmt(p.recMult); $('cR').classList.remove('hide'); $('cRx').classList.remove('hide'); }
   $('calc').classList.remove('hide');
   vivo(`${p.nombre}: ${num(p.total)} puntos`);
@@ -2042,13 +2044,13 @@ function golpe(el, cls = 'pop') { if (!el) return; el.classList.remove('pop', 't
 // El total sube de 0 al resultado: tics cada vez más rápidos; si es enorme, dura apenas un poco más.
 async function contarTotal(el, total, k) {
   el.classList.remove('hide');
-  if (rapido || quieto() || total < 20) { el.textContent = '= ' + num(total); return; }
+  if (rapido || quieto() || total < 20) { el.textContent = '= ' + numG(total); return; }
   const n = Math.min(26, 8 + Math.round(Math.log10(total + 1) * 4)), dur = Math.min(1500, 500 + Math.log10(total + 1) * 220);
   for (let j = 1; j <= n; j++) {
     const q = j / n;
-    el.textContent = '= ' + num(Math.round(total * q * q));
+    el.textContent = '= ' + numG(Math.round(total * q * q));
     if (j % 2 || j === n) Sonido.fx.tic(Math.min(15, Math.floor(q * 15)), k * .6);
-    if (rapido) { el.textContent = '= ' + num(total); return; }
+    if (rapido) { el.textContent = '= ' + numG(total); return; }
     await new Promise(ok => setTimeout(ok, dur / n * (1.6 - q)));
   }
 }
@@ -2059,7 +2061,7 @@ async function animarCaptura(cartas, p, antes, despues) {
   $('jugada').textContent = p.nombre; $('aviso').textContent = '';
   let f = p.pasos[0].f, m = p.pasos[0].m, i = 0;
   const k = Math.max(.1, Math.log2(1 + 4 * p.total / run.r.objetivo));
-  cF.textContent = f; cM.textContent = m; cR.classList.add('hide'); $('cRx').classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
+  cF.textContent = numF(f); cM.textContent = numF(m); cR.classList.add('hide'); $('cRx').classList.add('hide'); cT.classList.add('hide'); $('calc').classList.remove('hide');
   await esperar(360);
   const enZona = id => zona.children[cartas.findIndex(c => c.id === id)];
   // Monedas que da cada carta (oros con el Usurero, cartas doradas): se suman a la vista con su sonido.
@@ -2085,9 +2087,9 @@ async function animarCaptura(cartas, p, antes, despues) {
     if (paso.mal) avisarMal(paso.mal);
     golpe(el); Sonido.fx.tic(i++, k);
     if (paso.k === 'carta' && !pagadas.has(paso.id)) { const c = cartas.find(x => x.id === paso.id); if (c) cobrarCarta(c, el); }
-    if (paso.f) { f += paso.f; flotar(el, '+' + paso.f, 'f'); cF.textContent = f; golpe(cF); }
-    if (paso.m) { m += paso.m; flotar(el, '+' + paso.m, 'm'); cM.textContent = m; golpe(cM); }
-    if (paso.x) { m *= paso.x; flotar(el, '×' + paso.x, 'x'); cM.textContent = m; golpe(cM); }
+    if (paso.f) { f += paso.f; flotar(el, '+' + numF(paso.f), 'f'); cF.textContent = numF(f); golpe(cF); }
+    if (paso.m) { m += paso.m; flotar(el, '+' + numF(paso.m), 'm'); cM.textContent = numF(m); golpe(cM); }
+    if (paso.x) { m *= paso.x; flotar(el, '×' + paso.x, 'x'); cM.textContent = numF(m); golpe(cM); }
     // Con muchos pasos la cuenta se acelera (como el sonido, que sube de tono).
     await esperar(Math.max(90, (paso.k === 'carta' ? 200 : 360) * .9 ** n));
   }
@@ -2229,7 +2231,7 @@ function finRonda() {
         stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       }
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
-      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande">${num(r.puntos)}</div>
+      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande">${numG(r.puntos)}</div>
         ${nuevo || difNueva ? `<div class="par">${nuevo ? `<div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div>` : ''}${difNueva ? `<div>${mini('mazo', mz, { tag: 'span' })}<span>${estrellas(difNueva)}</span><span>Nueva dificultad</span></div>` : ''}</div>` : ''}
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">Modo Infinito</button></div>`, '¡Ganaste la partida!');
@@ -2240,7 +2242,7 @@ function finRonda() {
     }
     const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Ahorro (1 cada 5)'], ['bolsa', run.mazo === 'amarillo' ? 'Mazo amarillo' : 'Mitad de monedas']];
     hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
-      <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
+      <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="cobro">${cobro.partes.map((p, i) => p.n || i === 2 ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
     $('aTienda').onclick = () => { cerrarHoja(); const seguir = () => { Core.avanzar(run); abrirTienda(); }; run.ronda === 2 ? Anuncios.trasJefe(seguir) : seguir(); };
@@ -2263,13 +2265,13 @@ function finRonda() {
     if (run.plaza > Core.BASES.length && cuenta()) {
       const sf = stats.sinFin || { nivel: 0, puntos: 0 }, nuevo = run.plaza > sf.nivel || (run.plaza === sf.nivel && z.puntos > sf.puntos);
       if (nuevo) { stats.sinFin = { nivel: run.plaza, puntos: z.puntos }; guardarStats(); Sonido.fx.brillo(); }
-      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord del Modo Infinito!' : `Récord del Modo Infinito: Nivel ${sf.nivel} · ${num(sf.puntos)}`}</div>`;
+      record = `<div class="sub" style="color:var(--ocre2)">${nuevo ? '¡Nuevo récord del Modo Infinito!' : `Récord del Modo Infinito: Nivel ${sf.nivel} · ${numG(sf.puntos)}`}</div>`;
     }
     const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const quedan = !!run.foto; // Continuar sin límite
-    const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${num(z.puntos)}</b></div><div><span>Mejor mano</span><b>${num(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
+    const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${numG(z.puntos)}</b></div><div><span>Mejor mano</span><b>${numG(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
     hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]} · ${estrellas(run.dif || 1)}</div><h2>Perdiste</h2>${record}
-      <div class="grande">${num(r.puntos)} <small>/ ${num(r.objetivo)}</small></div>
+      <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
       ${quedan ? `<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button><div class="sub aviso-cont">Continuar impide conseguir logros</div>` : ''}
