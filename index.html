@@ -36,6 +36,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px so
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hide{display:none!important}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pl{white-space:nowrap}
 .moneda{display:inline-block;flex:none;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.12em}
 
 /* ---------- pantallas ---------- */
@@ -249,7 +250,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mini.mono.leg{box-shadow:0 0 0 1.5px var(--dorado1),0 0 12px #f1cf7f70}
 
 /* ---------- tooltip ---------- */
-#tip{position:fixed;z-index:40;width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
+#tip{position:fixed;z-index:40;transform:translateZ(0);width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
 #tip b{display:block;font:800 19px/1.15 var(--num)}
 #tip small{display:block;font:700 13px var(--cond);letter-spacing:.04em;color:var(--tinta2);margin:2px 0 6px;text-transform:uppercase}
 #tip p{margin:0}
@@ -330,7 +331,8 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .jugada{font:700 20px/1 var(--cond);letter-spacing:.04em;min-height:20px;text-transform:uppercase;color:var(--claro)}
 .jugada small{color:var(--apagado);font-size:15px;margin-left:6px}
 .calc{display:flex;align-items:center;gap:6px;font:800 22px/1 var(--num);min-height:34px}
-.calc span{min-width:52px;padding:6px 10px;border-radius:9px;text-align:center}
+.calc span{min-width:52px;padding:6px 10px;border-radius:9px;text-align:center;white-space:nowrap;flex:none}
+.calc{max-width:100%}
 .calc .f{background:var(--fichas)}.calc .m{background:var(--mult)}.calc .r{background:var(--ocre2)}
 .calc .x{min-width:0;padding:0;color:var(--apagado);font-size:18px}
 .calc .tot{min-width:0;color:var(--ocre);font-size:28px;padding:0 0 0 4px}
@@ -429,7 +431,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .papel h2{margin:0;font:800 34px/1 var(--num)}
 .papel .sub{font:700 15px var(--cond);color:var(--tinta2);letter-spacing:.05em;text-transform:uppercase}
 .papel .grande{font:800 54px/1 var(--num)}
-.papel .grande small{font:700 20px var(--cond);color:var(--tinta2)}
+.papel .grande small{font:700 20px var(--cond);color:var(--tinta2);white-space:nowrap}
 .papel .botones{display:flex;gap:10px;width:100%}
 .papel .botones .btn{flex:1}
 .papel .botones .btn.main{flex:2}
@@ -497,7 +499,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .bc i{position:absolute;left:-1px;top:-3px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 .bc i.dorada{background:var(--dorado2)}.bc i.marcada{background:var(--mult)}.bc i.bordada{background:var(--fichas)}
 .mostrador{flex:1;display:flex;flex-direction:column;justify-content:safe center;gap:14px;min-height:0;container-type:size}
-.ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,calc((100cqh - var(--th,150px)) / 2 * .69 - 10px),104px)}
+.mostrador.apretada{gap:6px}.mostrador.apretada .ofertas{gap:6px}.mostrador.apretada .seccion{gap:8px}.mostrador.apretada .seccion.mejoras{padding:4px 10px 6px}.mostrador.apretada .tuyos{gap:4px}.mostrador.apretada .tuyos .fila-t{padding:4px 8px}
+.mostrador.desborda{overflow-y:auto;justify-content:flex-start}
+.ofertas{display:flex;flex-direction:column;gap:clamp(12px,3cqh,24px);align-items:center;justify-content:center;--mw:min(21cqw,var(--tope,104px))}
 .ofertas .estante{display:flex;justify-content:center;gap:clamp(8px,3cqw,16px)}
 .ofertas .seccion{display:flex;flex-direction:column;align-items:center;gap:18px}
 .ofertas .rot{font:700 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#f3ead6a6}
@@ -507,10 +511,11 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .oferta .carta .mej{pointer-events:none}
 .oferta{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 /* oferta destacada: brillo que recorre la carta y cartelito sobre el borde de abajo (arriba tapaba la banda de rareza) */
-.oferta.destacado>.mini,.oferta.destacado>.carta{box-shadow:0 0 0 2px var(--dorado1),0 0 18px #f1cf7f88;animation:latido 2.2s ease-in-out infinite}
-.oferta.destacado>.mini::after,.oferta.destacado>.carta::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff9 48%,transparent 62%) -150% 0/250% 100% no-repeat;animation:reluce 2.2s ease-in-out infinite}
-@keyframes reluce{60%,100%{background-position:150% 0}}
-@keyframes latido{50%{box-shadow:0 0 0 2px var(--dorado1),0 0 26px #f1cf7fbb}}
+/* Brillo del destacado: solo se mueve con transform (sin repintar cada cuadro). En el WebView de Android las animaciones de
+   box-shadow y background-position repintaban la tienda sin parar y el tooltip se veía cortado en bloques (22 dic). */
+.oferta.destacado>.mini,.oferta.destacado>.carta{box-shadow:0 0 0 2px var(--dorado1),0 0 22px #f1cf7fa0;overflow:hidden}
+.oferta.destacado>.mini::after,.oferta.destacado>.carta::before{content:'';position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#fff9 50%,transparent 75%);transform:translateX(-110%);animation:reluce 2.2s ease-in-out infinite;will-change:transform}
+@keyframes reluce{60%,100%{transform:translateX(110%)}}
 .chip-dest{position:absolute;top:calc(var(--mw) * 1.45 - 22px);left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:3px 8px;border-radius:9px;background:linear-gradient(180deg,var(--dorado1),var(--dorado2));color:#2a1704;font:700 11px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 2px 6px #0007}
 .precio{font:800 18px/1 var(--num);color:var(--papel);display:flex;align-items:center}
 .oferta.vendida .mini,.oferta.vendida .carta{opacity:.25;filter:grayscale(1)}
@@ -519,8 +524,8 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 /* Lo tuyo en la tienda: arriba tus Monos; abajo tus consumibles y el sector Eliminar con tus Maldiciones.
    Cada fila calcula su tamaño con la cantidad de cartas (--n), así nunca se sale de la pantalla. */
 .tuyos{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:stretch;max-width:100%;box-sizing:border-box}
-.tuyos .fila-t{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;background:#00000030;--mw:min(clamp(36px,6.4vh,62px),calc((100cqw - 20px - (var(--n,5) - 1) * 6px) / var(--n,5)))}
-.tuyos .fila-b{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;--mw:min(clamp(36px,6.4vh,62px),calc((100cqw - 28px - var(--extra,0px) - (var(--n,5) - 1) * 6px) / var(--n,5)))}
+.tuyos .fila-t{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;box-sizing:border-box;padding:8px 10px;border-radius:12px;background:#00000030;--mw:min(clamp(30px,6.4vh,62px),var(--tope-t,62px),calc((100cqw - 20px - (var(--n,5) - 1) * 6px) / var(--n,5)))}
+.tuyos .fila-b{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;--mw:min(clamp(30px,6.4vh,62px),var(--tope-t,62px),calc((100cqw - 28px - var(--extra,0px) - (var(--n,5) - 1) * 6px) / var(--n,5)))}
 .tuyos .fila-b .fila-t{--mw:inherit}
 .eliminar{background:#5a1a1466!important;box-shadow:inset 0 0 0 1.5px #e05a4a55}
 .eliminar .et{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:58px;font:700 13px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;color:#ffb3a5;text-align:center}
@@ -1856,7 +1861,8 @@ const arte = k => { const hit = Object.keys(ARTE).find(a => a === k || a.endsWit
 const fondo = u => u ? ` style="background-image:url('${u}')"` : '';
 const MONEDA = arte('moneda') ? `<img class="moneda" src="${arte('moneda')}" alt="">`
   : '<svg class="moneda" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cf8a4c" stroke="#7a4418" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#7a4418" stroke-width="1.2"/><path d="M5.2 6.4a6 6 0 0 1 3.4-2.6" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/></svg>';
-const plata = n => `${MONEDA}${n}`;
+// Moneda y número juntos: en un botón (flex) no se separan ni la moneda queda suelta del número.
+const plata = n => `<span class="pl">${MONEDA}${n}</span>`;
 
 // Arte dibujado por código: cartel fileteado de la portada y símbolos de los palos.
 /* ---------- Cartel fileteado ---------- */
@@ -3472,6 +3478,15 @@ function flotar(el, txt, cls) {
 }
 function golpe(el, cls = 'pop') { if (!el) return; el.classList.remove('pop', 'temblor'); void el.offsetWidth; el.classList.add(cls); }
 // El total sube de 0 al resultado: tics cada vez más rápidos; si es enorme, dura apenas un poco más.
+// La cuenta entera (fichas × mult = total) va siempre en un renglón: si no entra, se achica toda junta.
+function encajarCalc() {
+  const c = $('calc'); if (!c || c.classList.contains('hide')) return;
+  c.style.zoom = '';
+  const W = c.parentElement.clientWidth, w = c.scrollWidth;
+  if (w > W && W > 0) c.style.zoom = (Math.floor(W / w * 100) / 100).toString();
+}
+new MutationObserver(() => encajarCalc()).observe($('calc'), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+addEventListener('resize', encajarCalc);
 async function contarTotal(el, total, k) {
   el.classList.remove('hide');
   if (rapido || quieto() || total < 20) { el.textContent = '= ' + numG(total); return; }
@@ -3762,6 +3777,26 @@ function verBaraja() {
 $('pila').onclick = () => { if (!ocupado) verBaraja(); };
 $('pila').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); verBaraja(); } };
 $('tBaraja').onclick = () => verBaraja();
+// Con muchos Monos, consumibles y Maldiciones, lo tuyo ocupa más alto: las ofertas se achican hasta que
+// todo entre arriba de Barajar y Continuar (pedido de Joaquín, 22 dic: se encimaban con las Maldiciones).
+function encajarTienda() {
+  const of = $('ofertas'), mo = of.parentElement;
+  if (!mo || $('tienda').classList.contains('hide')) return;
+  const tu = $('tuyos');
+  of.style.removeProperty('--tope'); tu.style.removeProperty('--tope-t'); mo.classList.remove('apretada', 'desborda');
+  const m = of.querySelector('.mini'), mt = tu.querySelector('.mini');
+  let tope = m ? m.getBoundingClientRect().width : 104, topeT = mt ? mt.getBoundingClientRect().width : 62;
+  const sobra = () => mo.scrollHeight > mo.clientHeight + 1;
+  // Primero se achican las ofertas hasta un tamaño cómodo; después lo tuyo; si igual no entra, las ofertas un poco más.
+  for (let i = 0; i < 40 && sobra(); i++) {
+    if (tope > 58) tope -= 3; else if (topeT > 32) topeT -= 2; else if (tope > 36) tope -= 3; else break;
+    of.style.setProperty('--tope', tope + 'px'); tu.style.setProperty('--tope-t', topeT + 'px');
+  }
+  // Pantallas muy bajas: menos aire entre filas y, como último recurso, se desliza en vez de encimarse.
+  if (sobra()) mo.classList.add('apretada');
+  if (sobra()) mo.classList.add('desborda');
+}
+addEventListener('resize', () => requestAnimationFrame(encajarTienda));
 function pintarTienda() {
   $('tBarajaN').textContent = run.baraja.length;
   if (!run.limpieza) run.limpieza = { precio: Core.PRECIO_LIMPIEZA, usada: false };
@@ -3798,7 +3833,7 @@ function pintarTienda() {
   if (jf2) { $('tJefe2').innerHTML = mini('mal', jf2, { tag: 'span' }); $('tJefe2').dataset.tip = 'jefe:' + jf2.id; $('tJefe2').setAttribute('aria-expanded', 'false'); $('tJefe2').setAttribute('aria-label', `Próximo Jefe: ${jf2.nombre}. ${jf2.desc}`); }
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
-  $('ofertas').style.setProperty('--th', `${120 + 80 * $('tuyos').children.length}px`);
+  encajarTienda();
   $('renovar').innerHTML = `${ico('descartar')}<span class="bt">Barajar</span><span class="cuesta">${plata(costo)}</span>`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
@@ -4005,7 +4040,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:39' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:49' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
