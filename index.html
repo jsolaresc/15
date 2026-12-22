@@ -4045,7 +4045,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 05:11' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 05:20' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4412,7 +4412,7 @@ const Logros = (() => {
   const lleva = l => Math.min(l.meta, l.val() || 0);
   const cumplido = l => lleva(l) >= l.meta;
   let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []), avisoLibre = 0;
-  const fechas = cargar('logrosFechas', {}); // id -> cuándo se consiguió (los de antes de guardar la fecha no tienen)
+  const fechas = cargar('logrosFechas', {}); // id -> cuándo se consiguió
   const tiene = l => PRUEBA || (ganados || []).includes(l.id);
   const nivel = l => l.id === 'platino' ? 'platino' : l.pts >= 75 ? 'oro' : l.pts >= 25 ? 'plata' : 'bronce';
   const medalla = l => `<span class="medalla m-${nivel(l)}${l.llena || l.dib ? ' llena' : ''}${l.vuelta ? ' vuelta' : ''}" aria-hidden="true">${(typeof l.dib === 'function' ? l.dib() : l.dib) || `<img src="${FIGURAS[l.fig]}" alt="" draggable="false">`}</span>`;
@@ -4458,18 +4458,19 @@ const Logros = (() => {
         recien.forEach(l => { setTimeout(() => { Sonido.fx.brillo(); toast(medalla(l) + `<span class="t-logro"><small>Logro</small><b>${esc(l.nombre)}</b></span>`); }, avisoLibre - ahora); avisoLibre += 2000; });
       }
     }
+    // Los que se ganaron antes de que el juego guardara la fecha (solo los probadores de diciembre de 2026) llevan el día en que se
+    // sumaron los logros. A un jugador nuevo no le pasa: arranca sin logros y cada uno guarda su fecha al conseguirlo.
+    const sinFecha = ganados.filter(id => !fechas[id]);
+    if (sinFecha.length) { sinFecha.forEach(id => { fechas[id] = +new Date(2026, 11, 21, 12); }); guardar('logrosFechas', fechas); }
     mandar();
   }
   const vistos = () => { nuevosL = []; guardar('logrosNuevos', nuevosL); marcarNuevos(); };
   function borrar() { ganados = []; guardar('logros', ganados); for (const id in fechas) delete fechas[id]; guardar('logrosFechas', fechas); vistos(); }
 
-  // "22 dic", con el año si no es el actual. Sin los "de" ni los puntos que agregan algunos idiomas.
-  function fecha(t) {
-    const d = new Date(t), anio = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
-    return d.toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', ...anio }).replace(/ de /g, ' ').replace(/\./g, '');
-  }
+  // "22 dic 2026", sin los "de" ni los puntos que agregan algunos idiomas.
+  const fecha = t => new Date(t).toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace(/\./g, '');
   // Debajo de la descripción de los conseguidos (donde los demás llevan la barra): fecha, con un punto si todavía no se había visto.
-  // Los de antes de guardar la fecha dicen "Conseguido", así todos tienen la misma altura.
+  // "Conseguido" solo aparece en ?prueba, donde están todos desbloqueados sin haberlos ganado.
   const cuando = (l, nuevo) => `<div class="cuando">${nuevo ? '<i class="nuevo-dot" role="img" aria-label="Nuevo"></i>' : ''}${fechas[l.id] ? `<time translate="no">${fecha(fechas[l.id])}</time>` : 'Conseguido'}</div>`;
 
   // Pestaña de Colección.
