@@ -36,7 +36,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px so
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hide{display:none!important}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.moneda{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.12em}
+.moneda{display:inline-block;flex:none;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.12em}
 
 /* ---------- pantallas ---------- */
 #app{position:fixed;inset:0;overflow:hidden}
@@ -3794,7 +3794,7 @@ function pintarTienda() {
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
   $('ofertas').style.setProperty('--th', `${120 + 80 * $('tuyos').children.length}px`);
-  $('renovar').innerHTML = `${ico('descartar')}Barajar ${plata(costo)}`;
+  $('renovar').innerHTML = `${ico('descartar')}Barajar <span class="precio" style="white-space:nowrap">${plata(costo)}</span>`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
 }
@@ -4000,7 +4000,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:13' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-22 04:16' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
