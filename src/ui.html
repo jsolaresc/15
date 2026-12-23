@@ -822,10 +822,13 @@ const ico = (id, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hi
 const num = n => Math.round(n).toLocaleString(I18N.locale);
 // Números de Datos que pueden crecer sin tope (no hay máximo de puntos por mano): enteros hasta 9.999.999,
 // después abreviados (12,3 M; 4,5 mil M) y, desde mil billones, en notación científica. También en la partida.
-// Fichas y mult (las fichas de colores) se abrevian antes, desde 100.000.
-const numF = n => n < 1e5 ? n : numG(n, 0);
+// Fichas y mult (las fichas de colores) se abrevian antes, desde 100.000. Se redondea solo lo que se ve, no la cuenta:
+// un decimal hasta 100 (los ×1,5 dejan medios puntos que ahí pesan) y enteros de ahí en más.
+const numF = n => n < 100 ? n.toLocaleString(I18N.locale, { maximumFractionDigits: 1 }) : n < 1e5 ? num(n) : numG(n, 0);
 const numG = (n, entero = 1e7) => !isFinite(n) ? '∞' : n < entero ? num(n) : n < 1e15 ? n.toLocaleString(I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }) : n.toExponential(1).replace('.', I18N.locale.startsWith('en') ? '.' : ',').replace('e+', 'e');
 const fmt = n => String(Math.round(n * 100) / 100).replace('.', I18N.lang === 'en' ? '.' : ',');
+// Para textos que pasan por el traductor: siempre con coma, que él la cambia según el idioma.
+const fmtT = n => String(Math.round(n * 100) / 100).replace('.', ',');
 
 /* ---------- Arte reemplazable (carpeta arte/, ver arte/LEEME.md) ---------- */
 /*ARTE_FIGMA*/
@@ -1312,6 +1315,18 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-tip][role=button]')) { e.preventDefault(); e.target.click(); }
 }, true);
 
+// Lo que lleva sumado hoy un Mono que crece (null si no es de esos). Vale también en la tienda, antes de comprarlo:
+// lugar = su posición en la fila; uno nuevo entra al final.
+function sumaActual(id, lugar) {
+  switch (id) {
+    case 'gloton': return run.glotonMult || 0;
+    case 'buscavidas': return run.buscavidasMult || 0;
+    case 'coleccionista': return run.baraja.filter(c => c.mejora).length;
+    case 'tahur': return 2 * lugar;
+  }
+  return null;
+}
+const textoSuma = (id, lugar) => { const n = run ? sumaActual(id, lugar) : null; return n == null ? '' : ` (ahora +${n} mult)`; };
 function contenidoTip(k, el) {
   const [tipo, arg] = k.split(':');
   const r = run && run.r;
@@ -1320,7 +1335,7 @@ function contenidoTip(k, el) {
     case 'mono': { const m = Core.MONOS.find(x => x.id === arg), propio = run && run.monos.some(x => x.id === arg);
       const vende = propio && !ocupado && run.invendibles ? `<small class="traba">En esta dificultad los Monos no se venden</small>` : propio && !ocupado ? `<div class="acc"><button class="btn" data-acc="vender:${arg}">Vender · ${plata(Core.precioVenta(m))}</button></div>` : '';
       const i = propio ? run.monos.findIndex(x => x.id === arg) : -1;
-      let extra = m.id === 'gloton' && run ? ` (ahora +${run.glotonMult} mult)` : m.id === 'buscavidas' && run ? ` (ahora +${run.buscavidasMult || 0} mult)` : '';
+      let extra = run ? textoSuma(m.id, propio ? i : run.monos.length) : '';
       if (m.id === 'imitador' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora copia a ${d.nombre})` : ' (no hay nadie a su derecha)'; }
       if (m.id === 'padrino' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora: ${d.nombre})` : ' (no hay nadie a su derecha)'; }
       const robado = propio && run.r && run.r.anulado === arg ? '<p class="t-m" style="margin-top:6px">El Ladrón: no funciona en esta ronda.</p>' : '';
@@ -1363,7 +1378,7 @@ function contenidoTip(k, el) {
     case 'mazo': return r ? cab(`${r.mazo.length} cartas en el mazo`, '', `Mano de ${r.tamMano}.`) : '';
     case 'rec': {
       const { rec, metas } = progresoRec();
-      return `<b>Recuento ×${fmt(rec.mult)}</b><small>En esta ronda</small><div class="metas">${metas.map(m => `<div class="meta ${m.ok ? 'si' : ''}"><span class="ic">${ICO_REC[m.k]}</span><span class="t">${esc(m.txt)}<i><i style="width:${100 * m.n / m.de}%"></i></i></span><b>${m.n}/${m.de}</b></div>`).join('')}</div>`;
+      return `<b>Recuento ×${fmtT(rec.mult)}</b><small>En esta ronda</small><div class="metas">${metas.map(m => `<div class="meta ${m.ok ? 'si' : ''}"><span class="ic">${ICO_REC[m.k]}</span><span class="t">${esc(m.txt)}<i><i style="width:${100 * m.n / m.de}%"></i></i></span><b>${m.n}/${m.de}</b></div>`).join('')}</div>`;
     }
     case 'tienda': {
       const o = ofertas[+arg]; const it = o.item;
@@ -1376,7 +1391,7 @@ function contenidoTip(k, el) {
       else if (o.tipo === 'limpieza') acc = run.maldiciones.length ? `<div class="elegir">${run.maldiciones.map(id => mini('mal', MAL(id), { label: 'Quitar ' + MAL(id).nombre, extra: `data-acc="limpiar:${arg}:${id}"` })).join('')}</div>` : `<div class="acc"><button class="btn" disabled>Sin Maldiciones</button></div>`;
       else if (o.tipo === 'palofichas' && !it.palo) acc = `<div class="elegir palos">${Core.PALOS.map(pl => `<button class="btn" data-acc="comprar:${arg}:${pl}" aria-label="${cap1(pl)} +5 fichas · ${o.precio} monedas"><svg viewBox="0 0 48 48" aria-hidden="true">${SIMBOLO[pl]}</svg></button>`).join('')}</div><small style="display:block;text-align:center;margin-top:4px">Tocá un palo para comprar · ${plata(o.precio)}</small>`;
       else acc = `<div class="acc"><button class="btn main" data-acc="comprar:${arg}">Comprar · ${plata(o.precio)}</button></div>`;
-      return (o.tipo === 'consumible' ? cab(it.desc, sub, '') : cab(it.nombre, sub, it.desc)) + (o.tipo === 'consumible' && it.id === 'jefe' ? jefeAhora() : '') + acc;
+      return (o.tipo === 'consumible' ? cab(it.desc, sub, '') : cab(it.nombre, sub, it.desc + (o.tipo === 'mono' && !o.vendida ? textoSuma(it.id, run.monos.length) : ''))) + (o.tipo === 'consumible' && it.id === 'jefe' ? jefeAhora() : '') + acc;
     }
     case 'col': {
       const [t2, id] = arg.split('.');
@@ -1884,7 +1899,7 @@ function pintar() {
   const rec = Core.recuento(run, r.capturadas, r.escobas);
   const { metas } = progresoRec();
   $('rec').innerHTML = metas.map(m => `<span class="${m.ok ? 'si' : ''}" style="--p:${100 * m.n / m.de}%"><i class="t">${ICO_REC[m.k]}</i></span>`).join('') + `<b class="${rec.mult > 1 ? 'si' : ''}">×${fmt(rec.mult)}</b>`;
-  $('rec').setAttribute('aria-label', `Recuento por ${fmt(rec.mult)}`);
+  $('rec').setAttribute('aria-label', `Recuento por ${fmtT(rec.mult)}`);
   vista(); if (!ocupado) guiaPintar();
 }
 function consumiblesHTML() {
@@ -1945,10 +1960,12 @@ function vista() {
   if (err) return;
   const p = Core.puntuar(run, r, cartas), lvl = run.niveles[p.tipo];
   $('jugada').innerHTML = `${esc(p.nombre)}${lvl > 1 ? `<small>Rango ${lvl}</small>` : ''}${p.detalle.length ? `<small>+ ${esc(p.detalle.join(' + '))}</small>` : ''}`;
-  $('cF').textContent = numF(p.fichas); $('cM').textContent = numF(p.mult);
-  if (p.recMult > 1) { $('cR').textContent = fmt(p.recMult); $('cR').classList.remove('hide'); $('cRx').classList.remove('hide'); }
+  // Antes de jugar se ve solo lo que da el Rango (pedido de Joaquín, 23 dic): cartas, mismo palo, Monos, mejoras y Recuento
+  // se suman recién al jugar, en animarCaptura.
+  const rango = p.pasos[0];
+  $('cF').textContent = numF(rango.f); $('cM').textContent = numF(rango.m);
   $('calc').classList.remove('hide');
-  vivo(`${p.nombre}: ${num(p.total)} puntos`);
+  vivo(`${p.nombre}: ${rango.f} fichas × ${rango.m} mult`);
 }
 
 /* ---------- Acciones ---------- */
@@ -2115,7 +2132,7 @@ async function animarCaptura(cartas, p, antes, despues) {
     if (paso.k === 'carta' && !pagadas.has(paso.id)) { const c = cartas.find(x => x.id === paso.id); if (c) cobrarCarta(c, el); }
     if (paso.f) { f += paso.f; flotar(el, '+' + numF(paso.f), 'f'); cF.textContent = numF(f); golpe(cF); }
     if (paso.m) { m += paso.m; flotar(el, '+' + numF(paso.m), 'm'); cM.textContent = numF(m); golpe(cM); }
-    if (paso.x) { m *= paso.x; flotar(el, '×' + paso.x, 'x'); cM.textContent = numF(m); golpe(cM); }
+    if (paso.x) { m *= paso.x; flotar(el, '×' + fmt(paso.x), 'x'); cM.textContent = numF(m); golpe(cM); }
     // Con muchos pasos la cuenta se acelera (como el sonido, que sube de tono).
     await esperar(Math.max(90, (paso.k === 'carta' ? 200 : 360) * .9 ** n));
   }
