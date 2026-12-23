@@ -1,0 +1,27 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = 'com.ronavideogames.quinze.auto'
+    compileSdk = 37
+    defaultConfig {
+        applicationId 'com.ronavideogames.quinze.auto'
+        // Los estéreos que dicen "Android 10" suelen ser 8.1 por dentro.
+        minSdkVersion 21
+        targetSdkVersion 28
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName System.getenv('VERSION_NAME') ?: '1.0-auto'
+    }
+    // Siempre la misma clave (project-files android/clave-auto/), si no el estéreo pide desinstalar antes de actualizar.
+    signingConfigs {
+        auto {
+            storeFile file(System.getenv('QUINZE_AUTO_KEYSTORE') ?: 'falta-QUINZE_AUTO_KEYSTORE')
+            storePassword System.getenv('QUINZE_AUTO_PASSWORD')
+            keyAlias 'quinze-auto'
+            keyPassword System.getenv('QUINZE_AUTO_PASSWORD')
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.auto } }
+    lint { checkReleaseBuilds = false }
+}

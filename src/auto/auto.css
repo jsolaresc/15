@@ -1,0 +1,106 @@
+/* Versión para la pantalla del auto (solo en ese APK, ver herramientas/auto.py). Todo apaisado.
+   compat.js deja la pantalla siempre en 500 px de alto y 853 o más de ancho (el estéreo es 1024×600), así que las medidas
+   son fijas: el navegador interno del estéreo puede ser de 2017 y no conoce min(), max(), clamp(), cqw ni aspect-ratio. */
+:root{--sa-t:0px;--sa-b:0px;--sa-l:0px;--sa-r:0px}
+html.fs{--sa-t:0px;--sa-b:0px}
+.pantalla{max-width:none}
+.papel .btn,#tip .btn,.btn,.menu-sec button{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* GPU floja: sin sombras calculadas sobre dibujos ni brillos continuos sobre el logo. */
+.filete,#logo{filter:none}
+.logo-brillo{display:none}
+#logoCaja{animation:none}
+
+*:focus{outline:none}
+.dorso{background-image:repeating-linear-gradient(45deg,transparent 0,transparent 6px,#ffffff1a 6px,#ffffff1a 7px),repeating-linear-gradient(-45deg,transparent 0,transparent 6px,#ffffff1a 6px,#ffffff1a 7px)}
+.dorso.img{background-image:var(--dorso-img)}
+/* aire entre un texto suelto y lo que le sigue */
+.btn .badge,#saltar svg{margin-left:8px}
+.btn>svg.i:first-child{margin-right:7px}
+#saltar>svg.i:first-child{margin-right:0}
+.btn>svg.i+span{margin-left:0}
+.papel>.sub.aviso-cont{margin-top:4px}
+.papel>*+h2{margin-top:10px}
+.datos .dato b small{margin-left:5px}
+.rondas svg,.papel .rondas svg{margin:0 0 0 -1px}
+
+/* naipes y cartas chicas: el alto sale del ancho */
+.carta{--tc:var(--cw);height:calc(var(--tc) * 1.45)}
+.mano .carta,.zona .carta{--tc:var(--w)}
+.oferta .carta{--tc:var(--mw)}
+.carta .n{font-size:calc(var(--tc) * .34)}
+.carta .mej{font:700 calc(var(--tc) * .16)/1 var(--cond)}
+.mini{height:calc(var(--mw,46px) * 1.45)}
+.mini .ini{font-size:calc(var(--mw,46px) * .52)}
+.mini .fam .n{font-size:calc(var(--mw,46px) * .62)}
+.mini .fam-t{font-size:calc(var(--mw,46px) * .34)}
+.mini .mas1{font-size:calc(var(--mw,46px) * .44)}
+.mini .cuantas{font-size:calc(var(--mw,46px) * .2)}
+.tip-prom .mini{--mw:64px}
+.datos .dato .mini{height:41px!important}
+.carta .fig{fill:transparent}
+
+/* inicio */
+#inicio{flex-direction:row;padding:16px 40px;justify-content:space-around}
+#inicio .abanico{display:none}
+#logoCaja{width:auto;flex:none}
+#logo{width:auto;height:380px;max-height:none;max-width:400px}
+.menu{width:340px;margin-left:24px}
+
+/* mazos */
+#mazos,#ayuda,#ajustes,#coleccion,#tienda{padding:16px 34px 20px}
+#mazos .cabeza{position:absolute!important;left:30px;top:22px}
+.carrusel{justify-content:center}
+.mazo-grande{height:232px;width:160px}
+.pie-marco{padding:8px 0 22px}
+
+/* partida */
+#juego{padding:6px 10px 8px;grid-template-columns:234px minmax(0,1fr) 164px;grid-template-rows:48px minmax(0,1fr) 168px}
+.barra-sup{grid-template-columns:44px auto minmax(0,1fr) auto;grid-column-gap:18px}
+.extras{--mw:42px}
+.consum{--mw:36px}
+.centro{padding-bottom:46px}
+.anillo{width:120px;height:120px}
+.anillo .suma{font:800 48px/1 var(--num)}
+.zona{height:118px}
+.zona .carta{--w:80px}
+.zona .carta+.carta{margin-left:6px}
+.jugando .zona{margin-bottom:8px}
+.calc span{padding:5px 10px}
+.mano .carta{--w:102px}
+.mano .carta+.carta{margin-left:5px}
+.mano[style*="--n: 6"] .carta+.carta,.mano[style*="--n:6"] .carta+.carta,.mano[style*="--n: 7"] .carta+.carta,.mano[style*="--n:7"] .carta+.carta,.mano[style*="--n: 8"] .carta+.carta,.mano[style*="--n:8"] .carta+.carta,.mano[style*="--n: 9"] .carta+.carta,.mano[style*="--n:9"] .carta+.carta,.mano[style*="--n: 1"] .carta+.carta,.mano[style*="--n:1"] .carta+.carta{margin-left:calc((100% - var(--n) * var(--w)) / (var(--n) - 1))}
+.pila{width:74px;height:107px}
+.acciones .btn{min-height:64px;padding:0 8px;font-size:18px;letter-spacing:0;white-space:nowrap}
+
+/* tienda */
+.mostrador{flex-direction:column;justify-content:center}
+.ofertas{--mw:var(--tope,92px);flex-direction:row}
+.ofertas .seccion{align-self:stretch}
+.tuyos .fila-t,.tuyos .fila-b{--mw:var(--tope-t,54px)}
+.tuyos{flex-direction:row;justify-content:center}
+#tienda{padding:12px 30px 16px}
+
+/* hojas */
+.papel{width:500px;padding:16px 20px;overflow-y:auto}
+.papel>*{flex-shrink:0}
+.papel::-webkit-scrollbar{display:none}
+.papel h2.baja-t{font-size:30px}
+.papel h2{font-size:30px}
+.lista{grid-template-columns:1fr}
+/* Los botones no podían ser grillas hasta 2020: el renglón de cada mano va con flex. */
+.jugadas.mazo .jug,.jug{display:flex;justify-content:flex-start;min-height:30px;width:100%}
+.jugadas.mazo .jug>.manito,.jug>.manito{flex:none;width:80px;height:28px}
+.jug>.nv{margin-left:auto}
+#tip{width:280px}
+.guia{width:400px}
+
+/* cómo jugar, configuración, colección */
+.paso{flex-direction:row}
+.paso .ilus{--cw:86px}
+.paso p{font:800 32px/1.15 var(--num)}
+.paso .meta,.paso .obj-ilus{width:260px}
+.vol{width:210px}
+.ajustes{width:auto}
+.pestanas button{font:700 16px/1.05 var(--cond)}
+.vitrina{padding:12px 20px}
+.datos,.logros{width:560px}
