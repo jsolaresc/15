@@ -97,6 +97,7 @@ Monedas: {}	Coins: {0}	Pièces : {0}	Monete: {0}	Moedas: {0}
 Suma	Sum	Somme	Somma	Soma	
 Rango {}	Rank {0}	Rang {0}	Rango {0}	Grau {0}	
 {} cartas · Rango {}	{0} cards · Rank {1}	{0} cartes · Rang {1}	{0} carte · Rango {1}	{0} cartas · Grau {1}	
+{}: {} fichas × {} mult	{0}: {1} chips × {2} mult	{0} : {1} jetons × {2} mult	{0}: {1} fiches × {2} mult	{0}: {1} fichas × {2} mult	
 {}: {} puntos	{0}: {1} points	{0} : {1} points	{0}: {1} punti	{0}: {1} pontos	
 No vale	Not valid	Invalide	Non vale	Não vale	
 Suma {}, no vale	Sum {0}, not valid	Somme {0}, invalide	Somma {0}, non vale	Soma {0}, não vale	
