@@ -590,7 +590,10 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .seg button.txt{width:auto;padding:0 12px;font:700 16px var(--cond)}
 .seg button[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 .premium-si{font:700 17px var(--cond);color:var(--ocre2)}
-.btn.premium{display:flex;align-items:center;justify-content:center;gap:8px}.btn.premium.hide{display:none}
+.btn.premium.hide{display:none}
+#aInicio,#aInicio+#otra{flex:1 1 auto;padding:0 10px;white-space:nowrap}
+.seguir-r{display:flex;justify-content:center;gap:12px;width:100%}.seguir-r .premium{flex:1 1 auto;padding:0 12px;white-space:nowrap}.seguir-r .premium+.continuar{flex:1.2 1 auto;padding:0 12px}
+.play-demo{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;background:#0008}.play-demo>div{flex:1;display:grid;gap:14px;padding:22px 20px;border-radius:22px 22px 0 0;background:#fff;color:#202124;font:500 17px/1.3 system-ui,sans-serif}.play-demo p{display:flex;justify-content:space-between;margin:0}.play-demo small{color:#5f6368}.play-demo button{min-height:46px;border:0;border-radius:23px;background:#01875f;color:#fff;font:600 16px system-ui,sans-serif}.play-demo button+button{background:none;color:#01875f}
 .desplegable{position:relative;display:block}
 .desplegable select{-webkit-appearance:none;appearance:none;height:42px;min-width:150px;padding:0 38px 0 14px;border:0;border-radius:12px;background:#00000040;color:var(--papel);font:700 17px var(--cond);letter-spacing:.02em;cursor:pointer}
 .desplegable select:focus-visible{outline:2px solid var(--papel);outline-offset:2px}
@@ -690,7 +693,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="abanico" id="abanico" aria-hidden="true"></div>
   <div id="logoCaja"><img id="logo" src="LOGO_QUINZE" alt="Quinze" draggable="false"><i class="logo-brillo" aria-hidden="true"></i></div>
   <nav class="menu">
-    <button id="jugar" class="btn main">Jugar</button>
+    <button id="jugar" class="btn main"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jugar"/></svg>Jugar</button>
     <div class="menu-sec">
       <button data-ir="ayuda"><svg class="i" viewBox="0 0 24 24"><use href="#i-ayuda"/></svg>Cómo jugar</button>
       <button data-ir="ajustes"><svg class="i" viewBox="0 0 24 24"><use href="#i-ajustes"/></svg>Configuración</button>
@@ -707,7 +710,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
     <button class="ico" id="mazoSig" aria-label="Mazo siguiente"><svg class="i" viewBox="0 0 24 24"><use href="#i-der"/></svg></button>
   </div>
-  <div class="pie pie-marco"><button class="btn main" id="empezar">Jugar</button></div>
+  <div class="pie pie-marco"><button class="btn main" id="empezar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jugar"/></svg>Jugar</button></div>
 </section>
 
 <section id="juego" class="pantalla pano hide" aria-label="Partida">
@@ -778,6 +781,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 <div id="vivo" class="sr" aria-live="polite"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-jugar" viewBox="0 0 24 24"><path d="M8 5.2v13.6L18.8 12z" fill="currentColor"/></symbol>
+  <symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4.5h2.4l2.3 10.5h9.6l2.2-7.5H6.2"/><circle cx="9" cy="19" r="1.3" fill="currentColor"/><circle cx="16" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-nueva" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -1538,7 +1544,7 @@ $('empezar').onclick = () => {
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
-    <div class="botones"><button class="btn" id="difVolver">Volver</button><button class="btn main" id="difJugar">Jugar</button></div>`, 'Elegí la dificultad');
+    <div class="botones"><button class="btn" id="difVolver">Volver</button><button class="btn main" id="difJugar">${ico('jugar')}Jugar</button></div>`, 'Elegí la dificultad');
   pintarDifs();
   $('difVolver').onclick = () => cerrarHoja();
   $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
@@ -1584,7 +1590,7 @@ function hojaContinuar(s) {
       <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">Nueva</button><button class="btn main" id="gSeguir">Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -1623,7 +1629,7 @@ function previaRonda() {
     <div class="jefes">${jefes.map(jefe => `<button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>`).join('')}</div>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
     <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${numG(obj)}</div>
-    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
+    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">${ico('jugar')}Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); run.foto = null; run.foto = JSON.stringify(Core.serializar(run)); Core.empezarRonda(run); sel = new Set();
     run.maldiciones.forEach(id => coleccionar('maldiciones', Core.baseMal(id)));
@@ -2320,8 +2326,8 @@ function finRonda() {
       <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
-      ${quedan ? `<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button><div class="sub aviso-cont">Continuar impide conseguir logros</div>${Premium.enlace()}` : ''}
-      <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">Nueva partida</button></div>`, 'Perdiste');
+      ${quedan ? `<div class="seguir-r">${Premium.enlace()}<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button></div><div class="sub aviso-cont">Continuar impide conseguir logros</div>` : ''}
+      <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">${ico('nueva')}Nueva partida</button></div>`, 'Perdiste');
     Premium.conectarEnlace();
     if (quedan) $('seguirR').onclick = async () => {
       const b = $('seguirR'); if (b.disabled) return; b.disabled = true;
