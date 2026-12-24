@@ -40,4 +40,5 @@ Después de cambiar algo en `src/`, corré `python3 build.py` para regenerar `in
 - Paquete: `com.ronavideogames.quinze` (desarrollador Rona Videogames) (capacitor.config.json y android/app/build.gradle). No se puede cambiar después de la primera subida a Google Play.
 - `.github/workflows/android.yml` corre solo a mano (Actions > Android > Run workflow), así los cambios se prueban primero en la web: deja un APK de prueba y, si están los secretos de firma, el AAB para Google Play (pestaña Actions).
 - Anuncios: `src/anuncios.js` (AdMob, solo en la app). Los IDs de los bloques van en `BLOQUES`; vacíos = anuncios de prueba de Google.
+- Premium: `src/premium.js` y `Compras.java` (Google Play, producto `premium`). Solo desde la versión 1.1.0: al correr el workflow se escribe `1.1.0` en "version"; vacío sale `1.0.N`, sin premium. En la web, `?premium` muestra las pantallas con una compra de mentira.
 - A mano: `npm ci && npm run android:sync` y abrir `android/` en Android Studio. Pantalla de inicio: `assets/` (`npx @capacitor/assets generate --android`). Ícono: `python3 herramientas/icono_android.py` (correrlo después de assets, que lo pisa).

@@ -19,7 +19,7 @@ const Anuncios = (() => {
   let t = {}; try { t = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) {}
   t.total = t.total || 0; t.desde = t.desde || 0;
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(t)); } catch (e) {} };
-  const premium = () => { try { return localStorage.getItem('quinze_premium') === '1'; } catch (e) { return false; } };
+  const premium = () => Premium.comprado();
   const id = tipo => BLOQUES[tipo] || PRUEBA[tipo];
   const prueba = tipo => !BLOQUES[tipo];
   // Diagnóstico: lo último que pasó con los anuncios (7 toques al logo de la portada lo muestra).
@@ -88,5 +88,5 @@ const Anuncios = (() => {
   }
 
   const diagnostico = () => ({ app: !!AdMob, listo, premium: premium(), cargado: { ...cargado }, juegoMin: Math.round(t.total / 60e3), desdeUltimoMin: Math.round(t.desde / 60e3), bloques: { intersticial: id('intersticial'), recompensado: id('bonificado') }, log: log.slice() });
-  return { diagnostico, iniciar, trasJefe, paraContinuar, conAnuncio: () => !!AdMob && !premium(), _t: t };
+  return { diagnostico, iniciar, trasJefe, paraContinuar, conAnuncio: () => (!!AdMob || Premium.demo) && !premium(), _t: t };
 })();
