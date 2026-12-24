@@ -591,7 +591,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .seg button[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 .premium-si{font:700 17px var(--cond);color:var(--ocre2)}
 .btn.premium.hide{display:none}
-#sigue{padding:0 10px;white-space:nowrap}
+#sigue,#gSeguir,#gNueva,#difVolver{padding:0 10px;white-space:nowrap}
 #aInicio,#aInicio+#otra{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 .seguir-r{display:flex;justify-content:center;gap:12px;width:100%}.seguir-r .premium{flex:1 1 auto;padding:0 12px;white-space:nowrap}.seguir-r .premium+.continuar{flex:1.2 1 auto;padding:0 12px}
 .play-demo{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;background:#0008}.play-demo>div{flex:1;display:grid;gap:14px;padding:22px 20px;border-radius:22px 22px 0 0;background:#fff;color:#202124;font:500 17px/1.3 system-ui,sans-serif}.play-demo p{display:flex;justify-content:space-between;margin:0}.play-demo small{color:#5f6368}.play-demo button{min-height:46px;border:0;border-radius:23px;background:#01875f;color:#fff;font:600 16px system-ui,sans-serif}.play-demo button+button{background:none;color:#01875f}
@@ -754,7 +754,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="ayuda" class="pantalla oscuro hide" aria-label="Cómo jugar" aria-roledescription="carrusel">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="btn" id="ayTuto">Jugar tutorial</button><span class="total" id="pasoN"></span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="btn" id="ayTuto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jugar"/></svg>Jugar tutorial</button><span class="total" id="pasoN"></span></div>
   <div class="paso" id="paso" aria-live="polite"></div>
   <div class="puntos" id="pasoPuntos" style="padding:6px 0 12px"></div>
   <div class="pie pie-marco pie-pasos"><button class="btn" id="pasoAnt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-atras"/></svg>Anterior</button><button class="btn main" id="pasoSig">Siguiente</button></div>
@@ -2979,7 +2979,7 @@ $('empezar').onclick = () => {
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
-    <div class="botones"><button class="btn" id="difVolver">Volver</button><button class="btn main" id="difJugar">${ico('jugar')}Jugar</button></div>`, 'Elegí la dificultad');
+    <div class="botones"><button class="btn" id="difVolver">${ico('atras')}Volver</button><button class="btn main" id="difJugar">${ico('jugar')}Jugar</button></div>`, 'Elegí la dificultad');
   pintarDifs();
   $('difVolver').onclick = () => cerrarHoja();
   $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
@@ -3025,7 +3025,7 @@ function hojaContinuar(s) {
       <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">${ico('jugar')}Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -3614,7 +3614,7 @@ $('hoja').addEventListener('keydown', e => {
 function menuPausa() {
   if (!run || ocupado || (pantalla === 'juego' && !run.r)) return;
   hoja(`<h2>Pausa</h2>
-    <div class="lista"><button class="btn main" id="pSeguir">Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Inicio</button></div></div>`, 'Pausa');
+    <div class="lista"><button class="btn main" id="pSeguir">${ico('jugar')}Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Inicio</button></div></div>`, 'Pausa');
   $('pSeguir').onclick = cerrarHoja;
   $('pAjustes').onclick = () => { cerrarHoja(); ir('ajustes'); };
   $('pReiniciar').onclick = () => {
@@ -3730,7 +3730,7 @@ function finRonda() {
     const nombres = [['trofeo', 'Ronda'], ['cartas', `Manos sin jugar`], ['sube', 'Ahorro (1 cada 5)'], ['bolsa', run.mazo === 'amarillo' ? 'Mazo amarillo' : 'Mitad de monedas']];
     hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]}</div>
       <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
-      <div class="cobro">${cobro.partes.map((p, i) => p.n || i === 2 ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
+      <div class="cobro">${cobro.partes.map((p, i) => p.n ? `<div>${ico(nombres[i][0])}<span>${nombres[i][1]}</span><b>${p.n > 0 ? '+' : '−'}${plata(Math.abs(p.n))}</b></div>` : '').join('')}<div class="total"><span>Total</span><b id="saldo">${plata(plataAntes)}</b></div></div>
       <div class="botones"><button class="btn main" id="aTienda">Tienda</button></div>`, `Ronda ganada. Cobrás ${cobro.premio}`);
     $('aTienda').onclick = () => { cerrarHoja(); const seguir = () => { Core.avanzar(run); abrirTienda(); }; run.ronda === 2 ? Anuncios.trasJefe(seguir) : seguir(); };
     (async () => {
@@ -4084,7 +4084,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:27' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:29' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
