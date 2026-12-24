@@ -3025,7 +3025,7 @@ function hojaContinuar(s) {
       <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">${ico('jugar')}Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -4084,7 +4084,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:32' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:34' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));

@@ -1591,7 +1591,7 @@ function hojaContinuar(s) {
       <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
-    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">${ico('jugar')}Continuar ${estrellas(s.run.dif || 1)}</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
+    <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
