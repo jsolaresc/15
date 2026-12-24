@@ -35,11 +35,18 @@ const Premium = (() => {
       if (antes !== tiene + precio + comprado()) repintar();
     }).catch(() => {}).finally(() => { revisando = null; });
   }
+  // Solo con ?premium en la web: imita la pantalla de Google, que es donde se ve el precio.
+  const pantallaDemo = () => new Promise(ok => {
+    const d = document.createElement('div'); d.className = 'play-demo';
+    d.innerHTML = `<div><small>Google Play (simulado)</small><p><b>Sin anuncios</b><b translate="no">${esc(precio)}</b></p><button>Comprar</button><button>Cancelar</button></div>`;
+    d.onclick = e => { if (e.target.tagName !== 'BUTTON' && e.target !== d) return; d.remove(); ok({ tiene: e.target === d.querySelector('button') ? 'si' : 'no' }); };
+    document.body.append(d);
+  });
   async function comprar() {
     if (ocupado || !seOfrece()) return;
     ocupado = true;
     try {
-      const r = DEMO ? { tiene: 'si' } : await Play('comprar');
+      const r = DEMO ? await pantallaDemo() : await Play('comprar');
       if (r.tiene !== 'no') anotar(r.tiene);
       if (r.tiene === 'si') { Sonido.fx.brillo(); toast('<span>¡Gracias! Ya no hay anuncios</span>'); }
       if (r.tiene === 'pendiente') toast('<span>Pago pendiente</span>');
@@ -48,7 +55,8 @@ const Premium = (() => {
   }
 
   const seOfrece = () => activo && !!precio && !comprado() && tiene !== 'pendiente';
-  const texto = () => `<span>Sin anuncios</span><b translate="no">${esc(precio)}</b>`;
+  // Sin precio en el botón (Joaquín, 24 dic): se ve al tocar, en la pantalla de Google, que también muestra las ofertas.
+  const texto = () => `${ico('carrito')}<span>Sin anuncios</span>`;
   // Se ofrece en la portada (pedido de Joaquín, 24 dic: a la vista, no en Configuración). Sin producto o en las 1.0.x, no aparece.
   function pintarInicio() { const b = $('premiumI'); b.classList.toggle('hide', !seOfrece()); b.innerHTML = seOfrece() ? texto() : ''; }
   $('premiumI').onclick = () => { Sonido.fx.tocar(); comprar(); };
@@ -57,7 +65,7 @@ const Premium = (() => {
     const estado = !activo ? '' : comprado() ? 'Activo' : tiene === 'pendiente' ? 'Pago pendiente' : '';
     return estado && `<div class="fila"><span>Premium <small>Sin anuncios y Continuar gratis</small></span><span class="premium-si">${estado}</span></div>`;
   };
-  // Botón bajo Continuar, al perder.
+  // Botón a la izquierda de Continuar, al perder.
   const enlace = () => seOfrece() ? `<button class="btn premium" id="premiumR">${texto()}</button>` : '';
   const conectarEnlace = () => { const b = $('premiumR'); if (b) b.onclick = () => { Sonido.fx.tocar(); comprar(); }; };
 
