@@ -711,7 +711,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
     <button class="ico" id="mazoSig" aria-label="Mazo siguiente"><svg class="i" viewBox="0 0 24 24"><use href="#i-der"/></svg></button>
   </div>
-  <div class="pie pie-marco"><button class="btn main" id="empezar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jugar"/></svg>Jugar</button></div>
+  <div class="pie pie-marco"><button class="btn main" id="empezar">Jugar</button></div>
 </section>
 
 <section id="juego" class="pantalla pano hide" aria-label="Partida">
@@ -2979,7 +2979,7 @@ $('empezar').onclick = () => {
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
-    <div class="botones"><button class="btn" id="difVolver">${ico('atras')}Volver</button><button class="btn main" id="difJugar">${ico('jugar')}Jugar</button></div>`, 'Elegí la dificultad');
+    <div class="botones"><button class="btn" id="difVolver">${ico('atras')}Volver</button><button class="btn main" id="difJugar">Jugar</button></div>`, 'Elegí la dificultad');
   pintarDifs();
   $('difVolver').onclick = () => cerrarHoja();
   $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
@@ -4084,7 +4084,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:29' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:32' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
