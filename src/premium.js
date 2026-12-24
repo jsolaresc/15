@@ -17,6 +17,7 @@ const Premium = (() => {
     try { if (t === 'si') localStorage.setItem(CLAVE, '1'); else localStorage.removeItem(CLAVE); } catch (e) {}
   }
   function repintar() {
+    pintarInicio();
     if (pantalla === 'ajustes') pintarAjustes();
     const b = $('premiumR'); if (!b) return;
     b.outerHTML = enlace(); conectarEnlace();
@@ -47,20 +48,22 @@ const Premium = (() => {
   }
 
   const seOfrece = () => activo && !!precio && !comprado() && tiene !== 'pendiente';
-  // Renglón de Configuración: precio para comprar, "Activo" o "Pago pendiente". Sin producto o en las 1.0.x, nada.
+  const texto = () => `<span>Sin anuncios</span><b translate="no">${esc(precio)}</b>`;
+  // Se ofrece en la portada (pedido de Joaquín, 24 dic: a la vista, no en Configuración). Sin producto o en las 1.0.x, no aparece.
+  function pintarInicio() { const b = $('premiumI'); b.classList.toggle('hide', !seOfrece()); b.innerHTML = seOfrece() ? texto() : ''; }
+  $('premiumI').onclick = () => { Sonido.fx.tocar(); comprar(); };
+  // En Configuración queda solo el estado, cuando ya lo compró.
   const fila = () => {
-    const estado = comprado() ? 'Activo' : tiene === 'pendiente' ? 'Pago pendiente' : '';
-    if (!activo || (!estado && !seOfrece())) return '';
-    return `<div class="fila"><span>Premium <small>Sin anuncios y Continuar gratis</small></span>${estado ? `<span class="premium-si">${estado}</span>` : `<button class="btn" id="premiumBtn" aria-label="Comprar Premium" translate="no">${esc(precio)}</button>`}</div>`;
+    const estado = !activo ? '' : comprado() ? 'Activo' : tiene === 'pendiente' ? 'Pago pendiente' : '';
+    return estado && `<div class="fila"><span>Premium <small>Sin anuncios y Continuar gratis</small></span><span class="premium-si">${estado}</span></div>`;
   };
-  const conectarFila = () => { const b = $('premiumBtn'); if (b) b.onclick = () => { Sonido.fx.tocar(); comprar(); }; };
-  // Renglón chico bajo Continuar, al perder.
-  const enlace = () => seOfrece() ? `<button class="premium-r" id="premiumR"><span>Continuar siempre sin anuncios</span> <b translate="no">${esc(precio)}</b></button>` : '';
+  // Botón bajo Continuar, al perder.
+  const enlace = () => seOfrece() ? `<button class="btn premium" id="premiumR">${texto()}</button>` : '';
   const conectarEnlace = () => { const b = $('premiumR'); if (b) b.onclick = () => { Sonido.fx.tocar(); comprar(); }; };
 
   // Al abrir: espera a Google un momento, así quien ya lo compró no ve el aviso de anuncios al reinstalar.
-  const iniciar = () => Play ? Promise.race([revisar(), new Promise(ok => setTimeout(ok, ESPERA))]) : Promise.resolve();
+  const iniciar = () => { pintarInicio(); return Play ? Promise.race([revisar(), new Promise(ok => setTimeout(ok, ESPERA))]) : Promise.resolve(); };
   // Al volver al juego y cuando Google avisa solo: así entran los códigos canjeados en Play Store y los pagos que se acreditan después.
   if (Play) { document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); }); addEventListener('compraNueva', revisar); }
-  return { iniciar, comprado, demo: DEMO, fila, conectarFila, enlace, conectarEnlace };
+  return { iniciar, comprado, demo: DEMO, fila, enlace, conectarEnlace };
 })();
