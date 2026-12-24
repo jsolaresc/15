@@ -2292,9 +2292,9 @@ function finRonda() {
         stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       }
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
-      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande">${numG(r.puntos)}</div>
+      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
+        <div class="botones" style="margin-top:22px"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
       if (nuevo) toastEnFila(mini('mazo', nuevo, { tag: 'span' }) + '<span>Nuevo mazo</span>', 700);
       if (difNueva) toastEnFila(mini('mazo', mz, { tag: 'span' }) + `<span>Nueva dificultad</span>${estrellas(difNueva)}`, 700);
