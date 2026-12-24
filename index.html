@@ -378,7 +378,6 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 @keyframes pistaBtn{50%{box-shadow:0 0 0 4px #fff,0 6px 10px #0006}}
 .acciones{grid-area:acciones;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
 .acciones .btn{min-height:56px;padding:0 10px;gap:6px;font-size:19px}
-@media (max-width:400px){#btnDes svg{display:none}}
 .pila{position:relative;width:40px;aspect-ratio:100/145;justify-self:center}
 .pila .dorso{position:absolute;inset:0;border-radius:5px;border-width:2px}
 .pila .dorso:nth-child(1){transform:translate(-3px,3px)}.pila .dorso:nth-child(2){transform:translate(-1.5px,1.5px)}
@@ -592,6 +591,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .seg button[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 .premium-si{font:700 17px var(--cond);color:var(--ocre2)}
 .btn.premium.hide{display:none}
+#sigue{padding:0 10px;white-space:nowrap}
 #aInicio,#aInicio+#otra{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 .seguir-r{display:flex;justify-content:center;gap:12px;width:100%}.seguir-r .premium{flex:1 1 auto;padding:0 12px;white-space:nowrap}.seguir-r .premium+.continuar{flex:1.2 1 auto;padding:0 12px}
 .play-demo{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;background:#0008}.play-demo>div{flex:1;display:grid;gap:14px;padding:22px 20px;border-radius:22px 22px 0 0;background:#fff;color:#202124;font:500 17px/1.3 system-ui,sans-serif}.play-demo p{display:flex;justify-content:space-between;margin:0}.play-demo small{color:#5f6368}.play-demo button{min-height:46px;border:0;border-radius:23px;background:#01875f;color:#fff;font:600 16px system-ui,sans-serif}.play-demo button+button{background:none;color:#01875f}
@@ -740,7 +740,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   </div>
   <div class="mano" id="mano" role="group" aria-label="Tu mano"></div>
   <div class="acciones">
-    <button class="btn" id="btnDes" disabled><svg class="i" viewBox="0 0 24 24"><use href="#i-descartar"/></svg><span>Descartar</span><i class="badge" id="dess">3</i></button>
+    <button class="btn" id="btnDes" disabled><span>Descartar</span><i class="badge" id="dess">3</i></button>
     <div class="pila" id="pila" role="button" tabindex="0"><span class="dorso"></span><span class="dorso"></span><span class="dorso"></span><b id="mazoN">33</b></div>
     <button class="btn main" id="btnCap" disabled><span>Jugar mano</span><i class="badge" id="caps">5</i></button>
   </div>
@@ -757,7 +757,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="btn" id="ayTuto">Jugar tutorial</button><span class="total" id="pasoN"></span></div>
   <div class="paso" id="paso" aria-live="polite"></div>
   <div class="puntos" id="pasoPuntos" style="padding:6px 0 12px"></div>
-  <div class="pie pie-marco pie-pasos"><button class="btn" id="pasoAnt">Anterior</button><button class="btn main" id="pasoSig">Siguiente</button></div>
+  <div class="pie pie-marco pie-pasos"><button class="btn" id="pasoAnt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-atras"/></svg>Anterior</button><button class="btn main" id="pasoSig">Siguiente</button></div>
 </section>
 
 <section id="ajustes" class="pantalla oscuro hide" aria-label="Configuración">
@@ -783,6 +783,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-jugar" viewBox="0 0 24 24"><path d="M8 5.2v13.6L18.8 12z" fill="currentColor"/></symbol>
+  <symbol id="i-infinito" viewBox="0 0 24 24"><path d="M12 12c-1.8-2.6-3.4-4-5.3-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.3-4zm0 0c1.8 2.6 3.4 4 5.3 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.3 4z"/></symbol>
   <symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4.5h2.4l2.3 10.5h9.6l2.2-7.5H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="16" cy="19" r="1.4"/></symbol>
   <symbol id="i-nueva" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3.5v4.6h-4.6"/></symbol>
   <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
@@ -3063,7 +3064,7 @@ function previaRonda() {
     <div class="jefes">${jefes.map(jefe => `<button class="jefe-chip ${esJefe ? 'ahora' : ''}" data-tip="jefe:${jefe.id}" aria-expanded="false" aria-label="Jefe: ${esc(jefe.nombre)}. ${esc(jefe.desc)}">${mini('mal', jefe, { tag: 'span' })}<span>${esJefe ? '¡Jefe!' : 'Jefe'}</span></button>`).join('')}</div>
     <h2>${Core.NOMBRE_RONDA[run.ronda]}</h2>
     <div class="grande" aria-label="Objetivo ${num(obj)} puntos">${numG(obj)}</div>
-    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">${ico('jugar')}Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
+    <div class="botones">${prom ? `<button class="btn sec" id="saltar" data-tip="saltar" aria-expanded="false" aria-label="Saltar: ver el premio">Saltar${ico('info')}</button>` : ''}<button class="btn main" id="go">Jugar</button></div>`, `Nivel ${run.plaza}, ${Core.NOMBRE_RONDA[run.ronda]}. Objetivo ${num(obj)}`);
   $('go').onclick = () => {
     cerrarHoja(); run.foto = null; run.foto = JSON.stringify(Core.serializar(run)); Core.empezarRonda(run); sel = new Set();
     run.maldiciones.forEach(id => coleccionar('maldiciones', Core.baseMal(id)));
@@ -3720,7 +3721,7 @@ function finRonda() {
       hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande">${numG(r.puntos)}</div>
         ${nuevo || difNueva ? `<div class="par">${nuevo ? `<div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div>` : ''}${difNueva ? `<div>${mini('mazo', mz, { tag: 'span' })}<span>${estrellas(difNueva)}</span><span>Nueva dificultad</span></div>` : ''}</div>` : ''}
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">Modo Infinito</button></div>`, '¡Ganaste la partida!');
+        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
       $('sigue').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { Core.avanzar(run); abrirTienda(); }); };
       $('otra').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { run = null; ir('inicio', { atras: true }); }); };
@@ -3876,7 +3877,7 @@ function pintarTienda() {
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
   encajarTienda();
-  $('renovar').innerHTML = `${ico('descartar')}<span class="bt">Barajar</span><span class="cuesta">${plata(costo)}</span>`;
+  $('renovar').innerHTML = `<span class="bt">Barajar</span><span class="cuesta">${plata(costo)}</span>`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
 }
@@ -3905,7 +3906,7 @@ function pintarAyuda() {
   $('pasoN').textContent = `${pasoI + 1}/${PASOS.length}`;
   $('pasoPuntos').innerHTML = PASOS.map((_, i) => `<i class="${i === pasoI ? 'on' : ''}"></i>`).join('');
   $('pasoAnt').classList.toggle('hide', !pasoI);
-  $('pasoSig').textContent = pasoI === PASOS.length - 1 ? 'Jugar' : 'Siguiente';
+  $('pasoSig').innerHTML = pasoI === PASOS.length - 1 ? ico('jugar') + 'Jugar' : 'Siguiente' + ico('der');
   $('paso').setAttribute('aria-label', `Paso ${pasoI + 1} de ${PASOS.length}`);
 }
 const moverPaso = d => {
@@ -4083,7 +4084,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:23' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:27' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
