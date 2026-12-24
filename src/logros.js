@@ -140,7 +140,7 @@ const Logros = (() => {
 
   const lleva = l => Math.min(l.meta, l.val() || 0);
   const cumplido = l => lleva(l) >= l.meta;
-  let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []), avisoLibre = 0;
+  let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []);
   const fechas = cargar('logrosFechas', {}); // id -> cuándo se consiguió
   const tiene = l => PRUEBA || (ganados || []).includes(l.id);
   const nivel = l => l.id === 'platino' ? 'platino' : l.pts >= 75 ? 'oro' : l.pts >= 25 ? 'plata' : 'bronce';
@@ -172,8 +172,8 @@ const Logros = (() => {
     } catch (e) { /* sin Play Juegos en el celular: los logros siguen en el juego */ }
   }
 
-  // Se llama cada vez que cambian los datos. espera: cuántos avisos de desbloqueo se están mostrando antes.
-  function revisar(espera = 0) {
+  // Se llama cada vez que cambian los datos.
+  function revisar() {
     if (PRUEBA) return;
     const primera = !ganados; ganados = ganados || [];
     const recien = LISTA.filter(l => !ganados.includes(l.id) && cumplido(l));
@@ -182,10 +182,7 @@ const Logros = (() => {
       nuevosL = [...new Set([...nuevosL, ...recien.map(l => l.id)])]; guardar('logrosNuevos', nuevosL); marcarNuevos();
       if (!primera) { recien.forEach(l => { fechas[l.id] = Date.now(); }); guardar('logrosFechas', fechas); }
       // La primera vez se reconocen todos los de antes sin llenar la pantalla de avisos (queda el punto dorado).
-      if (!primera) {
-        const ahora = Date.now(); avisoLibre = Math.max(avisoLibre, ahora + (espera ? espera * 1800 : $('toast').classList.contains('ver') ? 1800 : 0));
-        recien.forEach(l => { setTimeout(() => { Sonido.fx.brillo(); toast(medalla(l) + `<span class="t-logro"><small>Logro</small><b>${esc(l.nombre)}</b></span>`); }, avisoLibre - ahora); avisoLibre += 2000; });
-      }
+      if (!primera) recien.forEach(l => toastEnFila(medalla(l) + `<span class="t-logro"><small>Logro</small><b>${esc(l.nombre)}</b></span>`));
     }
     // Los que se ganaron antes de que el juego guardara la fecha (solo los probadores de diciembre de 2026) llevan el día en que se
     // sumaron los logros. A un jugador nuevo no le pasa: arranca sin logros y cada uno guarda su fecha al conseguirlo.

@@ -658,6 +658,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #toast{position:fixed;left:50%;top:calc(10px + var(--sa-t));z-index:50;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:0 10px 24px #0009;font:700 16px var(--cond);transition:transform .3s}
 #toast{visibility:hidden;opacity:0}
 #toast.ver{transform:translate(-50%,0);visibility:visible;opacity:1}
+#toast{width:max-content;max-width:calc(100vw - 20px)}
+#toast .estrellas{color:var(--ocre)}
 #toast .mini{--mw:30px}
 #toast .medalla{width:44px;height:44px}
 .t-logro{display:grid;gap:1px;line-height:1.1}.t-logro small{font:700 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
@@ -2336,11 +2338,11 @@ function revisarLogros() {
   if (PRUEBA) return;
   const libres = [...Core.MONOS, ...Core.MALDICIONES].filter(x => x.logro && logroOk(x.logro));
   if (!yaLibres) { yaLibres = new Set(cargar('libres', libres.map(x => x.id))); }
-  libres.filter(x => !yaLibres.has(x.id)).forEach((x, i) => setTimeout(() => { Sonido.fx.brillo(); toast((Core.MONOS.includes(x) ? mini('mono', x, { tag: 'span' }) : mini('mal', x, { tag: 'span' })) + `<span>Desbloqueaste: ${esc(x.nombre)}</span>`); }, i * 1800));
+  libres.filter(x => !yaLibres.has(x.id)).forEach(x => toastEnFila((Core.MONOS.includes(x) ? mini('mono', x, { tag: 'span' }) : mini('mal', x, { tag: 'span' })) + `<span>Desbloqueaste: ${esc(x.nombre)}</span>`));
   const recien = libres.filter(x => !yaLibres.has(x.id)).map(x => x.id);
   if (recien.length) { nuevos = [...new Set([...nuevos, ...recien])]; guardar('nuevos', nuevos); marcarNuevos(); }
   libres.forEach(x => yaLibres.add(x.id)); guardar('libres', [...yaLibres]);
-  Logros.revisar(recien.length);
+  Logros.revisar();
 }
 // Más puntos en una partida (se revisa al ganar cada ronda y al perder).
 const anotarPartida = () => { const z = run && run.resumen; if (z && cuenta()) stats.mejorPartida = Math.max(stats.mejorPartida || 0, z.puntos || 0); };
@@ -2713,6 +2715,12 @@ function coleccionar(tipo, id) {
 }
 let toastT = null;
 function toast(html) { const t = $('toast'); t.innerHTML = html; t.classList.add('ver'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), 1800); }
+// Desbloqueos (mazos, dificultades, Monos, Maldiciones y logros): uno atrás del otro, sin pisarse.
+let toastLibre = 0;
+function toastEnFila(html, espera = 0) {
+  const ahora = Date.now(); toastLibre = Math.max(toastLibre, ahora + espera, ahora + ($('toast').classList.contains('ver') ? 1800 : 0));
+  setTimeout(() => { Sonido.fx.brillo(); toast(html); }, toastLibre - ahora); toastLibre += 2000;
+}
 const totales = () => {
   const mz = desbloqueados().length, mo = col.monos.length, ma = col.maldiciones.length;
   return { mz, mo, ma, tot: mz + mo + ma, max: Core.MAZOS.length + Core.MONOS.length + Core.MALDICIONES.length };
@@ -3718,11 +3726,12 @@ function finRonda() {
         stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       }
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
-      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande">${numG(r.puntos)}</div>
-        ${nuevo || difNueva ? `<div class="par">${nuevo ? `<div>${mini('mazo', nuevo, { tag: 'span' })}<span>Nuevo mazo</span></div>` : ''}${difNueva ? `<div>${mini('mazo', mz, { tag: 'span' })}<span>${estrellas(difNueva)}</span><span>Nueva dificultad</span></div>` : ''}</div>` : ''}
+      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
+        <div class="botones" style="margin-top:22px"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
+      if (nuevo) toastEnFila(mini('mazo', nuevo, { tag: 'span' }) + '<span>Nuevo mazo</span>', 700);
+      if (difNueva) toastEnFila(mini('mazo', mz, { tag: 'span' }) + `<span>Nueva dificultad</span>${estrellas(difNueva)}`, 700);
       $('sigue').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { Core.avanzar(run); abrirTienda(); }); };
       $('otra').onclick = () => { cerrarHoja(); Anuncios.trasJefe(() => { run = null; ir('inicio', { atras: true }); }); };
       return;
@@ -4084,7 +4093,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:34' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-24 06:39' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4539,7 +4548,7 @@ const Logros = (() => {
 
   const lleva = l => Math.min(l.meta, l.val() || 0);
   const cumplido = l => lleva(l) >= l.meta;
-  let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []), avisoLibre = 0;
+  let ganados = cargar('logros', null), nuevosL = cargar('logrosNuevos', []);
   const fechas = cargar('logrosFechas', {}); // id -> cuándo se consiguió
   const tiene = l => PRUEBA || (ganados || []).includes(l.id);
   const nivel = l => l.id === 'platino' ? 'platino' : l.pts >= 75 ? 'oro' : l.pts >= 25 ? 'plata' : 'bronce';
@@ -4571,8 +4580,8 @@ const Logros = (() => {
     } catch (e) { /* sin Play Juegos en el celular: los logros siguen en el juego */ }
   }
 
-  // Se llama cada vez que cambian los datos. espera: cuántos avisos de desbloqueo se están mostrando antes.
-  function revisar(espera = 0) {
+  // Se llama cada vez que cambian los datos.
+  function revisar() {
     if (PRUEBA) return;
     const primera = !ganados; ganados = ganados || [];
     const recien = LISTA.filter(l => !ganados.includes(l.id) && cumplido(l));
@@ -4581,10 +4590,7 @@ const Logros = (() => {
       nuevosL = [...new Set([...nuevosL, ...recien.map(l => l.id)])]; guardar('logrosNuevos', nuevosL); marcarNuevos();
       if (!primera) { recien.forEach(l => { fechas[l.id] = Date.now(); }); guardar('logrosFechas', fechas); }
       // La primera vez se reconocen todos los de antes sin llenar la pantalla de avisos (queda el punto dorado).
-      if (!primera) {
-        const ahora = Date.now(); avisoLibre = Math.max(avisoLibre, ahora + (espera ? espera * 1800 : $('toast').classList.contains('ver') ? 1800 : 0));
-        recien.forEach(l => { setTimeout(() => { Sonido.fx.brillo(); toast(medalla(l) + `<span class="t-logro"><small>Logro</small><b>${esc(l.nombre)}</b></span>`); }, avisoLibre - ahora); avisoLibre += 2000; });
-      }
+      if (!primera) recien.forEach(l => toastEnFila(medalla(l) + `<span class="t-logro"><small>Logro</small><b>${esc(l.nombre)}</b></span>`));
     }
     // Los que se ganaron antes de que el juego guardara la fecha (solo los probadores de diciembre de 2026) llevan el día en que se
     // sumaron los logros. A un jugador nuevo no le pasa: arranca sin logros y cada uno guarda su fecha al conseguirlo.
