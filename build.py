@@ -52,6 +52,8 @@ ui = ui.replace('/*MARCO*/', ':root{' + ''.join(f'--m-{f.stem}:url({datauri(f)})
 import datetime
 analitica = (raiz / 'src/analitica.js').read_text(encoding='utf-8').replace('VERSION_BUILD', datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
 ui = ui.replace('/*ANALITICA*/', analitica)
+# Premium (src/premium.js): compra única con Google Play, desde la 1.1.0.
+ui = ui.replace('/*PREMIUM*/', (raiz / 'src/premium.js').read_text(encoding='utf-8'))
 # Anuncios de AdMob (src/anuncios.js): solo funcionan dentro de la app de Android.
 ui = ui.replace('/*ANUNCIOS*/', (raiz / 'src/anuncios.js').read_text(encoding='utf-8'))
 # Logros (src/logros.js): los del juego y su envío a Google Play Juegos.
