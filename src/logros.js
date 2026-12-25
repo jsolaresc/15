@@ -168,7 +168,7 @@ const Logros = (() => {
     try {
       if (!conectado) conectado = !!(await Play('entrar')).conectado;
       if (!conectado) return;
-      mandar(); await Play('mostrar');
+      mandar(); Nube.sincronizar(); await Play('mostrar');
     } catch (e) { /* sin Play Juegos en el celular: los logros siguen en el juego */ }
   }
 
@@ -192,6 +192,9 @@ const Logros = (() => {
   }
   const vistos = () => { nuevosL = []; guardar('logrosNuevos', nuevosL); marcarNuevos(); };
   function borrar() { ganados = []; guardar('logros', ganados); for (const id in fechas) delete fechas[id]; guardar('logrosFechas', fechas); vistos(); }
+
+  // Lo guardado cambió por fuera (src/nube.js trajo progreso de otro celular).
+  function recargar() { ganados = cargar('logros', null); for (const id in fechas) delete fechas[id]; Object.assign(fechas, cargar('logrosFechas', {})); }
 
   // "22 dic 2026", sin los "de" ni los puntos que agregan algunos idiomas.
   const fecha = t => new Date(t).toLocaleDateString(I18N.locale, { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ de /g, ' ').replace(/\./g, '');
@@ -218,5 +221,5 @@ const Logros = (() => {
     try { conectado = !!(await Play('estado')).conectado; } catch (e) { conectado = false; }
     mandar();
   }
-  return { LISTA, PLAY, revisar, iniciar, borrar, vistos, html, verEnPlay, medalla, nivel, total: () => LISTA.filter(tiene).length, hayNuevos: () => nuevosL.length > 0 };
+  return { LISTA, PLAY, revisar, iniciar, borrar, recargar, vistos, html, verEnPlay, medalla, nivel, total: () => LISTA.filter(tiene).length, hayNuevos: () => nuevosL.length > 0 };
 })();
