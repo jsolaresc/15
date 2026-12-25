@@ -589,6 +589,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .seg button.txt{width:auto;padding:0 12px;font:700 16px var(--cond)}
 .seg button[aria-pressed=true]{background:var(--papel);color:var(--tinta)}
 .premium-si{font:700 17px var(--cond);color:var(--ocre2)}
+#nubeEstado{flex:none}#nubeEstado .premium-si{color:var(--ocre)}
 .btn.premium.hide{display:none}
 #sigue,#gSeguir,#gNueva,#difVolver{padding:0 10px;white-space:nowrap}
 #aInicio,#aInicio+#otra{flex:1 1 auto;padding:0 10px;white-space:nowrap}
@@ -858,7 +859,9 @@ const plata = n => `<span class="pl">${MONEDA}${n}</span>`;
 
 /* ---------- Guardado local ---------- */
 const cargar = (k, d) => { try { const v = localStorage.getItem('quince.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-const guardar = (k, v) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} };
+// alGuardar: src/nube.js lo usa para saber que hay algo nuevo para subir a Google Play (callado = lo está escribiendo ella misma).
+let alGuardar = null;
+const guardar = (k, v, callado) => { try { localStorage.setItem('quince.' + k, JSON.stringify(v)); } catch (e) {} if (alGuardar && !callado) alGuardar(k); };
 
 const AJ0 = { tutorial: false, cartas: 'reales', general: 100, musica: 100, musicaV: 3, efectos: 100, vibracion: true, rapida: false };
 const aj = Object.assign({}, AJ0, cargar('ajustes', {}));
@@ -871,7 +874,7 @@ let col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}))
 // Datos del jugador para la Colección.
 const STATS0 = () => ({ mazos: {}, racha: 0, mejorRacha: 0, partidas: 0, ganadas: 0, manos: 0, cartas: {}, jugadas: {}, mejorMano: 0, monos: {}, plazaMax: 0 });
 let stats = Object.assign(STATS0(), cargar('stats', {}));
-const guardarStats = () => guardar('stats', stats);
+const guardarStats = () => { stats.t = Date.now(); guardar('stats', stats); };
 function anotarMano(cartas, p) {
   if (!cuenta()) return;
   stats.manos++; cartas.forEach(c => { const k = c.palo + '-' + c.valor; stats.cartas[k] = (stats.cartas[k] || 0) + 1; });
@@ -1237,6 +1240,13 @@ function ir(id, { atras = false } = {}) {
 function volver() { const p = volverA.pop() || 'inicio'; ir(p, { atras: true }); if ((p === 'juego' && run && run.r) || (p === 'tienda' && run)) menuPausa(); }
 $$('[data-volver]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); volver(); });
 $$('[data-ir]').forEach(b => b.onclick = () => { Sonido.fx.tocar(); ir(b.dataset.ir); });
+// Lo llama src/nube.js cuando trae progreso de otro celular.
+function recargarProgreso() {
+  col = Object.assign({ monos: [], maldiciones: [] }, cargar('coleccion', {}));
+  stats = Object.assign(STATS0(), cargar('stats', {}));
+  yaLibres = null; Logros.recargar(); revisarLogros(); marcarNuevos();
+  ({ ajustes: pintarAjustes, coleccion: pintarColeccion, mazos: pintarMazos }[pantalla] || (() => {}))();
+}
 if (PRUEBA) document.getElementById('logoCaja').insertAdjacentHTML('afterend', '<div class="prueba-tag">Versión de prueba · todo desbloqueado</div>');
 const vivo = t => { $('vivo').textContent = ''; setTimeout(() => $('vivo').textContent = t, 30); };
 
@@ -1579,7 +1589,7 @@ function guardarPartida(donde) {
   if (!run) return;
   guardar('partida', { donde, ts: Date.now(), ofertas: donde === 'tienda' ? ofertas : null, tiradas, ...Core.serializar(run) });
 }
-function borrarPartida() { guardar('partida', null); }
+function borrarPartida() { guardar('partida', null); guardar('partidaFin', Date.now()); }
 function partidaGuardada() { const s = cargar('partida', null); return s && s.v === 1 ? s : null; }
 function continuar(s) {
   run = Core.restaurar(s); if (!run) { borrarPartida(); return; }
@@ -2513,7 +2523,7 @@ function pintarAjustes() {
     ${navigator.vibrate ? llave('vibracion', 'Vibración') : ''}
     ${llave('rapida', 'Modo rápido', 'Menos animaciones')}
     <div class="fila"><span>Tutorial</span><button class="btn" id="tutoBtn">${aj.tutorial ? 'Repetir' : 'Pendiente'}</button></div>
-    ${Premium.fila()}
+    ${Premium.fila()}${Nube.fila()}
     <div class="fila"><span>Progreso <small>${totales().tot}/${totales().max} en la colección</small></span><button class="btn" id="borrar">Borrar</button></div>`;
   $('idiomaSel').onchange = e => { aj.idioma = e.target.value; guardarAj(); Sonido.fx.tocar(); I18N.cambiar(aj.idioma); pintarAjustes(); };
   $$('#ajustesLista .seg button[data-k]').forEach(b => b.onclick = () => { aj[b.dataset.k] = b.dataset.v; guardarAj(); Sonido.fx.tocar(); pintarAjustes(); aplicarOrientacion(); });
@@ -2527,12 +2537,13 @@ function pintarAjustes() {
     if (b.dataset.k === 'vibracion') vibrar(20);
     aplicarMovimiento();
   });
+  Nube.conectarBoton();
   $('tutoBtn').onclick = () => { aj.tutorial = aj.tutoTienda = aj.tutoSaltar = false; guardarAj(); Sonido.fx.tocar(); pintarAjustes(); vivo('El tutorial se repite en la próxima partida'); };
   $('borrar').onclick = () => {
     const b = $('borrar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Seguro?'; return; }
-    try { localStorage.removeItem('quince.mazos'); localStorage.removeItem('quince.coleccion'); localStorage.removeItem('quince.stats'); } catch (e) {}
-    col = { monos: [], maldiciones: [] }; stats = STATS0(); Logros.borrar(); pintarAjustes(); vivo('Progreso borrado');
+    try { localStorage.removeItem('quince.mazos'); localStorage.removeItem('quince.coleccion'); localStorage.removeItem('quince.stats'); localStorage.removeItem('quince.dificultades'); localStorage.removeItem('quince.libres'); } catch (e) {}
+    col = { monos: [], maldiciones: [] }; stats = STATS0(); yaLibres = null; nuevos = []; guardar('nuevos', nuevos); Logros.borrar(); Nube.borrar(); pintarAjustes(); vivo('Progreso borrado');
   };
 }
 const guardarAj = () => guardar('ajustes', aj);
@@ -2656,8 +2667,9 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
 /*PREMIUM*/
 /*ANUNCIOS*/
 /*LOGROS*/
+/*NUBE*/
 /*ACTUALIZAR*/
-marcarNuevos(); Logros.iniciar();
+marcarNuevos(); Logros.iniciar(); Nube.iniciar();
 // Primero el aviso de consentimiento de los anuncios, después el de nueva versión: nunca los dos juntos.
 Premium.iniciar().then(() => Anuncios.iniciar({ enPartida: () => !!run })).finally(Actualizar.revisar);
 // Diagnóstico oculto de anuncios: 7 toques seguidos al logo de la portada.

@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(JuegosPlay.class);
         registerPlugin(Actualizar.class);
         registerPlugin(Compras.class);
+        registerPlugin(Nube.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         pantallaCompleta();

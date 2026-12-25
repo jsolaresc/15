@@ -58,6 +58,8 @@ ui = ui.replace('/*PREMIUM*/', (raiz / 'src/premium.js').read_text(encoding='utf
 ui = ui.replace('/*ANUNCIOS*/', (raiz / 'src/anuncios.js').read_text(encoding='utf-8'))
 # Logros (src/logros.js): los del juego y su envío a Google Play Juegos.
 ui = ui.replace('/*LOGROS*/', (raiz / 'src/logros.js').read_text(encoding='utf-8'))
+# Progreso en Google Play Juegos (src/nube.js): solo en la app de Android.
+ui = ui.replace('/*NUBE*/', (raiz / 'src/nube.js').read_text(encoding='utf-8'))
 # Aviso de nueva versión (src/actualizar.js): solo en la app de Android instalada desde Google Play.
 ui = ui.replace('/*ACTUALIZAR*/', (raiz / 'src/actualizar.js').read_text(encoding='utf-8'))
 # Figuras (sota, caballo, rey) por palo: figuras/<palo>-<figura>.webp, dibujos de Joaquín.
