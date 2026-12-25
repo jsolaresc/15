@@ -251,6 +251,8 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mini.mono.leg{box-shadow:0 0 0 1.5px var(--dorado1),0 0 12px #f1cf7f70}
 
 /* ---------- tooltip ---------- */
+#tip.justo,#tip.justo[class]{width:max-content;max-width:min(280px,calc(100vw - 24px))}
+#tip.justo p{margin:0;font-weight:600}
 #tip{position:fixed;z-index:40;transform:translateZ(0);width:min(280px,calc(100vw - 24px));padding:12px 14px;border-radius:12px;background:var(--papel);color:var(--tinta);box-shadow:0 12px 30px #000b;font:500 15px/1.35 var(--ui)}
 #tip b{display:block;font:800 19px/1.15 var(--num)}
 #tip small{display:block;font:700 13px var(--cond);letter-spacing:.04em;color:var(--tinta2);margin:2px 0 6px;text-transform:uppercase}
@@ -1317,6 +1319,8 @@ function abrirTip(el) {
   tipDe = el; el.setAttribute('aria-expanded', 'true');
   $('tipC').innerHTML = html;
   const tip = $('tip'); tip.classList.remove('hide', 'arriba', 'abajo');
+  // Textos de una línea (los mazos en Datos): el globo se ajusta al texto en lugar de ocupar el ancho fijo.
+  tip.classList.toggle('justo', el.dataset.tip.startsWith('col:mazot.'));
   const b = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
   const x = Math.max(12, Math.min(innerWidth - t.width - 12, b.left + b.width / 2 - t.width / 2));
   const cabeAbajo = b.bottom + 12 + t.height < innerHeight - 8, cabeArriba = b.top - t.height - 12 >= 8;
