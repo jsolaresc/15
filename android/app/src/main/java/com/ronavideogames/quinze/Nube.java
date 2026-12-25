@@ -122,14 +122,6 @@ public class Nube extends Plugin {
         });
     }
 
-    // Pantalla de Google con la copia guardada (solo para mirar: el juego la une solo al abrirse).
-    @PluginMethod
-    public void ver(PluginCall call) {
-        enPrincipal(call, () -> play().getSelectSnapshotIntent("Quinze", false, false, 1)
-            .addOnSuccessListener(i -> { getActivity().startActivityForResult(i, 9004); call.resolve(); })
-            .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage()))));
-    }
-
     @PluginMethod
     public void soltar(PluginCall call) {
         enPrincipal(call, () -> { cerrar(); call.resolve(); });
