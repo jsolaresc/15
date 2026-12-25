@@ -127,20 +127,11 @@ const Nube = (() => {
     } catch (e) { pintar('Sin guardar'); }
   }
 
-  // Fila de Configuración: dice si el progreso ya está en Google Play.
-  const valor = () => conectado ? `<button class="nube-si" id="nubeInfo">${estado || 'Guardando'}${ico('atras')}</button>` : '<button class="btn" id="nubeB">Conectar</button>';
+  // Fila de Configuración: dice si el progreso ya está en Google Play, en gris y sin nada para tocar (Joaquín, 25 dic).
+  // Google no deja desvincular la cuenta desde el juego: se hace en los ajustes de Play Juegos. Si falla, se reintenta solo.
+  const valor = () => conectado ? `<span class="nube-si">${estado || 'Guardando'}</span>` : '<button class="btn" id="nubeB">Conectar</button>';
   const fila = () => Play ? `<div class="fila"><span>Google Play <small>Guarda tu progreso</small></span><span id="nubeEstado">${valor()}</span></div>` : '';
-  // Al tocar el estado (Joaquín, 25 dic: sin amarillo, que no parezca importante): cómo funciona y la copia que tiene Google.
-  const AVISO = { 'Sin guardar': 'No se pudo guardar. El juego vuelve a probar solo.', 'Sin internet': 'Lo último que jugaste se sube cuando vuelva internet.' };
-  function explicar() {
-    const mal = estado === 'Sin guardar';
-    hoja(`<h2>Google Play</h2><p class="nube-t">Tu progreso se guarda automáticamente en tu cuenta de Google. Si cambiás de celular, abrí el juego y aparece.</p>
-      ${AVISO[estado] ? `<p class="nube-t"><b>${AVISO[estado]}</b></p>` : ''}
-      <div class="botones"><button class="btn" id="nubeVer">${mal ? 'Reintentar' : 'Ver copia'}</button><button class="btn main" id="nubeOk">Listo</button></div>`, 'Google Play');
-    $('nubeOk').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
-    $('nubeVer').onclick = () => { Sonido.fx.tocar(); if (mal) { cerrarHoja(); sincronizar(); } else Play('Nube', 'ver').catch(() => toast('<span>No se pudo abrir</span>')); };
-  }
-  function conectarBoton() { const i = $('nubeInfo'); if (i) i.onclick = () => { Sonido.fx.tocar(); explicar(); }; const b = $('nubeB'); if (b) b.onclick = () => { Sonido.fx.tocar(); b.disabled = true; conectar().finally(() => { b.disabled = false; }); }; }
+  function conectarBoton() { const b = $('nubeB'); if (b) b.onclick = () => { Sonido.fx.tocar(); b.disabled = true; conectar().finally(() => { b.disabled = false; }); }; }
 
   function iniciar() {
     if (!Play) return;
