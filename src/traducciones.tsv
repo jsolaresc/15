@@ -132,6 +132,12 @@ Cobrar	Collect	Encaisser	Incassa	Receber
 Récord del Modo Infinito: Nivel {} · {}	Endless Mode record: Level {0} · {1}	Record du Mode Infini : Niveau {0} · {1}	Record Modalità Infinita: Livello {0} · {1}	Recorde do Modo Infinito: Nível {0} · {1}	
 Monos	Monos	Monos	Monos	Monos	
 Puntos en la partida	Points this game	Points de la partie	Punti nella partita	Pontos na partida	
+Compartir	Share	Partager	Condividi	Compartilhar	
+Así me fue en esta partida	Here's how my game went	Voilà ma partie	Ecco com'è andata la mia partita	Foi assim a minha partida	
+Así me fue en esta partida de Quinze	Here's how my Quinze game went	Voilà ma partie de Quinze	Ecco com'è andata la mia partita a Quinze	Foi assim a minha partida de Quinze	
+¡Gané!	I won!	J'ai gagné !	Ho vinto!	Venci!	
+Imagen guardada	Image saved	Image enregistrée	Immagine salvata	Imagem salva	
+No se pudo compartir	Couldn't share	Partage impossible	Condivisione non riuscita	Não foi possível compartilhar	
 Mejor mano	Best hand	Meilleure main	Mano migliore	Melhor mão	
 Mano favorita	Favorite hand	Main favorite	Mano preferita	Mão favorita	
 Manos jugadas	Hands played	Mains jouées	Mani giocate	Mãos jogadas	
@@ -779,6 +785,7 @@ De tal palo	Well Suited	Monochrome	Tinta unita	Tudo do mesmo naipe
 Tené todas las cartas del mazo del mismo palo	Have every card in your deck be the same suit	Aie toutes les cartes du paquet de la même couleur	Abbi tutte le carte del mazzo dello stesso seme	Tenha todas as cartas do baralho do mesmo naipe	Ten todas las cartas del mazo del mismo palo
 Rompemaldiciones	Curse Breaker	Brise-malédictions	Spezzamaledizioni	Quebra-maldições	
 Continuar impide conseguir logros	Continuing prevents earning achievements	Continuer empêche d'obtenir des succès	Continuare impedisce di ottenere obiettivi	Continuar impede conseguir conquistas
+Continuar usados	Continues used	Continuations utilisées	Continua usati	Continuações usadas	
 Continuar usados: {}	Continues used: {0}	Continuations utilisées : {0}	Continua usati: {0}	Continuações usadas: {0}
 Los logros solo están disponibles en partidas sin Continuar.	Achievements only count in games without Continue.	Les succès ne comptent que sans Continuer.	Obiettivi solo nelle partite senza Continua.	Conquistas só em partidas sem Continuar.
 No se pudo actualizar	Couldn't update	Échec de la mise à jour	Aggiornamento non riuscito	Não foi possível atualizar	
