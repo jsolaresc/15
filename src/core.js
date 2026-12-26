@@ -58,7 +58,7 @@
     { id: 'margen', nombre: 'El Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
     // De posición: los Monos se aplican de izquierda a derecha y se pueden reordenar.
     { id: 'padrino', nombre: 'El Padrino', rareza: 'Raro', precio: 9, desc: 'El Mono de su derecha cuenta dos veces', pos: true, logro: 'gana-rojo' },
-    { id: 'imitador', nombre: 'El Mimo', rareza: 'Raro', precio: 8, desc: 'Copia el efecto del Mono de su derecha', pos: true, logro: 'limpia5' },
+    { id: 'imitador', nombre: 'El Mimo', rareza: 'Raro', precio: 8, desc: 'Copia el efecto del Mono de su izquierda', pos: true, logro: 'limpia5' },
     { id: 'tahur', nombre: 'El Tahúr', rareza: 'Poco común', precio: 6, desc: '+2 mult por cada Mono a su izquierda', pos: true },
     { id: 'changarin', nombre: 'El Changarín', rareza: 'Común', precio: 4, desc: '+30 fichas si la mano es una Pareja', logro: 'gana-verde' },
     { id: 'mezquino', nombre: 'El Mezquino', rareza: 'Poco común', precio: 6, desc: 'x2 mult si jugás 2 cartas y no descartaste en la ronda', logro: 'gana-verde' },
@@ -261,16 +261,21 @@
   }
 
   const tiene = (run, id) => run.monos.some(c => c.id === id);
-  // Los efectos activos, de izquierda a derecha. El Imitador toma el efecto del de su derecha;
+  // Los efectos activos, de izquierda a derecha. El Mimo (imitador) toma el efecto del de su izquierda;
   // el Padrino hace que el de su derecha cuente dos veces; el Ladrón apaga uno durante la ronda.
+  // Si el Mimo copia al Padrino, hace de Padrino para el de su derecha (dos veces, porque el Padrino también lo repite a él).
+  // "por" son los Monos que provocan cada repetición, para que la animación los marque.
   function efectos(run) {
     const out = [], ms = run.monos, anulado = run.r && run.r.anulado;
+    const es = (i, id) => !!ms[i] && ms[i].id === id && id !== anulado;
+    const repeticiones = i => es(i - 1, 'padrino') ? [['padrino']]
+      : es(i - 1, 'imitador') && es(i - 2, 'padrino') ? [['imitador'], ['padrino', 'imitador']] : [];
     ms.forEach((m, i) => {
       if (m.id === anulado || m.id === 'padrino') return;
       let id = m.id;
-      if (id === 'imitador') { const d = ms[i + 1]; if (!d || d.id === 'imitador' || d.id === 'padrino' || d.id === anulado) return; id = d.id; }
-      const veces = ms[i - 1] && ms[i - 1].id === 'padrino' && ms[i - 1].id !== anulado ? 2 : 1;
-      for (let k = 0; k < veces; k++) out.push({ id, src: m.id, i });
+      if (id === 'imitador') { const d = ms[i - 1]; if (!d || d.id === 'imitador' || d.id === 'padrino' || d.id === anulado) return; id = d.id; }
+      out.push({ id, src: m.id, i });
+      repeticiones(i).forEach(por => out.push({ id, src: m.id, i, por }));
     });
     return out;
   }
@@ -383,7 +388,7 @@
     const figs = cartas.filter(c => esFigura(run, c)), ids = new Set(cartas.map(c => c.id)), resto = r.mano.filter(c => !ids.has(c.id));
     // Cada Mono, en el orden de la fila. Cada carta que lo dispara es un paso propio (la animación la marca).
     for (const e of efectos(run)) {
-      const id = e.src, add = x => suma('mono', { id, ...x });
+      const id = e.src, add = x => suma('mono', { id, ...(e.por ? { por: e.por } : {}), ...x });
       switch (e.id) {
         case 'contable': add({ f: 3 * cartas.length }); break;
         case 'patron': figs.forEach(c => add({ f: 15, en: c.id })); break;

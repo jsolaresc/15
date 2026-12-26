@@ -206,6 +206,7 @@ Todas las cartas del mismo palo: +{} fichas y +{} mult.	All cards of the same su
 {} fichas × {} mult. Cada +{} suma +{} fichas y +{} mult.	{0} chips × {1} mult. Each +{2} adds +{3} chips and +{4} mult.	{0} jetons × {1} mult. Chaque +{2} ajoute +{3} jetons et +{4} mult.	{0} fiches × {1} mult. Ogni +{2} aggiunge +{3} fiches e +{4} mult.	{0} fichas × {1} mult. Cada +{2} soma +{3} fichas e +{4} mult.	
 (ahora +{} mult)	(now +{0} mult)	(actuellement +{0} mult)	(ora +{0} mult)	(agora +{0} mult)	
 (ahora copia a {})	(now copying {0})	(copie actuellement {0})	(ora copia {0})	(agora copia {0})	
+(no hay nadie a su izquierda)	(there's no one to its left)	(personne à sa gauche)	(non c'è nessuno alla sua sinistra)	(não há ninguém à esquerda)	
 (no hay nadie a su derecha)	(there's no one to its right)	(personne à sa droite)	(non c'è nessuno alla sua destra)	(não há ninguém à direita)	
 (ahora: {})	(now: {0})	(actuellement : {0})	(ora: {0})	(agora: {0})	
 Se aplican de izquierda a derecha: arrastralos para ordenarlos.	They apply from left to right: drag them to reorder.	Ils s'appliquent de gauche à droite : fais-les glisser pour les ordonner.	Si applicano da sinistra a destra: trascinali per ordinarli.	Valem da esquerda para a direita: arraste para ordenar.	Se aplican de izquierda a derecha: arrástralos para ordenarlos.
@@ -452,7 +453,7 @@ x{} mult si la mano tiene un rey	x{0} mult if the hand has a king	x{0} mult si l
 +{} Mano en la ronda al jugar tu tercera figura	+{0} Hand this round when you play your third face card	+{0} Main dans la manche en jouant ta troisième figure	+{0} Mano nel round quando giochi la terza figura	+{0} Mão na rodada ao jogar sua terceira figura	
 Las manos también valen si suman {} o {}	Hands also count if they add up to {0} or {1}	Les mains comptent aussi si elles font {0} ou {1}	Le mani valgono anche se sommano {0} o {1}	As mãos também valem se somarem {0} ou {1}	
 El Mono de su derecha cuenta dos veces	The Mono to its right counts twice	Le Mono à sa droite compte deux fois	Il Mono alla sua destra conta due volte	O Mono à direita conta duas vezes	
-Copia el efecto del Mono de su derecha	Copies the effect of the Mono to its right	Copie l'effet du Mono à sa droite	Copia l'effetto del Mono alla sua destra	Copia o efeito do Mono à direita	
+Copia el efecto del Mono de su izquierda	Copies the effect of the Mono to its left	Copie l'effet du Mono à sa gauche	Copia l'effetto del Mono alla sua sinistra	Copia o efeito do Mono à esquerda	
 +{} mult por cada Mono a su izquierda	+{0} mult for each Mono to its left	+{0} mult par Mono à sa gauche	+{0} mult per ogni Mono alla sua sinistra	+{0} mult por Mono à esquerda	
 +{} fichas si la mano es una Pareja	+{0} chips if the hand is a Pair	+{0} jetons si la main est une Paire	+{0} fiches se la mano è una Coppia	+{0} fichas se a mão for um Par	
 x{} mult si jugás {} cartas y no descartaste en la ronda	x{0} mult if you play {1} cards and haven't discarded this round	x{0} mult si tu joues {1} cartes sans avoir défaussé dans la manche	x{0} mult se giochi {1} carte e non hai scartato nel round	x{0} mult se jogar {1} cartas sem ter descartado na rodada	x{0} mult si juegas {1} cartas y no descartaste en la ronda
@@ -659,6 +660,7 @@ El Mono	The Monkey	Le Singe	La Scimmia	O Macaco
 Modo Infinito · Nivel {}	Endless Mode · Level {0}	Mode Infini · Niveau {0}	Modalità Infinita · Livello {0}	Modo Infinito · Nível {0}	
 {} (ahora +{} mult)	{0} (now +{1} mult)	{0} (actuellement +{1} mult)	{0} (ora +{1} mult)	{0} (agora +{1} mult)	
 {} (ahora copia a {})	{0} (now copying {1})	{0} (copie actuellement {1})	{0} (ora copia {1})	{0} (agora copia {1})	
+{} (no hay nadie a su izquierda)	{0} (there's no one to its left)	{0} (personne à sa gauche)	{0} (non c'è nessuno alla sua sinistra)	{0} (não há ninguém à esquerda)	
 {} (no hay nadie a su derecha)	{0} (there's no one to its right)	{0} (personne à sa droite)	{0} (non c'è nessuno alla sua destra)	{0} (não há ninguém à direita)	
 {} (ahora: {})	{0} (now: {1})	{0} (actuellement : {1})	{0} (ora: {1})	{0} (agora: {1})	
 Mono · {} · Rebaja	Mono · {0} · Discount	Mono · {0} · Rabais	Mono · {0} · Sconto	Mono · {0} · Desconto	
