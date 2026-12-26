@@ -8,6 +8,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.games.GamesClientStatusCodes;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.SnapshotsClient.DataOrConflict;
@@ -44,7 +46,14 @@ public class Nube extends Plugin {
 
     private void fallar(PluginCall call, Exception e) {
         cerrar();
-        call.reject(String.valueOf(e.getMessage()));
+        call.reject(motivo(e));
+    }
+
+    // Para el diagnóstico: el código de Google dice mucho más que "falló".
+    private static String motivo(Exception e) {
+        if (!(e instanceof ApiException)) return String.valueOf(e);
+        int codigo = ((ApiException) e).getStatusCode();
+        return codigo + " " + GamesClientStatusCodes.getStatusCodeString(codigo) + " · " + e.getMessage();
     }
 
     private void cerrar() {
@@ -75,11 +84,36 @@ public class Nube extends Plugin {
     public void abrir(PluginCall call) {
         enPrincipal(call, () -> {
             cerrar();
-            play().open(NOMBRE, true, SnapshotsClient.RESOLUTION_POLICY_MANUAL)
-                .addOnSuccessListener(r -> {
-                    try { call.resolve(new JSObject().put("datos", recibir(r))); } catch (Exception e) { fallar(call, e); }
-                })
-                .addOnFailureListener(e -> fallar(call, e));
+            // Primero se trae la lista de Google: en un celular recién conectado, abrir directo puede crear un guardado vacío
+            // que después choca con el del celular viejo. Si no se puede traer, un celular nuevo espera; los demás siguen.
+            play().load(true).addOnCompleteListener(t -> {
+                if (t.isSuccessful()) {
+                    if (t.getResult().get() != null) t.getResult().get().release();
+                } else if (call.getBoolean("nuevo", false)) {
+                    fallar(call, t.getException());
+                    return;
+                }
+                abrirCon(call, SnapshotsClient.RESOLUTION_POLICY_MANUAL, null);
+            });
+        });
+    }
+
+    // Si hay choque y alguna copia no se puede leer, se vuelve a abrir quedándose con la de Google. No se pierde nada:
+    // la otra copia es de este mismo celular, y el juego vuelve a sumar lo suyo antes de guardar.
+    private void abrirCon(PluginCall call, int regla, String antes) {
+        play().open(NOMBRE, true, regla).addOnCompleteListener(t -> {
+            try {
+                if (!t.isSuccessful()) throw t.getException();
+                call.resolve(new JSObject().put("datos", recibir(t.getResult())));
+            } catch (Exception e) {
+                if (antes == null) {
+                    cerrar();
+                    abrirCon(call, SnapshotsClient.RESOLUTION_POLICY_LAST_KNOWN_GOOD, motivo(e));
+                    return;
+                }
+                cerrar();
+                call.reject(antes + " | " + motivo(e));
+            }
         });
     }
 
