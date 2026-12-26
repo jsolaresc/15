@@ -4142,7 +4142,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 03:40' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 04:17' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4295,7 +4295,7 @@ const Premium = (() => {
   const DEMO = !cap?.isNativePlatform?.() && new URLSearchParams(location.search).has('premium');
   const Play = cap?.isNativePlatform?.() && typeof cap.nativePromise === 'function'
     ? metodo => cap.nativePromise('Compras', metodo, {}) : null;
-  let activo = DEMO, precio = DEMO ? 'US$ 1,90' : '', tiene = 'no', ocupado = false, revisando = null;
+  let activo = DEMO, precio = DEMO ? 'US$ 1,90' : '', tiene = 'no', ocupado = false, revisando = null, prueba = false;
 
   const comprado = () => { if (DEMO) return tiene === 'si'; try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } };
   function anotar(t) {
@@ -4314,7 +4314,7 @@ const Premium = (() => {
   function revisar() {
     if (!Play || ocupado) return Promise.resolve();
     return revisando = revisando || Play('estado').then(e => {
-      activo = !!e.activo; if (!activo) return;
+      activo = !!e.activo; prueba = e.activo === false; if (!activo) return;
       const antes = tiene + precio + comprado();
       precio = e.precio || ''; anotar(e.tiene);
       if (!antes.endsWith('true') && comprado()) toast('<span>¡Gracias! Ya no hay anuncios</span>'); // código canjeado, pago acreditado o reinstalación
@@ -4359,7 +4359,8 @@ const Premium = (() => {
   const iniciar = () => { pintarInicio(); return Play ? Promise.race([revisar(), new Promise(ok => setTimeout(ok, ESPERA))]) : Promise.resolve(); };
   // Al volver al juego y cuando Google avisa solo: así entran los códigos canjeados en Play Store y los pagos que se acreditan después.
   if (Play) { document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); }); addEventListener('compraNueva', revisar); }
-  return { iniciar, comprado, demo: DEMO, fila, enlace, conectarEnlace };
+  // Versión de prueba 1.0.x de Android (la 1.1.0 y la web no lo son; si no se sabe, tampoco).
+  return { esPrueba: () => prueba, iniciar, comprado, demo: DEMO, fila, enlace, conectarEnlace };
 })();
 
 /* ---------- Anuncios (solo en la app de Android, con AdMob) ----------
@@ -4912,8 +4913,9 @@ marcarNuevos(); Logros.iniciar(); Nube.iniciar();
 // Primero el aviso de consentimiento de los anuncios, después el de nueva versión: nunca los dos juntos.
 Premium.iniciar().then(() => Anuncios.iniciar({ enPartida: () => !!run })).finally(Actualizar.revisar);
 // Diagnóstico oculto de anuncios y del guardado en Google Play: 7 toques seguidos al logo de la portada.
+// Solo en las 1.0.x de prueba de Android: desde la 1.1.0 no está (pedido de Joaquín, 26 dic).
 { let n = 0, tt = 0; $('logoCaja').addEventListener('click', () => { const ahora = Date.now(); n = ahora - tt < 800 ? n + 1 : 1; tt = ahora;
-  if (n < 7) return; n = 0; const d = Anuncios.diagnostico();
+  if (n < 7 || !Premium.esPrueba()) return; n = 0; const d = Anuncios.diagnostico();
   hoja(`<h2>Diagnóstico</h2><pre id="diagNube" style="text-align:left;font-size:12px;white-space:pre-wrap;margin:0 0 12px"></pre><pre style="text-align:left;font-size:12px;white-space:pre-wrap;max-height:45dvh;overflow:auto;margin:0">${esc(
     `App: ${d.app ? 'sí' : 'no'} · Listo: ${d.listo ? 'sí' : 'no'} · Premium: ${d.premium ? 'sí' : 'no'}\nCargados: intersticial ${d.cargado.intersticial ? 'sí' : 'no'}, recompensado ${d.cargado.bonificado ? 'sí' : 'no'}\nJuego: ${d.juegoMin} min · Desde el último: ${d.desdeUltimoMin} min\n\n${d.log.join('\n') || '(sin eventos)'}`)}</pre><div class="botones"><button class="btn main" id="diagOk">Cerrar</button></div>`, 'Diagnóstico');
   Nube.diagnostico().then(t => { const e = $('diagNube'); if (e) e.textContent = t; });
