@@ -2705,11 +2705,12 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
 marcarNuevos(); Logros.iniciar(); Nube.iniciar();
 // Primero el aviso de consentimiento de los anuncios, después el de nueva versión: nunca los dos juntos.
 Premium.iniciar().then(() => Anuncios.iniciar({ enPartida: () => !!run })).finally(Actualizar.revisar);
-// Diagnóstico oculto de anuncios: 7 toques seguidos al logo de la portada.
+// Diagnóstico oculto de anuncios y del guardado en Google Play: 7 toques seguidos al logo de la portada.
 { let n = 0, tt = 0; $('logoCaja').addEventListener('click', () => { const ahora = Date.now(); n = ahora - tt < 800 ? n + 1 : 1; tt = ahora;
   if (n < 7) return; n = 0; const d = Anuncios.diagnostico();
-  hoja(`<h2>Anuncios</h2><pre style="text-align:left;font-size:12px;white-space:pre-wrap;max-height:55dvh;overflow:auto;margin:0">${esc(
-    `App: ${d.app ? 'sí' : 'no'} · Listo: ${d.listo ? 'sí' : 'no'} · Premium: ${d.premium ? 'sí' : 'no'}\nCargados: intersticial ${d.cargado.intersticial ? 'sí' : 'no'}, recompensado ${d.cargado.bonificado ? 'sí' : 'no'}\nJuego: ${d.juegoMin} min · Desde el último: ${d.desdeUltimoMin} min\n\n${d.log.join('\n') || '(sin eventos)'}`)}</pre><div class="botones"><button class="btn main" id="diagOk">Cerrar</button></div>`, 'Diagnóstico de anuncios');
+  hoja(`<h2>Diagnóstico</h2><pre id="diagNube" style="text-align:left;font-size:12px;white-space:pre-wrap;margin:0 0 12px"></pre><pre style="text-align:left;font-size:12px;white-space:pre-wrap;max-height:45dvh;overflow:auto;margin:0">${esc(
+    `App: ${d.app ? 'sí' : 'no'} · Listo: ${d.listo ? 'sí' : 'no'} · Premium: ${d.premium ? 'sí' : 'no'}\nCargados: intersticial ${d.cargado.intersticial ? 'sí' : 'no'}, recompensado ${d.cargado.bonificado ? 'sí' : 'no'}\nJuego: ${d.juegoMin} min · Desde el último: ${d.desdeUltimoMin} min\n\n${d.log.join('\n') || '(sin eventos)'}`)}</pre><div class="botones"><button class="btn main" id="diagOk">Cerrar</button></div>`, 'Diagnóstico');
+  Nube.diagnostico().then(t => { const e = $('diagNube'); if (e) e.textContent = t; });
   $('diagOk').onclick = cerrarHoja; }); }
 }
 </script>

@@ -8,13 +8,17 @@
    - Sin internet, Google deja el guardado en el celular y lo sube después.
    Lo nativo está en Nube.java. En la web no hace nada. */
 const Nube = (() => {
-  const VERSION = 1, CADA = 60e3, LIMITE = 30e3, INTENTOS = 5;
+  const VERSION = 1, CADA = 60e3, LIMITE = 60e3, INTENTOS = 5;
   const CLAVES = ['mazos', 'coleccion', 'stats', 'dificultades', 'logros', 'partida', 'partidaFin'];
   const TUTORIAL = ['tutorial', 'tutoTienda', 'tutoSaltar'];
   const cap = window.Capacitor;
   const Play = cap?.isNativePlatform?.() && typeof cap.nativePromise === 'function'
-    ? (plugin, metodo, opciones = {}) => Promise.race([cap.nativePromise(plugin, metodo, opciones), new Promise((_, no) => setTimeout(() => no(new Error('sin respuesta')), LIMITE))]) : null;
-  let conectado = false, estado = '', ocupado = false, otra = false, pendiente = false, ultima = 0, reloj = null, desde = Date.now();
+    ? (plugin, metodo, opciones = {}) => {
+      const r = cap.nativePromise(plugin, metodo, opciones);
+      // Entrar espera a que la persona elija la cuenta: sin límite de tiempo.
+      return metodo === 'entrar' ? r : Promise.race([r, new Promise((_, no) => setTimeout(() => no(new Error(`sin respuesta (${metodo})`)), LIMITE))]);
+    } : null;
+  let conectado = false, estado = '', ocupado = false, otra = false, pendiente = false, ultima = 0, reloj = null, desde = Date.now(), fallo = '';
 
   /* Unir dos progresos */
   const juntar = (a = [], b = []) => [...new Set([...(a || []), ...(b || [])])];
@@ -89,7 +93,7 @@ const Nube = (() => {
       if (!conectado) { pintar(''); return; }
       pintar('Guardando');
       contarTiempo();
-      let { datos } = await Play('Nube', 'abrir'), listo = false;
+      let { datos } = await Play('Nube', 'abrir', { nuevo: !cargar('nube', 0) }), listo = false;
       for (let i = 0; i < INTENTOS && !listo; i++) {
         const nubes = datos.map(abrirTexto).filter(Boolean);
         const antes = leer();
@@ -106,9 +110,9 @@ const Nube = (() => {
         listo = r.listo; datos = r.datos || [];
       }
       if (!listo) throw new Error('conflicto');
-      ultima = Date.now(); guardar('nube', ultima, true);
+      ultima = Date.now(); guardar('nube', ultima, true); fallo = '';
       pintar(navigator.onLine === false ? 'Sin internet' : 'Guardado');
-    } catch (e) { pendiente = true; pintar('Sin guardar'); }
+    } catch (e) { pendiente = true; fallo = String(e?.message || e); pintar('Sin guardar'); }
     finally {
       ocupado = false;
       if (otra) { otra = false; sincronizar(); } else if (pendiente) programar();
@@ -123,8 +127,9 @@ const Nube = (() => {
   async function conectar() {
     try {
       if (!conectado) conectado = !!(await Play('JuegosPlay', 'entrar')).conectado;
-      if (conectado) { Logros.iniciar(); await sincronizar(); }
-    } catch (e) { pintar('Sin guardar'); }
+      if (!conectado) throw new Error('Google no conectó la cuenta');
+      Logros.iniciar(); await sincronizar();
+    } catch (e) { fallo = String(e?.message || e); pintar('Sin guardar'); toast('<span>No se pudo conectar</span>'); }
   }
 
   // Fila de Configuración: dice si el progreso ya está en Google Play, en gris y sin nada para tocar (Joaquín, 25 dic).
@@ -143,5 +148,12 @@ const Nube = (() => {
     addEventListener('online', sincronizar);
     sincronizar();
   }
-  return { iniciar, sincronizar, borrar, fila, conectarBoton, unir };
+  // Diagnóstico oculto (7 toques al logo): qué cuenta usa este celular y por qué falló.
+  async function diagnostico() {
+    if (!Play) return 'Google Play: no (web)';
+    let perfil; try { perfil = (await Play('JuegosPlay', 'perfil')).nombre; } catch (e) { perfil = `error: ${e?.message || e}`; }
+    const t = cargar('nube', 0);
+    return `Google Play: ${conectado ? 'conectado' : 'sin conectar'} · Perfil: ${perfil}\nEstado: ${estado || '—'} · Último guardado: ${t ? new Date(t).toLocaleString('es-AR') : 'nunca'}\nError: ${fallo || 'ninguno'}`;
+  }
+  return { diagnostico, iniciar, sincronizar, borrar, fila, conectarBoton, unir };
 })();

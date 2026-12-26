@@ -40,6 +40,15 @@ public class JuegosPlay extends Plugin {
             .addOnCompleteListener(t -> responder(call, t.isSuccessful() && t.getResult().isAuthenticated()));
     }
 
+    // Nombre del perfil de Play Juegos en uso, para comparar dos celulares en el diagnóstico.
+    @PluginMethod
+    public void perfil(PluginCall call) {
+        if (!listo(call)) return;
+        PlayGames.getPlayersClient(getActivity()).getCurrentPlayer()
+            .addOnSuccessListener(p -> call.resolve(new JSObject().put("nombre", p.getDisplayName())))
+            .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage())));
+    }
+
     @PluginMethod
     public void desbloquear(PluginCall call) {
         if (!listo(call)) return;
