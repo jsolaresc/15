@@ -653,6 +653,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .perm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .perm span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:#0000000f;font:600 14px var(--ui);color:var(--tinta)}
 .perm svg{width:18px;height:18px}
+.vitrina .mz-d{position:relative;width:var(--mw)}
+.vitrina .mz-d .est-mz{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;gap:1px;padding:3px 5px;border-radius:99px;background:#000000b3;pointer-events:none}
+.vitrina .mz-d .est-mz .i{width:calc(var(--mw) * .13);height:calc(var(--mw) * .13);max-width:14px;max-height:14px;color:#ffffff59;stroke-width:2}
+.vitrina .mz-d .est-mz .i.gan{color:var(--dorado1);fill:var(--dorado1)}
 .vitrina .grilla{display:grid;grid-template-columns:repeat(var(--cols,4),var(--mw));gap:12px;justify-content:center}
 
 /* girá el teléfono */
@@ -2707,6 +2711,8 @@ function desbloquearSiguiente(id) {
 }
 // Dificultades: la más alta ganada con cada mazo (0 = ninguna). Se abre la siguiente a la ganada.
 const N_DIF = Core.DIFICULTADES.length;
+// Las 5 estrellas sobre el mazo en Colección: doradas las dificultades ganadas con él.
+const estrellasMazo = g => `<span class="est-mz" aria-hidden="true">${Core.DIFICULTADES.map(({ n }) => ico('estrella', n <= g ? 'gan' : '')).join('')}</span>`;
 // Retroactivo: quien ganó con un mazo antes de que existieran las dificultades tiene su ⭐ ganada
 // (lo dicen las victorias anotadas o que el mazo siguiente esté abierto).
 function ganoAntes(mazoId) {
@@ -4052,7 +4058,7 @@ function pintarColeccion() {
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   if (pestana === 'logros') { vit.innerHTML = Logros.html(); ajustarRenglon(vit.querySelector('.aviso-logros')); const vp = $('verPlay'); if (vp) vp.onclick = () => { Sonido.fx.tocar(); Logros.verEnPlay(); }; Logros.vistos(); $$('#pestanas [data-p=logros] .nuevo-dot').forEach(d => d.remove()); return; }
   let items = '';
-  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}` }) : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado', candado: true })).join(''); }
+  if (pestana === 'mazos') { const lib = desbloqueados(); items = Core.MAZOS.map(m => lib.includes(m.id) ? `<div class="mz-d">${mini('mazo', m, { tip: 'col:mazo.' + m.id, label: `${m.nombre}: ${m.desc}. Dificultad ganada: ${difGanada(m.id)} de ${N_DIF}` })}${estrellasMazo(difGanada(m.id))}</div>` : mini('bloq', null, { tip: 'col:mazo.' + m.id, label: 'Mazo bloqueado', candado: true })).join(''); }
   // Monos de común a legendario (dentro de cada rareza, el orden de siempre).
   const ORDEN_R = ['Común', 'Poco común', 'Raro', 'Legendario'];
   if (pestana === 'monos') items = [...Core.MONOS].sort((a, b) => ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza)).map(m => col.monos.includes(m.id) || PRUEBA ? mini('mono', m, { tip: 'col:mono.' + m.id, label: etiquetaMono(m) }) : mini('bloq', null, { tip: 'col:mono.' + m.id, label: 'Mono bloqueado, ' + m.rareza.toLowerCase() , candado: bloqueado(m) })).join('');
@@ -4156,7 +4162,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 07:13' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 07:14' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
