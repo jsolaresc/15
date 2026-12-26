@@ -1609,12 +1609,14 @@ function hojaContinuar(s) {
   const m = Core.MAZOS.find(x => x.id === s.run.mazo) || Core.MAZOS[0];
   const ronda = s.donde === 'cobro' || s.donde === 'tienda' ? 'Tienda' : Core.NOMBRE_RONDA[s.run.ronda];
   const monos = s.monos.map(id => Core.MONOS.find(x => x.id === id)).filter(Boolean);
-  hoja(`<div class="sub">Partida guardada</div>
+  hoja(`<button class="ico baja-x" id="gCerrar" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sub">Partida guardada</div>
     <div class="par">
       <div>${mini('mazo', m, { tag: 'span' })}</div>
       <div class="guardada"><b>Nivel ${s.run.plaza}</b>${(s.run.dif || 1) > 0 ? `<span class="dif-g">${estrellas(s.run.dif || 1)}</span>` : ''}<span>${esc(ronda)}</span><span>${plata(s.run.plata)}</span>${monos.length ? `<span class="monos-g">${monos.map(x => mini('mono', x, { tag: 'span' })).join('')}</span>` : ''}</div>
     </div>
     <div class="botones"><button class="btn" id="gNueva">${ico('nueva')}Nueva</button><button class="btn main" id="gSeguir">Continuar</button></div>`, `Partida guardada: ${m.nombre}, dificultad ${s.run.dif || 1}, nivel ${s.run.plaza}, ${ronda}`);
+  // Cerrar deja en el inicio, con la partida guardada como estaba.
+  $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
   $('gSeguir').onclick = () => { cerrarHoja(); continuar(s); };
   $('gNueva').onclick = () => {
     const b = $('gNueva');
@@ -2190,9 +2192,11 @@ function hoja(html, etiqueta) {
   const f = $('papel').querySelector('.btn.main'); if (f) f.focus({ preventScroll: true });
 }
 function cerrarHoja() { pararCascada(); $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
-$('hoja').addEventListener('click', e => { if (e.target === $('hoja') && $('pSeguir')) cerrarHoja(); });
+// Pausa y Partida guardada también se cierran tocando afuera o con Escape.
+const hojaSeCierra = () => $('pSeguir') || $('gCerrar');
+$('hoja').addEventListener('click', e => { if (e.target === $('hoja') && hojaSeCierra()) cerrarHoja(); });
 $('hoja').addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('pSeguir')) { cerrarHoja(); return; }
+  if (e.key === 'Escape' && hojaSeCierra()) { cerrarHoja(); return; }
   if (e.key !== 'Tab') return;
   const fs = [...$('papel').querySelectorAll('button:not(:disabled)')]; if (!fs.length) return;
   const i = fs.indexOf(document.activeElement);
