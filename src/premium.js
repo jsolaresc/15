@@ -9,7 +9,7 @@ const Premium = (() => {
   const DEMO = !cap?.isNativePlatform?.() && new URLSearchParams(location.search).has('premium');
   const Play = cap?.isNativePlatform?.() && typeof cap.nativePromise === 'function'
     ? metodo => cap.nativePromise('Compras', metodo, {}) : null;
-  let activo = DEMO, precio = DEMO ? 'US$ 1,90' : '', tiene = 'no', ocupado = false, revisando = null;
+  let activo = DEMO, precio = DEMO ? 'US$ 1,90' : '', tiene = 'no', ocupado = false, revisando = null, prueba = false;
 
   const comprado = () => { if (DEMO) return tiene === 'si'; try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } };
   function anotar(t) {
@@ -28,7 +28,7 @@ const Premium = (() => {
   function revisar() {
     if (!Play || ocupado) return Promise.resolve();
     return revisando = revisando || Play('estado').then(e => {
-      activo = !!e.activo; if (!activo) return;
+      activo = !!e.activo; prueba = e.activo === false; if (!activo) return;
       const antes = tiene + precio + comprado();
       precio = e.precio || ''; anotar(e.tiene);
       if (!antes.endsWith('true') && comprado()) toast('<span>¡Gracias! Ya no hay anuncios</span>'); // código canjeado, pago acreditado o reinstalación
@@ -73,5 +73,6 @@ const Premium = (() => {
   const iniciar = () => { pintarInicio(); return Play ? Promise.race([revisar(), new Promise(ok => setTimeout(ok, ESPERA))]) : Promise.resolve(); };
   // Al volver al juego y cuando Google avisa solo: así entran los códigos canjeados en Play Store y los pagos que se acreditan después.
   if (Play) { document.addEventListener('visibilitychange', () => { if (!document.hidden) revisar(); }); addEventListener('compraNueva', revisar); }
-  return { iniciar, comprado, demo: DEMO, fila, enlace, conectarEnlace };
+  // Versión de prueba 1.0.x de Android (la 1.1.0 y la web no lo son; si no se sabe, tampoco).
+  return { esPrueba: () => prueba, iniciar, comprado, demo: DEMO, fila, enlace, conectarEnlace };
 })();
