@@ -216,7 +216,9 @@
   const X_MULT = new Set(['equilibrista', 'sietebello', 'dona', 'rey', 'mezquino', 'rematador', 'elmono']);
   const esXMult = m => X_MULT.has(m.id) || (m.fam && (m.fam.t === 'x' || m.fam.t === 'xc'));
   const aTiempo = (run, m) => m.rareza === 'Legendario' ? run.plaza >= 5 : (m.rareza === 'Raro' || esXMult(m)) ? run.plaza >= 3 : true;
-  const malsLibres = run => MALDICIONES.filter(m => libre(run, m));
+  // Maldiciones que un Jefe recién puede traer desde cierto nivel (Joaquín, 16 dic): La Devaluación desde el 3.
+  const DESDE_NIVEL = { inflacion: 3 };
+  const malsLibres = (run, plaza) => MALDICIONES.filter(m => libre(run, m) && plaza >= (DESDE_NIVEL[m.id] || 1));
   // Carta Mojada (pedido de Joaquín, 18 dic): cada una moja un número al azar ("mojada-7": los 7 no se juegan).
   // Puede haber más de una, cada una con su número. Las partidas viejas guardaban "mojada" sola: son los sietes.
   const baseMal = id => String(id).split('-')[0];
@@ -239,7 +241,7 @@
     return n == null ? m : { ...m, id: String(id), n, desc: `Los ${n} no se pueden jugar` };
   }
   function caciqueDePlaza(run, plaza) {
-    while (run.caciques.length < plaza) run.caciques.push(sortearMal(run, malsLibres(run)));
+    while (run.caciques.length < plaza) run.caciques.push(sortearMal(run, malsLibres(run, run.caciques.length + 1)));
     return run.caciques[plaza - 1];
   }
   // Las Maldiciones que trae el Jefe del nivel: una, o dos en la dificultad ⭐⭐⭐⭐⭐.
@@ -249,7 +251,7 @@
     run.caciques2 = run.caciques2 || [];
     let b = run.caciques2[plaza - 1];
     if (!b || baseMal(b) === baseMal(a) || prohibida(baseMal(a), baseMal(b))) {
-      const ms = malsLibres(run).filter(m => m.id !== baseMal(a) && !prohibida(baseMal(a), m.id));
+      const ms = malsLibres(run, plaza).filter(m => m.id !== baseMal(a) && !prohibida(baseMal(a), m.id));
       b = run.caciques2[plaza - 1] = sortearMal(run, ms);
     }
     return [a, b];
@@ -712,7 +714,7 @@
     else if (it.id === 'jefe') {
       const plaza = run.plaza;
       const actual = caciqueDePlaza(run, plaza), otra = run.dobleJefe ? jefesDePlaza(run, plaza)[1] : null;
-      const otras = malsLibres(run).filter(m => m.id !== baseMal(actual) && (!otra || (m.id !== baseMal(otra) && !prohibida(m.id, baseMal(otra)))));
+      const otras = malsLibres(run, plaza).filter(m => m.id !== baseMal(actual) && (!otra || (m.id !== baseMal(otra) && !prohibida(m.id, baseMal(otra)))));
       run.caciques[plaza - 1] = sortearMal(run, otras);
     }
     run.consumibles.splice(i, 1);
