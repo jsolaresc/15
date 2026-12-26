@@ -596,6 +596,8 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .nube-si{font:600 16px var(--cond);color:var(--apagado)}
 .btn.premium.hide{display:none}
 #sigue,#gSeguir,#gNueva,#difVolver{padding:0 10px;white-space:nowrap}
+/* Al confirmar, la pregunta es más larga: va en dos renglones y con la mitad del ancho, sin cambiar de alto. */
+.papel .botones #gNueva.peligro{flex:2;white-space:normal;text-wrap:balance}
 #aInicio,#aInicio+#otra{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 .seguir-r{display:flex;justify-content:center;gap:12px;width:100%}.seguir-r .premium{flex:1 1 auto;padding:0 12px;white-space:nowrap}.seguir-r .premium+.continuar{flex:1.2 1 auto;padding:0 12px}
 .play-demo{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;background:#0008}.play-demo>div{flex:1;display:grid;gap:14px;padding:22px 20px;border-radius:22px 22px 0 0;background:#fff;color:#202124;font:500 17px/1.3 system-ui,sans-serif}.play-demo p{display:flex;justify-content:space-between;margin:0}.play-demo small{color:#5f6368}.play-demo button{min-height:46px;border:0;border-radius:23px;background:#01875f;color:#fff;font:600 16px system-ui,sans-serif}.play-demo button+button{background:none;color:#01875f}
@@ -4140,7 +4142,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 02:41' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 03:00' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
