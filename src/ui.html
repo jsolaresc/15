@@ -648,8 +648,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .datos .dato .mini{--mw:28px!important;width:28px!important;max-width:28px;height:auto!important;aspect-ratio:100/145;flex:none}
 .baraja .bc.dorada{box-shadow:inset 0 0 0 2px #d29a3f;background:#f6e3b4}.baraja .bc.marcada{box-shadow:inset 0 0 0 2px var(--mult);background:#f6d6cf}.baraja .bc.bordada{box-shadow:inset 0 0 0 2px var(--fichas);background:#d6e2f3}
 .resumen{display:grid;gap:4px;width:100%;margin:4px 0 6px}.resumen>div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #0000001a;font:600 15px var(--ui);color:var(--tinta2)}
-/* Perdiste es la ventana más alta: en pantallas bajas se aprieta para que entren todos los botones. */
-@media (max-height:700px){.papel:has(.resumen){gap:9px;padding:14px 20px}.papel:has(.resumen) .barrita{flex:none}.papel .sub.aviso-cont{margin-top:-3px}}
 .resumen span{flex:1;text-align:left}.resumen b{font:800 18px/1 var(--num);color:var(--tinta)}.resumen b small{font:700 13px var(--cond);color:var(--ocre2)}.resumen .monos-g .mini{--mw:22px}
 .perm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .perm span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:#0000000f;font:600 14px var(--ui);color:var(--tinta)}
@@ -2345,10 +2343,9 @@ function finRonda() {
         stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
       }
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
-      hoja(`<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
+      hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="botones" style="margin-top:14px">${Compartir.boton()}</div>
-        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
+        <div class="botones" style="margin-top:22px"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Compartir.conectar(true);
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
       if (nuevo) toastEnFila(mini('mazo', nuevo, { tag: 'span' }) + '<span>Nuevo mazo</span>', 700);
@@ -2388,12 +2385,11 @@ function finRonda() {
     const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const quedan = !!run.foto; // Continuar sin límite
     const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${numG(z.puntos)}</b></div><div><span>Mejor mano</span><b>${numG(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
-    hoja(`<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]} · ${estrellas(run.dif || 1)}</div><h2>Perdiste</h2>${record}
+    hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]} · ${estrellas(run.dif || 1)}</div><h2>Perdiste</h2>${record}
       <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
       ${quedan ? `<div class="seguir-r">${Premium.enlace()}<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button></div><div class="sub aviso-cont">Continuar impide conseguir logros</div>` : ''}
-      <div class="botones">${Compartir.boton()}</div>
       <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">${ico('nueva')}Nueva partida</button></div>`, 'Perdiste');
     Premium.conectarEnlace(); Compartir.conectar(false);
     if (quedan) $('seguirR').onclick = async () => {
