@@ -1369,7 +1369,7 @@ function contenidoTip(k, el) {
       const vende = propio && !ocupado && run.invendibles ? `<small class="traba">En esta dificultad los Monos no se venden</small>` : propio && !ocupado ? `<div class="acc"><button class="btn" data-acc="vender:${arg}">Vender · ${plata(Core.precioVenta(m))}</button></div>` : '';
       const i = propio ? run.monos.findIndex(x => x.id === arg) : -1;
       let extra = run ? textoSuma(m.id, propio ? i : run.monos.length) : '';
-      if (m.id === 'imitador' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora copia a ${d.nombre})` : ' (no hay nadie a su derecha)'; }
+      if (m.id === 'imitador' && propio) { const d = run.monos[i - 1]; extra = d ? ` (ahora copia a ${d.nombre})` : ' (no hay nadie a su izquierda)'; }
       if (m.id === 'padrino' && propio) { const d = run.monos[i + 1]; extra = d ? ` (ahora: ${d.nombre})` : ' (no hay nadie a su derecha)'; }
       const robado = propio && run.r && run.r.anulado === arg ? '<p class="t-m" style="margin-top:6px">El Ladrón: no funciona en esta ronda.</p>' : '';
       const pos = m.pos ? '<small>Se aplican de izquierda a derecha: arrastralos para ordenarlos.</small>' : '';
@@ -2159,6 +2159,8 @@ async function animarCaptura(cartas, p, antes, despues) {
       if (paso.todas) [...zona.children].forEach(c => golpe(c));
       if (el && paso.enMano) { el.classList.add('suma'); setTimeout(() => el.classList.remove('suma'), 420); }
       golpe(mono); el = el || mono;
+      // Repetición del Padrino: también se marca quién la provoca.
+      (paso.por || []).forEach(id => golpe(document.querySelector(`#monos [data-mono="${id}"]`)));
     }
     else if (paso.k === 'mal') { $('aviso').textContent = paso.txt; el = malEl(paso.id) || $('aviso'); avisarMal(paso.id); }
     else { $('aviso').textContent = paso.txt; el = $('aviso'); }

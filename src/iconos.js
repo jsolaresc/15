@@ -126,7 +126,7 @@ const IconosClasicos = (() => {
     sota: () => abanico([{ fig: 'sota' }, { fig: 'sota' }, { fig: 'sota' }]) + valor('+1', 'n'),
     margen: () => abanico([{ n: 14 }, { n: 16 }]) + valor('= 15', 'n'),
     padrino: () => monito(28, C, .85) + flecha(44, C, 56, C) + monito(72, C, .85, '#4a7fc1') + valor('×2', 'n'),
-    imitador: () => monito(28, C, .85) + flecha(44, C, 56, C) + en(72, C, .85, 0, `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#f3ead6" stroke="${T}" stroke-width="2" stroke-dasharray="4 3"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="${T}" style="font-family:var(--num)">?</text>`) + valor('=', 'n'),
+    imitador: () => monito(72, C, .85) + flecha(56, C, 44, C) + en(28, C, .85, 0, `<rect x="-15" y="-21" width="30" height="42" rx="4" fill="#f3ead6" stroke="${T}" stroke-width="2" stroke-dasharray="4 3"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="${T}" style="font-family:var(--num)">?</text>`) + valor('=', 'n'),
     tahur: () => monito(30, C, .78, '#4a7fc1') + monito(50, C, .78, '#8aa69a') + flecha(84, C, 66, C) + valor('+2', 'm'),
     changarin: () => jugada('pareja') + valor('+30', 'f'),
     mezquino: () => jugada('pareja') + en(78, C + 22, 1, 0, `<rect x="-8" y="-4" width="16" height="13" rx="2" fill="#e8b33a" stroke="${T}" stroke-width="1.8"/><path d="M-5 -4v-4a5 5 0 0 1 10 0v4" fill="none" stroke="${T}" stroke-width="2"/>`) + valor('×2', 'x'),
