@@ -2226,7 +2226,7 @@ function menuPausa() {
 /* ---------- Botón Atrás de Android ----------
    Lo llama MainActivity.java. Devuelve true si el juego hizo algo; con false (menú principal, sin nada abierto) la app
    pasa a segundo plano. Primero cierra lo que esté abierto, en la partida abre Pausa y en el resto vuelve atrás. */
-const CIERRAN_HOJA = ['gCerrar', 'pSeguir', 'difVolver', 'bCerrar', 'bajaX', 'avisoOk', 'diagOk'];
+const CIERRAN_HOJA = ['gCerrar', 'pSeguir', 'difVolver', 'bCerrar', 'bajaX', 'avisoOk', 'diagOk', 'repNo'];
 function irAlInicio() { guia = null; cerrarHoja(); guiaPintar(); run = null; volverA = []; ir('inicio', { atras: true }); }
 window.atrasAndroid = () => {
   if (!$('tip').classList.contains('hide')) { cerrarTip(); return true; }
@@ -2327,6 +2327,7 @@ function finRonda() {
       stats.monedas = (stats.monedas || 0) + (cobro.premio || 0); anotarPartida(); guardarStats(); setTimeout(revisarLogros, 900);
     }
     Sonido.fx.ganar(); vibrar([20, 40, 20]);
+    if (run.plaza === 1 && run.ronda === 2 && aj.caidas) { aj.caidas = 0; guardarAj(); }
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       // Con Continuar la partida no desbloquea mazos ni dificultades, ni cuenta como ganada.
       const vale = cuenta(), nuevo = vale ? desbloquearSiguiente(run.mazo) : null, difNueva = vale ? ganarDificultad(run.mazo, run.dif || 1) : null; borrarPartida();
@@ -2362,6 +2363,7 @@ function finRonda() {
     })();
   } else if (r.estado === 'perdida') {
     Sonido.fx.perder(); vibrar(60); borrarPartida();
+    if (run.plaza === 1) { aj.caidas = (aj.caidas || 0) + 1; guardarAj(); }
     if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
     const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
     anotarPartida(); guardarStats();
@@ -2393,9 +2395,21 @@ function finRonda() {
       if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('continuar', { veces: usados });
       pintarVacio(); previaRonda();
     };
-    $('otra').onclick = () => { cerrarHoja(); const m = run.mazo; run = null; mazoVista = Core.MAZOS.findIndex(x => x.id === m); ir('mazos', { atras: true }); volverA = ['inicio']; };
-    $('aInicio').onclick = () => { cerrarHoja(); run = null; ir('inicio', { atras: true }); };
+    $('otra').onclick = () => { cerrarHoja(); ofrecerTutorial(() => { const m = run.mazo; run = null; mazoVista = Core.MAZOS.findIndex(x => x.id === m); ir('mazos', { atras: true }); volverA = ['inicio']; }); };
+    $('aInicio').onclick = () => { cerrarHoja(); ofrecerTutorial(() => { run = null; ir('inicio', { atras: true }); }); };
   }
+}
+
+// Tres derrotas seguidas en el Nivel 1 (aj.caidas; ganarle a su Jefe la vuelve a cero): al salir de Perdiste se ofrece
+// el tutorial otra vez. A quien ya ganó una partida no, porque ya sabe jugar. Después de ofrecerlo, la cuenta vuelve a empezar.
+function ofrecerTutorial(seguir) {
+  if ((aj.caidas || 0) < 3 || stats.ganadas) { seguir(); return; }
+  aj.caidas = 0; guardarAj();
+  const anotar = acepta => { if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('tutorial_ofrecido', { acepta }); };
+  hoja(`<h2>¿Repasamos cómo se juega?</h2><div class="sub" style="text-transform:none">Una partida nueva, con ayuda paso a paso.</div>
+    <div class="botones"><button class="btn" id="repNo">Ahora no</button><button class="btn main" id="repSi">Jugar tutorial</button></div>`, '¿Repasamos cómo se juega?');
+  $('repNo').onclick = () => { anotar(false); cerrarHoja(); seguir(); };
+  $('repSi').onclick = () => { anotar(true); cerrarHoja(); jugarTutorial(); };
 }
 
 /* ---------- Tienda ---------- */
@@ -2533,13 +2547,13 @@ const moverPaso = d => {
   pasoI += d; Sonido.fx.tocar(); pintarAyuda();
 };
 $('pasoAnt').onclick = () => moverPaso(-1);
+function jugarTutorial() { aj.tutorial = aj.tutoTienda = aj.tutoSaltar = false; guardarAj(); nuevaPartida('rojo'); }
 // Jugar el tutorial: partida nueva con el mazo rojo. Si hay una guardada, pide un segundo toque.
 $('ayTuto').onclick = () => {
   const b = $('ayTuto');
   if (partidaGuardada() && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.classList.add('peligro'); b.textContent = '¿Borra tu partida?'; Sonido.fx.tocar(); return; }
   b.dataset.ok = ''; b.classList.remove('peligro'); b.textContent = 'Jugar tutorial';
-  aj.tutorial = aj.tutoTienda = aj.tutoSaltar = false; guardarAj();
-  nuevaPartida('rojo');
+  jugarTutorial();
 };
 $('pasoSig').onclick = () => moverPaso(1);
 deslizar($('ayuda'), moverPaso);
