@@ -3650,8 +3650,28 @@ function menuPausa() {
     cerrarHoja(); nuevaPartida(run.mazo, Math.min(run.dif || 1, difAbierta(run.mazo)));
   };
   // La partida queda guardada: "Jugar" en el inicio ofrece continuarla.
-  $('pSalir').onclick = () => { cerrarHoja(); guia = null; guiaPintar(); run = null; volverA = []; ir('inicio', { atras: true }); };
+  $('pSalir').onclick = irAlInicio;
 }
+
+/* ---------- Botón Atrás de Android ----------
+   Lo llama MainActivity.java. Devuelve true si el juego hizo algo; con false (menú principal, sin nada abierto) la app
+   pasa a segundo plano. Primero cierra lo que esté abierto, en la partida abre Pausa y en el resto vuelve atrás. */
+const CIERRAN_HOJA = ['gCerrar', 'pSeguir', 'difVolver', 'bCerrar', 'bajaX', 'avisoOk', 'diagOk'];
+function irAlInicio() { guia = null; cerrarHoja(); guiaPintar(); run = null; volverA = []; ir('inicio', { atras: true }); }
+window.atrasAndroid = () => {
+  if (!$('tip').classList.contains('hide')) { cerrarTip(); return true; }
+  if (!$('hoja').classList.contains('hide')) {
+    const b = CIERRAN_HOJA.map($).find(Boolean);
+    if (b) b.click();
+    else if ($('go')) { Sonido.fx.tocar(); irAlInicio(); } // antes de la ronda: la partida ya está guardada
+    // Ganaste, Perdiste, cobro e Instalando piden elegir un botón: Atrás no hace nada, para no perder Continuar sin querer.
+    return true;
+  }
+  if (pantalla === 'inicio') return false;
+  Sonido.fx.tocar();
+  if (pantalla === 'juego' || pantalla === 'tienda') menuPausa(); else volver();
+  return true;
+};
 
 /* ---------- Triunfo: los Monos y las cartas de la mano saltan y rebotan dejando su estela (como al ganar el Solitario de Windows) ---------- */
 let cascada = null;
@@ -3938,7 +3958,7 @@ function pintarAyuda() {
   $('paso').setAttribute('aria-label', `Paso ${pasoI + 1} de ${PASOS.length}`);
 }
 const moverPaso = d => {
-  if (pasoI + d >= PASOS.length) { pasoI = 0; volverA = []; pantalla = 'inicio'; $('jugar').click(); return; }
+  if (pasoI + d >= PASOS.length) { pasoI = 0; volverA = []; ir('inicio', { atras: true }); $('jugar').click(); return; }
   if (pasoI + d < 0) return;
   pasoI += d; Sonido.fx.tocar(); pintarAyuda();
 };
@@ -4113,7 +4133,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 00:11' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-26 00:15' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));

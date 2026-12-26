@@ -2,6 +2,7 @@ package com.ronavideogames.quinze;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -18,6 +19,19 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         pantallaCompleta();
+        botonAtras();
+    }
+
+    // Atrás lo resuelve el juego (atrasAndroid en src/ui.html). Si no tiene nada que cerrar, la app pasa a segundo plano.
+    private void botonAtras() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                getBridge().getWebView().evaluateJavascript("!!(window.atrasAndroid && window.atrasAndroid())", hizo -> {
+                    if (!"true".equals(hizo)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 
     @Override
