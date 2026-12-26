@@ -452,8 +452,8 @@
     if (activo(run, 'sota') && antes < 3 && r.figuras >= 3) { r.capturas += veces(run, 'sota'); r.log.unshift('La Sota: +1 Mano'); }
     r.jugadas++;
     r.mano.forEach(c => { delete c.comodin; }); run.baraja.forEach(c => { delete c.comodin; });
-    // Resumen de la partida (se muestra al perder).
-    const z = run.resumen = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+    // Resumen de la partida (se muestra al perder y en la imagen de Compartir).
+    const z = run.resumen = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0, rondas: 0, monedas: 0 };
     z.puntos += p.total; z.mejor = Math.max(z.mejor, p.total); z.manos++; z.jugadas[p.tipo] = (z.jugadas[p.tipo] || 0) + 1;
     // La Tormenta: después de la Mano se va una carta al azar de la mano (antes de reponer).
     r.tormenta = null;
@@ -533,6 +533,8 @@
     let premio = partes.reduce((a, p) => a + p.n, 0);
     if (run.mitad) { const m = Math.ceil(premio / 2); partes.push({ txt: run.mazo === 'amarillo' ? 'Mazo amarillo: la mitad' : 'Mitad de monedas', n: m - premio, mitad: true }); premio = m; }
     run.plata += premio;
+    // Las partidas guardadas antes de contar esto no lo tienen: ahí no se muestra.
+    const z = run.resumen; if (z && z.rondas != null) { z.rondas++; z.monedas += premio; }
     return { premio, partes };
   }
 

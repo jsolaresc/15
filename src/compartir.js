@@ -1,6 +1,7 @@
 /* ---------- Compartir el resultado de la partida ----------
    Pedido de Joaquín (26 dic): al terminar una partida, un botón que comparte una imagen con el mazo, el nivel y los puntos,
-   y el texto "Así me fue en esta partida de Quinze". Está en Ganaste y en Perdiste.
+   y el texto "Así me fue en esta partida de Quinze". Está en Ganaste y en Perdiste, como ícono arriba a la derecha.
+   En la imagen no va la frase, solo los datos; la frase acompaña al enlace en el mensaje.
    En la app abre el menú de compartir de Android (Compartir.java); en la web, el del navegador, y si no tiene, baja la imagen. */
 const Compartir = (() => {
   const W = 1080, H = 1350, TIPO = 'image/jpeg', ARCHIVO = 'quinze.jpg';
@@ -14,12 +15,12 @@ const Compartir = (() => {
 
   // Lo que se cuenta, anotado al terminar: después la partida puede seguir en Modo Infinito.
   function datos(gano) {
-    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {} };
-    const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
+    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
     return {
       gano, nivel: run.plaza, ronda: run.ronda, infinito: run.plaza > Core.BASES.length, dif: run.dif || 1, continuos: run.continuos || 0,
-      mazo: Core.MAZOS.find(m => m.id === run.mazo) || Core.MAZOS[0], monos: [...run.monos],
-      puntos: z.puntos, mejor: z.mejor, fav: fav && { nombre: Core.JUGADAS[fav[0]].nombre, veces: fav[1] },
+      mazo: Core.MAZOS.find(m => m.id === run.mazo) || Core.MAZOS[0], monos: [...run.monos], maldiciones: run.maldiciones.map(MAL).filter(Boolean),
+      puntos: z.puntos, mejor: z.mejor, manos: z.manos, rondas: z.rondas, monedas: z.monedas, jefes: run.plaza - (gano ? 0 : 1),
+      jugadas: Object.entries(Core.JUGADAS).map(([k, J]) => ({ nombre: J.nombre + 's', veces: z.jugadas[k] || 0, rango: Core.base(run, k).lvl + 1 })),
     };
   }
 
@@ -74,34 +75,51 @@ const Compartir = (() => {
     f.addColorStop(0, '#145238'); f.addColorStop(.65, '#0c3a28'); f.addColorStop(1, '#071f16');
     g.fillStyle = f; g.fillRect(0, 0, W, H);
     await marcoFileteado(g);
-    const logo = $('logo'), lh = 500, lw = lh * logo.naturalWidth / logo.naturalHeight;
-    g.drawImage(logo, (W - lw) / 2, 8, lw, lh);
-    texto(g, T('Así me fue en esta partida'), W / 2, 484, { tam: 50, color: PAPEL, ancho: 800, alinear: 'center' });
+    const logo = $('logo'), lh = 430, lw = lh * logo.naturalWidth / logo.naturalHeight;
+    g.drawImage(logo, (W - lw) / 2, -4, lw, lh);
 
     // Panel claro, como las ventanas del juego.
-    const x = 122, w = W - 2 * x, y = 520, h = 676, X = x + 44, X2 = x + w - 44;
+    const cartas = [...d.monos.map(m => [imagenMono, m]), ...d.maldiciones.map(m => [imagenMal, m])], k = cartas.length;
+    const x = 104, w = W - 2 * x, h = k ? 880 : 766, y = k ? 366 : 410, X = x + 40, X2 = x + w - 40, A = X2 - X;
     g.save(); g.shadowColor = '#000a'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = PAPEL; g.beginPath(); g.roundRect(x, y, w, h, 34); g.fill(); g.restore();
-    await dorso(g, d.mazo, X, y + 40, 150, 217);
-    const tx = X + 190, tw = X2 - tx;
-    const nivel = T(`Nivel ${d.nivel}`), donde = d.infinito ? T('Modo Infinito') : d.gano ? nivel : T(Core.NOMBRE_RONDA[d.ronda]);
-    texto(g, donde, tx, y + 78, { tam: 38, peso: 700, fuente: COND, color: TINTA2, ancho: tw });
-    texto(g, d.gano ? T('¡Gané!') : nivel, tx, y + 172, { tam: 98, ancho: tw });
-    filaEstrellas(g, d.dif, tx + d.dif * 25, y + 200, 50);
+    const raya = Y => { g.fillStyle = '#0000001f'; g.fillRect(X, Y, A, 2); };
 
-    const filas = [[T('Puntos en la partida'), numG(d.puntos)], [T('Mejor mano'), numG(d.mejor)], [T('Mano favorita'), d.fav ? `${T(d.fav.nombre)} ×${d.fav.veces}` : '—']];
-    if (d.continuos) filas.push([T('Continuar usados'), String(d.continuos)]);
-    const y0 = y + 280, monosH = d.monos.length ? 130 : 0, alto = (h - 280 - 26 - monosH) / filas.length;
-    filas.forEach(([n, v], i) => {
-      const b = y0 + alto * i + alto / 2 + 15;
-      g.fillStyle = '#0000001f'; g.fillRect(X, y0 + alto * i, X2 - X, 2);
-      const usado = texto(g, v, X2, b, { tam: 44, ancho: 400, alinear: 'right' });
-      texto(g, n, X, b, { tam: 36, peso: 700, fuente: COND, color: TINTA2, ancho: X2 - X - usado - 24 });
-    });
-    if (d.monos.length) {
-      const n = d.monos.length, paso = Math.min(98, (X2 - X - 80) / Math.max(1, n - 1)), my = y + h - 26 - 116;
-      const mx = W / 2 - (paso * (n - 1) + 80) / 2;
-      const ims = await Promise.all(d.monos.map(m => imagenMono(m, 80, 116, 2)));
-      ims.forEach((im, i) => im && g.drawImage(im, mx + paso * i, my, 80, 116));
+    // Mazo, nivel y dificultad.
+    await dorso(g, d.mazo, X, y + 36, 138, 200);
+    const tx = X + 174, tw = X2 - tx, nivel = T(`Nivel ${d.nivel}`);
+    const donde = d.infinito ? T('Modo Infinito') : d.gano ? nivel : T(Core.NOMBRE_RONDA[d.ronda]);
+    texto(g, donde, tx, y + 68, { tam: 36, peso: 700, fuente: COND, color: TINTA2, ancho: tw - 240 });
+    filaEstrellas(g, d.dif, X2 - d.dif * 22, y + 34, 44);
+    texto(g, d.gano ? T('¡Gané!') : nivel, tx, y + 166, { tam: 100, ancho: tw });
+    texto(g, T(d.mazo.titulo), tx, y + 224, { tam: 36, peso: 700, fuente: COND, color: TINTA2, ancho: tw });
+
+    // Puntos, en grande.
+    raya(y + 262);
+    const pw = texto(g, numG(d.puntos), X2, y + 338, { tam: 76, ancho: 480, alinear: 'right' });
+    texto(g, T('Puntos en la partida'), X, y + 328, { tam: 40, peso: 700, fuente: COND, color: TINTA2, ancho: A - pw - 24 });
+
+    // Datos en casilleros: número arriba y nombre abajo.
+    const casilleros = (lista, Y, alto, tam) => {
+      const sep = 12, cw = (A - sep * (lista.length - 1)) / lista.length;
+      lista.forEach(([n, v, extra], i) => {
+        const cx = X + i * (cw + sep), m = cx + cw / 2;
+        g.fillStyle = '#0000000d'; g.beginPath(); g.roundRect(cx, Y, cw, alto, 14); g.fill();
+        texto(g, v, m, Y + tam + 8, { tam, ancho: cw - 20, alinear: 'center' });
+        texto(g, n, m, Y + tam + 42, { tam: 27, peso: 700, fuente: COND, color: TINTA2, ancho: cw - 14, alinear: 'center' });
+        if (extra) texto(g, extra, m, Y + tam + 72, { tam: 25, peso: 700, fuente: COND, color: '#9a6a12', ancho: cw - 14, alinear: 'center' });
+      });
+    };
+    const hay = l => l.filter(c => c[1] != null);
+    const n = v => v == null ? null : numG(v);
+    casilleros(hay([[T('Mejor mano'), n(d.mejor)], [T('Puntos por mano'), d.manos ? n(Math.round(d.puntos / d.manos)) : '—'], [T('Manos jugadas'), n(d.manos)]]), y + 370, 102, 44);
+    casilleros(hay([[T('Rondas ganadas'), n(d.rondas)], [T('Jefes vencidos'), n(d.jefes)], [T('Monedas ganadas'), n(d.monedas)], [T('Continuar usados'), d.continuos ? n(d.continuos) : null]]), y + 484, 102, 44);
+    casilleros(d.jugadas.map(j => [T(j.nombre), n(j.veces), T(`Rango ${j.rango}`)]), y + 598, 128, 40);
+
+    // Monos y Maldiciones.
+    if (k) {
+      const cw = 76, ch = 110, paso = Math.min(cw + 16, (A - cw) / Math.max(1, k - 1)), x0 = W / 2 - (paso * (k - 1) + cw) / 2;
+      const ims = await Promise.all(cartas.map(([f, m]) => f(m, cw, ch, 2)));
+      ims.forEach((im, i) => im && g.drawImage(im, x0 + paso * i, y + 748, cw, ch));
     }
     return cv;
   }
@@ -120,7 +138,7 @@ const Compartir = (() => {
     catch (e) { if (e.name !== 'AbortError') bajar(cv); } // AbortError: cerró el menú sin compartir
   }
 
-  const boton = () => `<button class="btn compartir" id="compartirR">${ico('compartir')}Compartir</button>`;
+  const boton = () => `<button class="ico baja-x" id="compartirR" aria-label="Compartir">${ico('compartir')}</button>`;
   function conectar(gano) {
     const d = datos(gano), b = $('compartirR'); let imagen = null;
     const armar = () => imagen = imagen || dibujar(d);
