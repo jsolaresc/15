@@ -1445,6 +1445,8 @@ function contenidoTip(k, el) {
   }
   return '';
 }
+// Vender o usar algo en plena ronda puede dejarte sin salida: se pierde ahí mismo.
+const siPerdio = () => { if (run.r && run.r.estado === 'perdida') finRonda(); };
 function accionTip(a, btn) {
   const [k, i, extra] = a.split(':');
   if (k === 'saltar') {
@@ -1458,7 +1460,7 @@ function accionTip(a, btn) {
     const m = Core.MONOS.find(x => x.id === i), res = Core.vender(run, i);
     if (res.error) return;
     Sonido.fx.caja(); vibrar(12); vivo(`Vendiste ${m.nombre}`); cerrarTip();
-    if (pantalla === 'tienda') pintarTienda(); else { pintar(); }
+    if (pantalla === 'tienda') pintarTienda(); else { pintar(); siPerdio(); }
     return;
   }
   if (k === 'mover') {
@@ -1473,7 +1475,7 @@ function accionTip(a, btn) {
     if (btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.classList.add('peligro'); btn.innerHTML = `¿Vender por ${plata(Core.precioVentaCons(it))}?`; return; }
     if (Core.venderConsumible(run, +i).error) return;
     Sonido.fx.caja(); vibrar(12); vivo('Vendiste un consumible'); cerrarTip();
-    if (pantalla === 'tienda') pintarTienda(); else { pintar(); pintarPlata(); }
+    if (pantalla === 'tienda') pintarTienda(); else { pintar(); pintarPlata(); siPerdio(); }
     return;
   }
   if (k === 'usar') {
@@ -1482,7 +1484,7 @@ function accionTip(a, btn) {
     if (res.error) { Sonido.fx.error(); return; }
     Sonido.fx.brillo(); vibrar(12); vivo(`Usaste: ${it.desc}`); cerrarTip(); anotarPalo();
     if (res.it && res.it.nuevo) { coleccionar('monos', res.it.nuevo.id); toast(mini('mono', res.it.nuevo, { tag: 'span' }) + `<span>${esc(res.it.nuevo.nombre)}</span>`); }
-    if (pantalla === 'tienda') pintarTienda(); else pintar();
+    if (pantalla === 'tienda') pintarTienda(); else { pintar(); siPerdio(); }
     return;
   }
   if (k === 'limpiar') {
@@ -1612,6 +1614,7 @@ function continuar(s) {
   if (s.donde === 'cobro') { Core.avanzar(run); abrirTienda(); return; }
   ir('juego', { atras: true });
   if (s.donde === 'juego' && run.r && run.r.estado === 'jugando') { Sonido.musica(run.ronda === 2 ? 'jefe' : 'juego'); pintar(); }
+  else if (s.donde === 'juego' && run.r && run.r.estado === 'perdida') { pintar(); finRonda(); } // guardada sin salida posible
   else { run.r = null; pintarVacio(); previaRonda(); }
 }
 function hojaContinuar(s) {
@@ -1673,6 +1676,8 @@ function previaRonda() {
     // Las Maldiciones activas se hacen notar al empezar; el Ladrón tacha su Mono.
     if (run.maldiciones.length) setTimeout(() => { run.maldiciones.forEach((id, i) => setTimeout(() => { const el = malEl(id); if (el) { el.classList.remove('castigo'); void el.offsetWidth; el.classList.add('castigo'); } }, i * 120)); Sonido.fx.maldicion(); }, 700);
     if (run.r.anulado) setTimeout(() => { const el = document.querySelector(`#monos [data-mono="${run.r.anulado}"]`); golpe(el, 'temblor'); vivo('El Ladrón apagó un Mono en esta ronda'); }, 1000);
+    // Hay Maldiciones que te dejan sin salida desde el reparto: un momento para ver la mesa y se pierde.
+    if (run.r.estado === 'perdida') { ocupado = true; setTimeout(() => { ocupado = false; siPerdio(); }, 1500); return; }
     setTimeout(revisarAvisos, 1200);
   };
   if (cuenta() && stats.plazaMax < run.plaza) { stats.plazaMax = run.plaza; guardarStats(); revisarLogros(); }
