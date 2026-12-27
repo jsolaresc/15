@@ -682,7 +682,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .h-cartas{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.h-cartas .mini{--mw:21px}
 @media (max-width:359px){.partida-h{gap:9px;padding:9px 9px 9px 13px}.h-ren{gap:3px 5px;flex-wrap:wrap}.h-res{font-size:16px}.h-pts{font-size:16px}.h-ren i{padding:2px 4px;font-size:11px}.h-donde{font-size:14px}}
 .partida-h .h-ver{flex:none;width:18px;height:18px;margin:0 -4px 0 -6px;opacity:.75}
-.h-nada{margin:auto;padding:60px 20px;text-align:center;font:600 18px/1.35 var(--cond);color:var(--apagado)}
+.h-nada{display:grid;align-content:center;justify-items:center;gap:12px;height:calc(100cqh - 34px);font:600 18px/1.35 var(--cond);color:var(--apagado)}.h-nada p{margin:0}.h-nada .i{width:44px;height:44px;opacity:.6}
 .h-tit.h-g{color:#2c7a43}.h-tit.h-p{color:#a82a22}.h-tit.h-a{color:var(--tinta2)}
 .guardada small{font:600 14px var(--cond);color:var(--tinta2)}
 .resumen .monos-g{flex-wrap:wrap;justify-content:flex-end}.resumen .monos-g .mini{flex:none}
@@ -1284,7 +1284,7 @@ function ir(id, { atras = false } = {}) {
   if (!['juego', 'tienda'].includes(id)) Sonido.musica('menu');
   if (id === 'inicio' && typeof pintarAbanico === 'function') pintarAbanico();
   if (id === 'inicio') Actualizar.revisar();
-  const al = { ayuda: pintarAyuda, ajustes: pintarAjustes, coleccion: pintarColeccion, mazos: pintarMazos }[id];
+  const al = { ayuda: pintarAyuda, ajustes: pintarAjustes, coleccion: () => { pestana = 'historial'; pintarColeccion(); }, mazos: pintarMazos }[id];
   if (al) al();
   if (typeof guiaPintar === 'function') guiaPintar();
   const f = $(id).querySelector('.btn.main, h1, button'); if (f && !TACTIL.matches) f.focus({ preventScroll: true });
@@ -2691,12 +2691,11 @@ function pintarAjustes() {
 const guardarAj = () => guardar('ajustes', aj);
 
 /* ---------- Colección ---------- */
-// Abre en Historial (la primera); a quien todavía no jugó, en Mazos.
+// Al entrar abre siempre en Historial, la primera, aunque esté vacío (Joaquín, 27 dic).
 // Mazos, Monos y Jefes están agrupados en Desbloqueables, con filtros (Joaquín, 27 dic). Al volver, queda el último filtro.
 const DESBLOQUEABLES = ['mazos', 'monos', 'maldiciones'];
-let pestana = null, filtro = 'mazos';
+let pestana = 'historial', filtro = 'mazos';
 function pintarColeccion() {
-  if (!pestana) pestana = cargar('historial', []).length ? 'historial' : filtro;
   const grupo = DESBLOQUEABLES.includes(pestana), t = totales();
   if (grupo) filtro = pestana;
   const tab = (k, l, sel, a, b) => `<button role="tab" aria-selected="${sel}" data-p="${k}">${l}${b ? `<small>${a}/${b}</small>` : ''}</button>`;
