@@ -688,9 +688,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .guardada small{font:600 14px var(--cond);color:var(--tinta2)}
 .resumen .monos-g{flex-wrap:wrap;justify-content:flex-end}.resumen .monos-g .mini{flex:none}
 .seed-cod{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:9px;background:#0000000f;color:var(--tinta)}.seed-cod b{font:700 17px/1 var(--cond);letter-spacing:.06em}.seed-cod .i{width:18px;height:18px}
-/* jugar con seed: discreto, debajo de Jugar al elegir el mazo; la hoja va arriba para que el teclado no la tape */
+/* jugar con seed: es algo avanzado, así que va discreto y lejos de Jugar, arriba a la derecha (Joaquín, 27 dic); la hoja va arriba para que el teclado no la tape */
 .b-seed{min-height:44px;padding:0 10px;border-radius:10px;font:700 16px var(--cond);color:var(--apagado);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-.pie-mazos{flex-direction:column;align-items:center;gap:6px}
+
 #hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
 .seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
@@ -757,13 +757,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="mazos" class="pantalla oscuro hide" aria-label="Elegí mazo">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="b-seed" id="usarSeed">Jugar con seed</button></div>
   <div class="escena">
     <button class="ico" id="mazoAnt" aria-label="Mazo anterior"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
     <button class="ico" id="mazoSig" aria-label="Mazo siguiente"><svg class="i" viewBox="0 0 24 24"><use href="#i-der"/></svg></button>
   </div>
-  <div class="pie pie-marco pie-mazos"><button class="btn main" id="empezar">Jugar</button><button class="b-seed" id="usarSeed">Jugar con seed</button></div>
+  <div class="pie pie-marco"><button class="btn main" id="empezar">Jugar</button></div>
 </section>
 
 <section id="juego" class="pantalla pano hide" aria-label="Partida">
@@ -4343,7 +4343,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 22:05' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 22:08' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
