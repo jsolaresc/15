@@ -44,6 +44,7 @@ const Historial = (() => {
         <span class="h-ren"><b class="h-res">${NOMBRE[h.e]}</b>${h.con ? '<i>Seed</i>' : ''}<b class="h-pts" translate="no">${numG(h.pts)}</b></span>
         <span class="h-ren"><span class="h-donde">${donde(h)}</span>${estrellas(h.dif)}<small translate="no">${fecha(h)}</small></span>
         ${h.monos.length + h.mals.length ? `<span class="h-cartas">${cartas(h)}</span>` : ''}</span>
+      ${ico('der', 'h-ver')}
     </button>`;
 
   // De a 20, a medida que se baja: cada fila tiene dibujos y dibujar cientos juntas traba el celular.
