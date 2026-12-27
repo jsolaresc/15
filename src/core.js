@@ -192,13 +192,13 @@
     if (n) while (n || t.length < 4) { t = LETRAS[n % LETRAS.length] + t; n = Math.floor(n / LETRAS.length); }
     return `${semilla}-${LETRAS[Math.max(0, MAZOS.findIndex(m => m.id === mazo))]}${LETRAS[dif - 1]}${t}`;
   }
-  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Con guion es un código del juego. Sin guion es una
-  // seed inventada (Joaquín, 27 dic): vuelve con mazo null, para elegirlo, y con todo desbloqueado, así a todos les toca lo mismo.
-  // Los códigos del 27 dic tampoco traían mazo: tienen 4 letras después del guion.
+  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Solo valen los códigos del juego: inventar una
+  // seed se probó y Joaquín lo sacó (27 dic). Los códigos de ese mismo día no traían mazo y vuelven con mazo null.
   function leerSeed(texto) {
     let t = String(texto || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const m = t.match(/SEED\s*:\s*(.*)/); if (m) { const uno = m[1].split(/\s/)[0]; t = uno.includes('-') ? uno : m[1].split('HTTP')[0]; }
+    const m = t.match(/SEED\s*:\s*([A-Z0-9-]+)/); if (m) t = m[1];
     t = t.replace(/[^A-Z0-9-]/g, '');
+    if (!t.includes('-') && t.length > LARGO_SEED) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED); // sin el guion
     const [semilla, resto = '', ...mas] = t.split('-');
     if (!semilla || semilla.length > MAX_SEED || mas.length || (t.includes('-') && !resto)) return null;
     const is = [...resto].map(l => LETRAS.indexOf(l)); if (is.includes(-1)) return null;
