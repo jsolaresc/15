@@ -14,6 +14,12 @@ for (let i = 0; i < 2000; i++) {
 }
 // Una palabra inventada no trae mazo, así que el juego no la acepta.
 for (const t of ['Joaquín', 'los pibes', 'ensalada', 'hola', 'HOLA-AA', 'K7QF2M']) assert(!(C.leerSeed(t) || {}).mazo, t);
+// Las especiales: se leen y se vuelven a mostrar tal cual, y siempre dan la misma partida.
+for (const [cod, mazo, dif] of [['M4T303-SG4Y', 'rojo', 1], ['J04QU1-C4P0', 'quinze', 5], ['GR4C1A-J41R', 'amarillo', 2]]) {
+  for (const t of [cod, cod.toLowerCase(), cod.replace('-', ''), `Quinze\nSeed: ${cod}`]) assert.deepStrictEqual(C.leerSeed(t), { semilla: cod.slice(0, 6), bloqueados: [], mazo, dif }, t);
+  const run = C.nuevaPartida(cod.slice(0, 6), mazo, dif); run.bloqueados = [];
+  assert.strictEqual(C.seedDe(run), cod); assert.strictEqual(C.seedDe(C.restaurar(JSON.parse(JSON.stringify(C.serializar(run))))), cod);
+}
 // Los códigos del 27 dic (sin mazo ni dificultad) se reconocen, pero sin mazo.
 assert.strictEqual(C.leerSeed('K7QF2M-UVUS').mazo, null); assert(C.leerSeed('K7QF2M-UVUS').bloqueados.length);
 for (const mal of ['', '   ', '-ABCD', 'ABCDEF-', 'ABCDEF-A', 'ABCDEF-ABC', 'ABCDEF-A9', 'ABCDEF-9A', 'ABCDEF-ABAAAA', 'ABCDEF-AB99999', 'UNAPALABRALARGUISIMA', 'A-BBBB-CCCC']) assert.strictEqual(C.leerSeed(mal), null, mal);
