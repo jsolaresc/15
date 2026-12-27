@@ -161,7 +161,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .mazo-elegido .mini{--mw:34px}
 .estrellas{display:inline-flex;gap:1px;vertical-align:-2px}
 .estrellas .i{width:14px;height:14px;fill:currentColor}
-.guardada .dif-g{color:var(--ocre)}
+.guardada .dif-g,.seed-ves .dif-g{color:var(--ocre)}
 .btn .estrellas{margin:0 2px}
 .btn .estrellas .i{width:12px;height:12px}
 .tip ul.reglas{margin:6px 0 0;padding-left:18px;text-align:left}
@@ -689,13 +689,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .guardada small{font:600 14px var(--cond);color:var(--tinta2)}
 .resumen .monos-g{flex-wrap:wrap;justify-content:flex-end}.resumen .monos-g .mini{flex:none}
 .seed-cod{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:9px;background:#0000000f;color:var(--tinta)}.seed-cod b{font:700 17px/1 var(--cond);letter-spacing:.06em}.seed-cod .i{width:18px;height:18px}
-/* usar seed: discreto, arriba a la derecha al elegir el mazo; la hoja va arriba para que el teclado no la tape */
+/* jugar con seed: discreto, debajo de Jugar al elegir el mazo; la hoja va arriba para que el teclado no la tape */
 .b-seed{min-height:44px;padding:0 10px;border-radius:10px;font:700 16px var(--cond);color:var(--apagado);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-.b-seed.puesta{color:var(--dorado1);text-decoration:none;background:#00000040}
+.pie-mazos{flex-direction:column;align-items:center;gap:6px}
 #hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
 .seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
-.seed-no{min-height:20px;margin:-6px 0;font:700 15px/20px var(--cond);color:#a82a22}
+.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves p.no{color:#a82a22}.seed-ves .mini+p{text-align:left;text-wrap:wrap}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
 .papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
 /* Celulares bajos: Perdiste con Monos y seed entra entero, con los botones a la vista. */
 @media (max-height:660px){.papel:has(.resumen){padding:14px 18px;gap:8px}.papel:has(.resumen) h2{font-size:28px}.papel:has(.resumen) .grande{font-size:40px}.papel .resumen{gap:0;margin:0}.papel .resumen>div{padding:3px 2px}.papel .seed-cod{min-height:32px}.papel:has(.resumen) .sub.aviso-cont{margin-top:-4px}}
@@ -758,13 +758,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="mazos" class="pantalla oscuro hide" aria-label="Elegí mazo">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="b-seed" id="usarSeed"></button></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button></div>
   <div class="escena">
     <button class="ico" id="mazoAnt" aria-label="Mazo anterior"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
     <button class="ico" id="mazoSig" aria-label="Mazo siguiente"><svg class="i" viewBox="0 0 24 24"><use href="#i-der"/></svg></button>
   </div>
-  <div class="pie pie-marco"><button class="btn main" id="empezar">Jugar</button></div>
+  <div class="pie pie-marco pie-mazos"><button class="btn main" id="empezar">Jugar</button><button class="b-seed" id="usarSeed">Jugar con seed</button></div>
 </section>
 
 <section id="juego" class="pantalla pano hide" aria-label="Partida">
@@ -1576,7 +1576,6 @@ function pintarMazos() {
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
   $('empezar').disabled = !ok;
-  pintarSeed();
   $('mazoAnt').style.visibility = mazoVista > 0 ? '' : 'hidden';
   $('mazoSig').style.visibility = mazoVista < Core.MAZOS.length - 1 ? '' : 'hidden';
   // El título va en un solo renglón: si no entra, se achica la letra.
@@ -1584,33 +1583,34 @@ function pintarMazos() {
   ef.style.fontSize = '';
   for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
 }
-// Jugar con la seed de otra partida (Joaquín, 27 dic): un botón discreto al elegir el mazo. Vale para la próxima partida.
-let seedElegida = null;
-function pintarSeed() {
-  const b = $('usarSeed'); b.classList.toggle('puesta', !!seedElegida);
-  b.innerHTML = seedElegida ? `Seed: <span translate="no">${esc(Core.codigoSeed(seedElegida.semilla, seedElegida.bloqueados))}</span>` : 'Usar seed';
-}
+// Jugar con la seed de otra partida: trae el mazo y la dificultad, así que es un camino aparte de elegir mazo.
+// Un mazo sin desbloquear no se puede usar ni se dice cuál es; la dificultad sí se presta, porque la partida no suma desbloqueos.
 const AVISO_SEED = 'Las partidas con seed no suman logros ni desbloqueos.';
-$('usarSeed').onclick = () => {
+function hojaSeed() {
   Sonido.fx.tocar();
-  hoja(`<button class="ico baja-x" id="gCerrar" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Usar seed</h2><div class="sub sin-l">Con la misma seed y el mismo mazo salen los mismos Jefes, cartas y tiendas.</div>
+  hoja(`<button class="ico baja-x" id="gCerrar" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="baja-t">Jugar con seed</h2>
     <input class="seed-in" id="seedIn" translate="no" aria-label="Seed" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
-    <div class="seed-no" id="seedNo" role="alert"></div>
+    <div class="seed-ves" id="seedVes" aria-live="polite"></div>
     <div class="sub sin-l">${AVISO_SEED}</div>
-    <div class="botones">${seedElegida ? '<button class="btn" id="seedQuitar">Quitar</button>' : ''}<button class="btn main" id="seedOk">Usar</button></div>`, 'Usar seed');
+    <div class="botones"><button class="btn main" id="seedOk">Jugar</button></div>`, 'Jugar con seed');
   $('hoja').classList.add('arriba');
-  const inp = $('seedIn'); inp.value = seedElegida ? Core.codigoSeed(seedElegida.semilla, seedElegida.bloqueados) : '';
-  const usar = () => {
-    const s = Core.leerSeed(inp.value);
-    if (!s) { $('seedNo').textContent = 'Esa seed no es válida'; Sonido.fx.error(); return; }
-    seedElegida = s; Sonido.fx.tocar(); cerrarHoja(); pintarSeed();
+  const inp = $('seedIn'); let s = null;
+  const ver = () => {
+    const t = inp.value.trim(), l = t ? Core.leerSeed(t) : null, m = l && l.mazo && Core.MAZOS.find(x => x.id === l.mazo), libre = m && desbloqueados().includes(m.id);
+    s = libre ? l : null; $('seedOk').disabled = !s;
+    $('seedVes').innerHTML = !t ? '<p>Pegá la seed de otra partida para jugarla con el mismo mazo, Jefes, cartas y tiendas.</p>'
+      : !l ? '<p class="no">Esa seed no es válida</p>'
+      : !m ? '<p class="no">A esa seed le falta el mazo. Pedila de nuevo desde el Historial.</p>'
+      : !libre ? `${mini('bloq', null, { tag: 'span', candado: true })}<p>Todavía no desbloqueaste el mazo de esta seed.</p>`
+      : `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(l.dif)}</span><small>${esc(Core.DIFICULTADES[l.dif - 1].regla)}</small></div>`;
   };
-  inp.oninput = () => { $('seedNo').textContent = ''; };
+  const usar = () => { if (!s) { Sonido.fx.error(); return; } const l = s; cerrarHoja(); nuevaPartida(l.mazo, l.dif, l); };
+  inp.oninput = ver; ver();
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); usar(); } };
   $('seedOk').onclick = usar;
   $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
-  if (seedElegida) $('seedQuitar').onclick = () => { seedElegida = null; Sonido.fx.tocar(); cerrarHoja(); pintarSeed(); };
-};
+}
+$('usarSeed').onclick = hojaSeed;
 // Elegir dificultad: arranca en la más alta abierta de ese mazo.
 let difVista = 1, difMazo = null;
 // Un texto en un solo renglón: si no entra, se achica la letra (hasta 10 px).
@@ -1641,7 +1641,6 @@ $('jugar').onclick = () => {
   elegirMazo();
 };
 function elegirMazo() {
-  seedElegida = null;
   const libres = desbloqueados();
   mazoVista = Math.max(0, Core.MAZOS.findIndex(m => m.id === libres[libres.length - 1]));
   ir('mazos');
@@ -1652,11 +1651,10 @@ $('empezar').onclick = () => {
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
-    ${seedElegida ? `<div class="sub sin-l">${AVISO_SEED}</div>` : ''}
     <div class="botones"><button class="btn" id="difVolver">${ico('atras')}Volver</button><button class="btn main" id="difJugar">Jugar</button></div>`, 'Elegí la dificultad');
   pintarDifs();
   $('difVolver').onclick = () => cerrarHoja();
-  $('difJugar').onclick = () => { cerrarHoja(); const s = seedElegida; seedElegida = null; nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id)), s); };
+  $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
 };
 function nuevaPartida(mazoId, dif = 1, seed = null) {
   abandonarPartida();
@@ -2312,7 +2310,7 @@ function menuPausa() {
   $('pReiniciar').onclick = () => {
     const b = $('pReiniciar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Empezar de nuevo?'; Sonido.fx.error(); return; }
-    cerrarHoja(); nuevaPartida(run.mazo, Math.min(run.dif || 1, difAbierta(run.mazo)), run.conSeed ? { semilla: run.semilla, bloqueados: run.bloqueados } : null);
+    cerrarHoja(); nuevaPartida(run.mazo, run.conSeed ? run.dif : Math.min(run.dif || 1, difAbierta(run.mazo)), run.conSeed ? { semilla: run.semilla, bloqueados: run.bloqueados } : null);
   };
   // La partida queda guardada: "Jugar" en el inicio ofrece continuarla.
   $('pSalir').onclick = irAlInicio;

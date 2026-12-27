@@ -30,6 +30,8 @@ const Historial = (() => {
   // Una partida perdida que se está siguiendo con Continuar no se muestra hasta que termine.
   const lista = () => { const s = partidaGuardada(), id = s && s.run.id; return leer().filter(h => h.e === 'g' || h.id !== id); };
 
+  // Las anotadas con el código del 27 dic, sin mazo ni dificultad, lo muestran completo.
+  const seedDe = h => { const s = h.seed && Core.leerSeed(h.seed); return s ? Core.codigoSeed(s.semilla, s.bloqueados, h.mz, h.dif) : null; };
   const mazoDe = h => Core.MAZOS.find(m => m.id === h.mz) || Core.MAZOS[0];
   const monosDe = h => h.monos.map(id => Core.MONOS.find(m => m.id === id)).filter(Boolean);
   const malsDe = h => h.mals.map(MAL).filter(Boolean);
@@ -73,10 +75,10 @@ const Historial = (() => {
         ${h.cont ? dato('Continuar usados', h.cont) : ''}
         ${h.monos.length ? `<div><span>Monos</span><b class="monos-g">${monosDe(h).map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}
         ${h.mals.length ? `<div><span>Maldiciones</span><b class="monos-g">${malsDe(h).map(m => mini('mal', m, { tag: 'span' })).join('')}</b></div>` : ''}
-        ${filaSeed(h.seed)}</div>
+        ${filaSeed(seedDe(h))}</div>
       <div class="botones"><button class="btn main" id="compartirR">${ico('compartir')}Compartir</button></div>`, 'Partida del historial');
     $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
-    conectarSeed(h.seed); Compartir.conectar(h);
+    conectarSeed(seedDe(h)); Compartir.conectar(h);
   }
   async function copiar(t) {
     try { await navigator.clipboard.writeText(t); }
@@ -86,5 +88,5 @@ const Historial = (() => {
     }
     toast('<span>Seed copiada</span>');
   }
-  return { anotar, entrada, unir, pintar, filaSeed, conectarSeed };
+  return { anotar, entrada, unir, pintar, filaSeed, conectarSeed, seedDe };
 })();

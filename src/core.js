@@ -179,32 +179,33 @@
     const orden = (q, lista, id = idDe, peso = () => 1) => lista.map(x => [Math.pow(n(q + '|' + id(x)), 1 / peso(x)), x]).sort((a, b) => b[0] - a[0]).map(p => p[1]);
     return { n, orden, uno: (q, lista, id, peso) => orden(q, lista, id, peso)[0], rand: () => rngDe(run, clave) };
   }
-  // El código que se comparte: la seed y, si a quien la jugó le faltaba desbloquear algo, un guion y qué le faltaba,
-  // para que la otra persona vea las mismas tiendas y los mismos Jefes. Sin guion, está todo desbloqueado.
+  // El código que se comparte: la seed, un guion, el mazo y la dificultad (una letra cada uno) y, si a quien la jugó le faltaba
+  // desbloquear algo, qué le faltaba, para que la otra persona vea las mismas tiendas y los mismos Jefes. Los mazos nuevos van al final de MAZOS.
   const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0, O, 1, I ni L, que se confunden
   const LARGO_SEED = 6, MAX_SEED = 8;
   const seedNueva = () => Array.from({ length: LARGO_SEED }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
   // Los que se desbloquean, en orden fijo: los nuevos van SIEMPRE al final, para no cambiar los códigos ya compartidos.
   const BLOQUEABLES = ['padrino', 'imitador', 'changarin', 'mezquino', 'buscavidas', 'bandoneonista', 'abuela', 'tungtung', 'balerinna', 'tralalelo', 'bombardino',
     'novios', 'payador', 'murga', 'milonga', 'cuarteto', 'mayordomo', 'ladron', 'comisario'];
-  function codigoSeed(semilla, bloqueados = []) {
+  function codigoSeed(semilla, bloqueados = [], mazo = 'rojo', dif = 1) {
     let n = BLOQUEABLES.reduce((t, id, i) => t + (bloqueados.includes(id) ? 2 ** i : 0), 0), t = '';
-    if (!n) return semilla;
-    while (n || t.length < 4) { t = LETRAS[n % LETRAS.length] + t; n = Math.floor(n / LETRAS.length); }
-    return semilla + '-' + t;
+    if (n) while (n || t.length < 4) { t = LETRAS[n % LETRAS.length] + t; n = Math.floor(n / LETRAS.length); }
+    return `${semilla}-${LETRAS[Math.max(0, MAZOS.findIndex(m => m.id === mazo))]}${LETRAS[dif - 1]}${t}`;
   }
-  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Vale cualquier palabra de hasta 8 letras o números.
+  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Los códigos del 27 dic no traían mazo ni dificultad:
+  // tienen 0 o 4 letras después del guion, y vuelven con mazo null.
   function leerSeed(texto) {
     let t = String(texto || '').toUpperCase();
     const m = t.match(/SEED\s*:\s*([A-Z0-9-]+)/); if (m) t = m[1];
     t = t.normalize('NFD').replace(/[^A-Z0-9-]/g, '');
-    if (!t.includes('-') && t.length === LARGO_SEED + 4) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED);
+    if (!t.includes('-') && t.length > LARGO_SEED) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED);
     const [semilla, resto = '', ...mas] = t.split('-');
-    if (!semilla || semilla.length > MAX_SEED || mas.length) return null;
-    let n = 0;
-    for (const l of resto) { const i = LETRAS.indexOf(l); if (i < 0) return null; n = n * LETRAS.length + i; }
-    if (t.includes('-') && (resto.length < 4 || !n || n >= 2 ** BLOQUEABLES.length)) return null;
-    return { semilla, bloqueados: BLOQUEABLES.filter((_, i) => Math.floor(n / 2 ** i) % 2 === 1) };
+    if (!semilla || semilla.length > MAX_SEED || mas.length || (t.includes('-') && !resto)) return null;
+    const is = [...resto].map(l => LETRAS.indexOf(l)); if (is.includes(-1)) return null;
+    const vieja = !resto || resto.length === 4, [mz, d] = is, n = (vieja ? is : is.slice(2)).reduce((a, i) => a * LETRAS.length + i, 0);
+    const largo = resto.length - (vieja ? 0 : 2);
+    if ((largo && (largo < 4 || !n)) || n >= 2 ** BLOQUEABLES.length || (!vieja && (!MAZOS[mz] || !DIFICULTADES[d]))) return null;
+    return { semilla, bloqueados: BLOQUEABLES.filter((_, i) => Math.floor(n / 2 ** i) % 2 === 1), mazo: vieja ? null : MAZOS[mz].id, dif: vieja ? null : d + 1 };
   }
 
   function barajaInicial() {
@@ -889,7 +890,7 @@
 
   // Las partidas empezadas antes de las seeds reciben una al retomarlas ("vieja…"): lo que ya salió está guardado y no cambia,
   // pero desde el principio no se pueden repetir, así que no muestran seed.
-  const seedDe = run => /^vieja/.test(run.semilla || 'vieja') ? null : codigoSeed(run.semilla, run.bloqueados);
+  const seedDe = run => /^vieja/.test(run.semilla || 'vieja') ? null : codigoSeed(run.semilla, run.bloqueados, run.mazo, run.dif || 1);
 
   // Guardar y retomar: las cartas se guardan una vez (con mejoras) y las pilas como ids.
   function serializar(run) {
