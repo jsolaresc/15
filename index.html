@@ -640,12 +640,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
 .vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros,.vitrina.v-historial{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
-/* Historial, Logros y Datos ocupan el mismo ancho que las pestañas. */
-.vitrina.v-historial,.vitrina.v-logros,.vitrina.v-datos{padding-left:0;padding-right:0}
+/* Las tarjetas del Historial ocupan el mismo ancho que las pestañas; Logros y Datos llevan margen, para no tocar el marco. */
+.vitrina.v-historial{padding-left:0;padding-right:0}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
-.datos{display:grid;gap:2px;width:100cqw}
+.datos{display:grid;gap:2px;width:min(440px,92cqw)}
 .datos h3{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);margin:16px 2px 2px;opacity:.9}
 .datos h3:first-child{margin-top:0}
 .jugs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 10px;border-bottom:1px solid #f3ead61a}
@@ -723,7 +723,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .m-bronce{--c1:#f0b98a;--c2:#a85a2c;--bm:#7c3d1a}.m-plata{--c1:#eef3f6;--c2:#8fa3b1;--bm:#5e7280}.m-oro{--c1:#ffe9a6;--c2:#d99a1e;--bm:#94600c}
 .m-platino{--c1:#fff;--c2:#7fb6bd;--bm:#d5eef0}
 .m-tapada{align-items:center;background:#0005;border-color:#f3ead633;font:700 28px var(--num);color:var(--apagado)}
-.logros{display:grid;gap:8px;width:100cqw}
+.logros{display:grid;gap:8px;width:min(440px,92cqw)}
 .logros>.btn{justify-self:center;margin-bottom:4px}
 .logro{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:14px;background:#00000038;color:var(--apagado)}
 .logro>div{flex:1;min-width:0;display:grid;gap:2px}
@@ -4338,7 +4338,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 21:10' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 21:15' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
