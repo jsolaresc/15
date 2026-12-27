@@ -625,14 +625,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 }
 
 /* ---------- colección ---------- */
-.pestanas{display:flex;gap:2px;background:#00000040;border-radius:14px;padding:4px;flex:none}
+.pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#00000040;border-radius:14px;padding:4px;flex:none}
 .pestanas button{flex:1 1 auto;padding:0 4px;min-height:44px;border-radius:10px;font:700 clamp(13.5px,4.1vw,16px)/1.05 var(--cond);white-space:nowrap;position:relative;color:var(--apagado);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .pestanas button small{font-size:13px;opacity:.85}
 .pestanas .nuevo-dot{position:absolute;top:3px;right:3px;margin:0;width:8px;height:8px}
 .pestanas button[aria-selected=true]{background:var(--papel);color:var(--tinta)}
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
-.vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
+.vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros,.vitrina.v-historial{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
@@ -657,6 +657,36 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .vitrina .mz-d .est-mz .i{width:calc(var(--mw) * .13);height:calc(var(--mw) * .13);max-width:14px;max-height:14px;color:#ffffff59;stroke-width:2}
 .vitrina .mz-d .est-mz .i.gan{color:var(--dorado1);fill:var(--dorado1)}
 .vitrina .grilla{display:grid;grid-template-columns:repeat(var(--cols,4),var(--mw));gap:12px;justify-content:center}
+
+/* historial: una fila por partida, con el color del resultado a la izquierda */
+.historial{display:grid;gap:8px;width:min(440px,92cqw)}
+.h-g{--hc:#6fd08c;--hf:#5cc27a4d;--hf2:#5cc27a17}.h-p{--hc:#f27a69;--hf:#e8604f4d;--hf2:#e8604f17}.h-a{--hc:#a9b2ab;--hf:#9aa39c40;--hf2:#9aa39c14}
+.partida-h{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:9px 12px 9px 16px;border-radius:12px;overflow:hidden;text-align:left;color:var(--apagado);background:linear-gradient(90deg,var(--hf),var(--hf2) 70%),#00000038}
+.partida-h::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hc)}
+.partida-h>.mini{--mw:34px;flex:none}
+.h-datos{flex:1;min-width:0;display:grid;gap:3px}
+.h-ren{display:flex;align-items:center;gap:7px;min-width:0}
+.h-res{font:700 19px/1 var(--cond);color:var(--hc)}
+.h-ren i{padding:2px 6px;border-radius:6px;background:#f3ead626;font:700 12px/1 var(--cond);color:var(--claro)}
+.h-pts{margin-left:auto;font:800 20px/1 var(--num);color:var(--claro)}
+.h-donde{min-width:0;font:600 15px/1.15 var(--cond);color:var(--claro)}
+.h-ren .estrellas{flex:none;color:var(--dorado1)}.h-ren .estrellas .i{width:11px;height:11px}
+.h-ren small{flex:none;margin-left:auto;font:600 13px/1 var(--cond)}
+.h-cartas{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.h-cartas .mini{--mw:20px}
+@media (max-width:359px){.partida-h{gap:9px;padding:9px 9px 9px 13px}.h-ren{gap:3px 5px;flex-wrap:wrap}.h-res{font-size:16px}.h-pts{font-size:16px}.h-ren i{padding:2px 4px;font-size:11px}.h-donde{font-size:14px}}
+.h-nada{margin:auto;padding:60px 20px;text-align:center;font:600 18px/1.35 var(--cond);color:var(--apagado)}
+.h-tit.h-g{color:#2c7a43}.h-tit.h-p{color:#a82a22}.h-tit.h-a{color:var(--tinta2)}
+.guardada small{font:600 14px var(--cond);color:var(--tinta2)}
+.resumen .monos-g{flex-wrap:wrap;justify-content:flex-end}.resumen .monos-g .mini{flex:none}
+.seed-cod{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:9px;background:#0000000f;color:var(--tinta)}.seed-cod b{font:700 17px/1 var(--cond);letter-spacing:.06em}.seed-cod .i{width:18px;height:18px}
+/* usar seed: discreto, arriba a la derecha al elegir el mazo; la hoja va arriba para que el teclado no la tape */
+.b-seed{min-height:44px;padding:0 10px;border-radius:10px;font:700 16px var(--cond);color:var(--apagado);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.b-seed.puesta{color:var(--dorado1);text-decoration:none;background:#00000040}
+#hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
+.seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
+.seed-no{min-height:20px;margin:-6px 0;font:700 15px/20px var(--cond);color:#a82a22}
+.papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
 
 /* girá el teléfono */
 #girar{position:fixed;inset:0;z-index:60;background:var(--borde);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:800 26px var(--num);text-align:center;padding:24px}
@@ -716,7 +746,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="mazos" class="pantalla oscuro hide" aria-label="Elegí mazo">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><span style="flex:1"></span><button class="b-seed" id="usarSeed"></button></div>
   <div class="escena">
     <button class="ico" id="mazoAnt" aria-label="Mazo anterior"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button>
     <div class="carrusel" id="carrusel" aria-live="polite"></div>
@@ -823,6 +853,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-sube" viewBox="0 0 24 24"><path d="M4 18l6-6 4 4 6-7"/><path d="M15 9h5v5"/></symbol>
   <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></symbol>
   <symbol id="i-discord" viewBox="0 0 24 24"><path d="M8.5 6.5c-1.6.3-3 .8-4.2 1.6C2.8 11 2.3 13.9 2.5 16.8c1.4 1.1 3 1.8 4.6 2.2l1.1-1.7M15.5 6.5c1.6.3 3 .8 4.2 1.6 1.5 2.9 2 5.8 1.8 8.7-1.4 1.1-3 1.8-4.6 2.2l-1.1-1.7M7 16.3c3.2 1.3 6.8 1.3 10 0M8 7.6c2.6-.7 5.4-.7 8 0"/><circle cx="9.2" cy="12.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.6" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-copiar-t" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
   <symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.7"/><circle cx="6.5" cy="12" r="2.7"/><circle cx="17.5" cy="18.5" r="2.7"/><path d="M8.9 10.6l6.2-3.7M8.9 13.4l6.2 3.7"/></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
   <symbol id="i-sonido" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></symbol>
@@ -1291,8 +1322,8 @@ function ganarDificultad(mazoId, d) {
   return d < N_DIF ? d + 1 : null;
 }
 const estrellas = (n, cls = '') => `<span class="estrellas ${cls}" aria-hidden="true">${ico('estrella').repeat(n)}</span>`;
-// Partida en la que se usó Continuar: sigue, pero no cuenta para logros, Colección, desbloqueos ni récords.
-const cuenta = () => !(run && run.marcada);
+// Partida en la que se usó Continuar, o que se juega con una seed elegida: no cuenta para logros, Colección, desbloqueos ni récords.
+const cuenta = () => !(run && (run.marcada || run.conSeed));
 function coleccionar(tipo, id) {
   if (!cuenta()) return;
   if (col[tipo].includes(id)) return;
@@ -1532,6 +1563,7 @@ function pintarMazos() {
     <div class="puntos" aria-hidden="true">${Core.MAZOS.map((_, i) => `<i class="${i === mazoVista ? 'on' : ''}"></i>`).join('')}</div>`;
   $('carrusel').setAttribute('aria-label', ok ? `${m.nombre}: ${m.desc}` : `${m.nombre}, bloqueado`);
   $('empezar').disabled = !ok;
+  pintarSeed();
   $('mazoAnt').style.visibility = mazoVista > 0 ? '' : 'hidden';
   $('mazoSig').style.visibility = mazoVista < Core.MAZOS.length - 1 ? '' : 'hidden';
   // El título va en un solo renglón: si no entra, se achica la letra.
@@ -1539,6 +1571,33 @@ function pintarMazos() {
   ef.style.fontSize = '';
   for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
 }
+// Jugar con la seed de otra partida (Joaquín, 27 dic): un botón discreto al elegir el mazo. Vale para la próxima partida.
+let seedElegida = null;
+function pintarSeed() {
+  const b = $('usarSeed'); b.classList.toggle('puesta', !!seedElegida);
+  b.innerHTML = seedElegida ? `Seed: <span translate="no">${esc(Core.codigoSeed(seedElegida.semilla, seedElegida.bloqueados))}</span>` : 'Usar seed';
+}
+const AVISO_SEED = 'Las partidas con seed no suman logros ni desbloqueos.';
+$('usarSeed').onclick = () => {
+  Sonido.fx.tocar();
+  hoja(`<button class="ico baja-x" id="gCerrar" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Usar seed</h2><div class="sub sin-l">Con la misma seed y el mismo mazo salen los mismos Jefes, cartas y tiendas.</div>
+    <input class="seed-in" id="seedIn" translate="no" aria-label="Seed" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+    <div class="seed-no" id="seedNo" role="alert"></div>
+    <div class="sub sin-l">${AVISO_SEED}</div>
+    <div class="botones">${seedElegida ? '<button class="btn" id="seedQuitar">Quitar</button>' : ''}<button class="btn main" id="seedOk">Usar</button></div>`, 'Usar seed');
+  $('hoja').classList.add('arriba');
+  const inp = $('seedIn'); inp.value = seedElegida ? Core.codigoSeed(seedElegida.semilla, seedElegida.bloqueados) : '';
+  const usar = () => {
+    const s = Core.leerSeed(inp.value);
+    if (!s) { $('seedNo').textContent = 'Esa seed no es válida'; Sonido.fx.error(); return; }
+    seedElegida = s; Sonido.fx.tocar(); cerrarHoja(); pintarSeed();
+  };
+  inp.oninput = () => { $('seedNo').textContent = ''; };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); usar(); } };
+  $('seedOk').onclick = usar;
+  $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
+  if (seedElegida) $('seedQuitar').onclick = () => { seedElegida = null; Sonido.fx.tocar(); cerrarHoja(); pintarSeed(); };
+};
 // Elegir dificultad: arranca en la más alta abierta de ese mazo.
 let difVista = 1, difMazo = null;
 // Un texto en un solo renglón: si no entra, se achica la letra (hasta 10 px).
@@ -1569,6 +1628,7 @@ $('jugar').onclick = () => {
   elegirMazo();
 };
 function elegirMazo() {
+  seedElegida = null;
   const libres = desbloqueados();
   mazoVista = Math.max(0, Core.MAZOS.findIndex(m => m.id === libres[libres.length - 1]));
   ir('mazos');
@@ -1579,16 +1639,18 @@ $('empezar').onclick = () => {
   hoja(`<div class="mazo-elegido">${mini('mazo', m, { tag: 'span' })}<span>${esc(m.titulo)}</span></div>
     <div class="sub">Dificultad</div>
     <div class="difs" id="difs"></div>
+    ${seedElegida ? `<div class="sub sin-l">${AVISO_SEED}</div>` : ''}
     <div class="botones"><button class="btn" id="difVolver">${ico('atras')}Volver</button><button class="btn main" id="difJugar">Jugar</button></div>`, 'Elegí la dificultad');
   pintarDifs();
   $('difVolver').onclick = () => cerrarHoja();
-  $('difJugar').onclick = () => { cerrarHoja(); nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id))); };
+  $('difJugar').onclick = () => { cerrarHoja(); const s = seedElegida; seedElegida = null; nuevaPartida(m.id, Math.min(difVista, difAbierta(m.id)), s); };
 };
-function nuevaPartida(mazoId, dif = 1) {
-  borrarPartida();
-  run = Core.nuevaPartida((Math.random() * 1e9) | 0, mazoId, dif);
-  run.bloqueados = bloqueados();
-  stats.partidas++; stats.mazos = stats.mazos || {}; stats.mazos[mazoId] = (stats.mazos[mazoId] || 0) + 1; guardarStats();
+function nuevaPartida(mazoId, dif = 1, seed = null) {
+  abandonarPartida();
+  run = Core.nuevaPartida(seed ? seed.semilla : Core.seedNueva(), mazoId, dif);
+  run.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  run.bloqueados = seed ? seed.bloqueados : bloqueados(); run.conSeed = !!seed;
+  if (cuenta()) stats.partidas++; stats.mazos = stats.mazos || {}; if (cuenta()) stats.mazos[mazoId] = (stats.mazos[mazoId] || 0) + 1; guardarStats();
   aplicarDorso(mazoId);
   volverA = []; Sonido.fx.quince();
   ir('juego', { atras: true }); pintarVacio(); previaRonda();
@@ -1606,9 +1668,17 @@ function guardarPartida(donde) {
   guardar('partida', { donde, ts: Date.now(), ofertas: donde === 'tienda' ? ofertas : null, tiradas, ...Core.serializar(run) });
 }
 function borrarPartida() { guardar('partida', null); guardar('partidaFin', Date.now()); }
+// Empezar otra con una guardada sin terminar: queda en el Historial como abandonada.
+function abandonarPartida() {
+  const s = partidaGuardada(), r = s && Core.restaurar(s);
+  if (r) { r.id = r.id || idVieja(s); Historial.anotar(r, 'a'); }
+  borrarPartida();
+}
+const idVieja = s => (s.ts || 0).toString(36); // partidas empezadas antes del Historial
 function partidaGuardada() { const s = cargar('partida', null); return s && s.v === 1 ? s : null; }
 function continuar(s) {
   run = Core.restaurar(s); if (!run) { borrarPartida(); return; }
+  run.id = run.id || idVieja(s);
   aplicarDorso(run.mazo); volverA = []; sel = new Set(); Sonido.fx.quince();
   if (s.donde === 'tienda') { ofertas = s.ofertas || Core.tienda(run); tiradas = s.tiradas || 0; ir('tienda', { atras: true }); Sonido.musica('juego'); pintarTienda(); return; }
   if (s.donde === 'cobro') { Core.avanzar(run); abrirTienda(); return; }
@@ -1633,7 +1703,7 @@ function hojaContinuar(s) {
   $('gNueva').onclick = () => {
     const b = $('gNueva');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Borrar la guardada?'; Sonido.fx.error(); return; }
-    cerrarHoja(); borrarPartida(); elegirMazo();
+    cerrarHoja(); abandonarPartida(); elegirMazo();
   };
 }
 
@@ -2207,7 +2277,7 @@ function hoja(html, etiqueta) {
   $('hoja').setAttribute('aria-label', etiqueta || '');
   const f = $('papel').querySelector('.btn.main'); if (f) f.focus({ preventScroll: true });
 }
-function cerrarHoja() { pararCascada(); $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
+function cerrarHoja() { pararCascada(); $('hoja').classList.remove('arriba'); $('hoja').classList.add('hide'); if (guia && guia.previa) guiaTerminar(); else setTimeout(guiaPintar, 0); if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true }); }
 // Pausa y Partida guardada también se cierran tocando afuera o con Escape.
 const hojaSeCierra = () => $('pSeguir') || $('gCerrar');
 $('hoja').addEventListener('click', e => { if (e.target === $('hoja') && hojaSeCierra()) cerrarHoja(); });
@@ -2229,7 +2299,7 @@ function menuPausa() {
   $('pReiniciar').onclick = () => {
     const b = $('pReiniciar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Empezar de nuevo?'; Sonido.fx.error(); return; }
-    cerrarHoja(); nuevaPartida(run.mazo, Math.min(run.dif || 1, difAbierta(run.mazo)));
+    cerrarHoja(); nuevaPartida(run.mazo, Math.min(run.dif || 1, difAbierta(run.mazo)), run.conSeed ? { semilla: run.semilla, bloqueados: run.bloqueados } : null);
   };
   // La partida queda guardada: "Jugar" en el inicio ofrece continuarla.
   $('pSalir').onclick = irAlInicio;
@@ -2342,7 +2412,7 @@ function finRonda() {
     if (run.plaza === 1 && run.ronda === 2 && aj.caidas) { aj.caidas = 0; guardarAj(); }
     if (run.plaza === Core.BASES.length && run.ronda === 2) {
       // Con Continuar la partida no desbloquea mazos ni dificultades, ni cuenta como ganada.
-      const vale = cuenta(), nuevo = vale ? desbloquearSiguiente(run.mazo) : null, difNueva = vale ? ganarDificultad(run.mazo, run.dif || 1) : null; borrarPartida();
+      const vale = cuenta(), nuevo = vale ? desbloquearSiguiente(run.mazo) : null, difNueva = vale ? ganarDificultad(run.mazo, run.dif || 1) : null; borrarPartida(); Historial.anotar(run, 'g');
       if (vale) {
         stats.ganadasPor = stats.ganadasPor || {}; stats.ganadasPor[run.mazo] = (stats.ganadasPor[run.mazo] || 0) + 1; setTimeout(revisarLogros, 1500);
         stats.ganadas++; stats.racha = (stats.racha || 0) + 1; stats.mejorRacha = Math.max(stats.mejorRacha || 0, stats.racha); guardarStats();
@@ -2351,7 +2421,7 @@ function finRonda() {
       hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
         <div class="botones" style="margin-top:22px"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
-      Compartir.conectar(true);
+      Compartir.conectar(Historial.entrada(run, 'g'));
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
       if (nuevo) toastEnFila(mini('mazo', nuevo, { tag: 'span' }) + '<span>Nuevo mazo</span>', 700);
       if (difNueva) toastEnFila(mini('mazo', mz, { tag: 'span' }) + `<span>Nueva dificultad</span>${estrellas(difNueva)}`, 700);
@@ -2375,9 +2445,9 @@ function finRonda() {
       await esperar(200); if (filas[k]) filas[k].classList.add('ver'); pintarPlata();
     })();
   } else if (r.estado === 'perdida') {
-    Sonido.fx.perder(); vibrar(60); borrarPartida();
+    Sonido.fx.perder(); vibrar(60); borrarPartida(); Historial.anotar(run, 'p');
     if (run.plaza === 1) { aj.caidas = (aj.caidas || 0) + 1; guardarAj(); }
-    if (run.plaza <= Core.BASES.length) { stats.racha = 0; guardarStats(); }
+    if (run.plaza <= Core.BASES.length && !run.conSeed) { stats.racha = 0; guardarStats(); }
     const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
     anotarPartida(); guardarStats();
     // Récord del Modo Infinito: nivel más alto y puntos de la partida.
@@ -2394,17 +2464,16 @@ function finRonda() {
       <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
-      ${quedan ? `<div class="seguir-r">${Premium.enlace()}<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button></div><div class="sub aviso-cont">Continuar impide conseguir logros</div>` : ''}
+      ${quedan ? `<div class="seguir-r">${Premium.enlace()}<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button></div>${run.conSeed ? '' : '<div class="sub aviso-cont">Continuar impide conseguir logros</div>'}` : ''}
       <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">${ico('nueva')}Nueva partida</button></div>`, 'Perdiste');
-    Premium.conectarEnlace(); Compartir.conectar(false);
+    Premium.conectarEnlace(); Compartir.conectar(Historial.entrada(run, 'p'));
     if (quedan) $('seguirR').onclick = async () => {
       const b = $('seguirR'); if (b.disabled) return; b.disabled = true;
       if (!(await Anuncios.paraContinuar())) { b.disabled = false; return; }
-      cerrarHoja(); const foto = run.foto, usados = (run.continuos || 0) + 1;
+      cerrarHoja(); const foto = run.foto, id = run.id, usados = (run.continuos || 0) + 1;
       run = Core.restaurar(JSON.parse(foto)); if (!run) { ir('inicio', { atras: true }); return; }
-      run.foto = foto; run.continuos = usados; run.marcada = true; sel = new Set();
-      // Otra mezcla: que la ronda repetida no traiga las mismas cartas.
-      for (let k = 1 + ((Math.random() * 40) | 0); k--;) run.rand();
+      run.foto = foto; run.id = id; run.continuos = usados; run.marcada = true; sel = new Set();
+      // La ronda repetida trae otra mezcla: Core.empezarRonda usa run.continuos para el reparto.
       if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('continuar', { veces: usados });
       pintarVacio(); previaRonda();
     };
@@ -2602,7 +2671,7 @@ function pintarAjustes() {
   $('borrar').onclick = () => {
     const b = $('borrar');
     if (!b.classList.contains('peligro')) { b.classList.add('peligro'); b.textContent = '¿Seguro?'; return; }
-    try { localStorage.removeItem('quince.mazos'); localStorage.removeItem('quince.coleccion'); localStorage.removeItem('quince.stats'); localStorage.removeItem('quince.dificultades'); localStorage.removeItem('quince.libres'); } catch (e) {}
+    try { localStorage.removeItem('quince.mazos'); localStorage.removeItem('quince.coleccion'); localStorage.removeItem('quince.stats'); localStorage.removeItem('quince.dificultades'); localStorage.removeItem('quince.libres'); localStorage.removeItem('quince.historial'); } catch (e) {}
     col = { monos: [], maldiciones: [] }; stats = STATS0(); yaLibres = null; nuevos = []; guardar('nuevos', nuevos); Logros.borrar(); Nube.borrar(); pintarAjustes(); vivo('Progreso borrado');
   };
 }
@@ -2617,12 +2686,14 @@ function pintarColeccion() {
   const tabs = [['mazos', 'Mazos', t.mz, Core.MAZOS.length], ['monos', 'Monos', t.mo, Core.MONOS.length], ['maldiciones', 'Maldiciones', t.ma, Core.MALDICIONES.length]];
   $('pestanas').innerHTML = tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
     + `<button role="tab" aria-selected="${pestana === 'logros'}" data-p="logros">Logros<small>${Logros.total()}/${Logros.LISTA.length}</small></button>`
-    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`;
+    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`
+    + `<button role="tab" aria-selected="${pestana === 'historial'}" data-p="historial">Historial</button>`;
   $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
     if (lista.some(x => nuevos.includes(x.id)) || (k === 'logros' && Logros.hayNuevos())) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
   const vit = $('vitrina'); vit.className = 'vitrina v-' + pestana; vit.scrollTop = 0;
   vit.onscroll = () => cerrarTip();
+  if (pestana === 'historial') { Historial.pintar(vit); return; }
   if (pestana === 'datos') { vit.innerHTML = datosHTML(); return; }
   if (pestana === 'logros') { vit.innerHTML = Logros.html(); ajustarRenglon(vit.querySelector('.aviso-logros')); const vp = $('verPlay'); if (vp) vp.onclick = () => { Sonido.fx.tocar(); Logros.verEnPlay(); }; Logros.vistos(); $$('#pestanas [data-p=logros] .nuevo-dot').forEach(d => d.remove()); return; }
   let items = '';
@@ -2727,6 +2798,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
 /*PREMIUM*/
 /*ANUNCIOS*/
 /*LOGROS*/
+/*HISTORIAL*/
 /*NUBE*/
 /*COMPARTIR*/
 /*ACTUALIZAR*/

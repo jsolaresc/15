@@ -1,6 +1,6 @@
 /* ---------- Compartir el resultado de la partida ----------
    Pedido de Joaquín (26 dic): al terminar una partida, un botón que comparte una imagen con el mazo, el nivel y los puntos,
-   y el texto "Así me fue en esta partida de Quinze". Está en Ganaste y en Perdiste, como ícono arriba a la derecha.
+   y el texto "Así me fue en esta partida de Quinze". Está en Ganaste y en Perdiste, como ícono arriba a la derecha, y en cada partida del Historial.
    En la imagen no va la frase, solo los datos; la frase acompaña al enlace en el mensaje.
    En la app abre el menú de compartir de Android (Compartir.java); en la web, el del navegador, y si no tiene, baja la imagen. */
 const Compartir = (() => {
@@ -13,14 +13,15 @@ const Compartir = (() => {
   const cargarImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
   const pieza = n => cargarImg(getComputedStyle(document.documentElement).getPropertyValue('--m-' + n).trim().replace(/^url\(["']?|["']?\)$/g, ''));
 
-  // Lo que se cuenta, anotado al terminar: después la partida puede seguir en Modo Infinito.
-  function datos(gano) {
-    const z = run.resumen || { puntos: 0, mejor: 0, jugadas: {}, manos: 0 };
+  // Lo que se cuenta sale de la fila del Historial (Historial.entrada), así se puede compartir también una partida vieja.
+  function datos(h) {
+    const infinito = h.nv > Core.BASES.length, gano = h.e === 'g' && !infinito;
+    const run = { niveles: h.rangos, invertido: !!(Core.MAZOS.find(m => m.id === h.mz) || {}).invertido };
     return {
-      gano, nivel: run.plaza, ronda: run.ronda, infinito: run.plaza > Core.BASES.length, dif: run.dif || 1, continuos: run.continuos || 0,
-      mazo: Core.MAZOS.find(m => m.id === run.mazo) || Core.MAZOS[0], monos: [...run.monos], maldiciones: run.maldiciones.map(MAL).filter(Boolean),
-      puntos: z.puntos, mejor: z.mejor, manos: z.manos, rondas: z.rondas, monedas: z.monedas, jefes: run.plaza - (gano ? 0 : 1),
-      jugadas: Object.entries(Core.JUGADAS).map(([k, J]) => ({ nombre: J.nombre + 's', veces: z.jugadas[k] || 0, rango: Core.base(run, k).lvl + 1 })),
+      gano, nivel: h.nv, ronda: h.rd, infinito, dif: h.dif, continuos: h.cont, seed: h.seed,
+      mazo: Core.MAZOS.find(m => m.id === h.mz) || Core.MAZOS[0], monos: h.monos.map(id => Core.MONOS.find(m => m.id === id)).filter(Boolean), maldiciones: h.mals.map(MAL).filter(Boolean),
+      puntos: h.pts, mejor: h.mejor, manos: h.manos, rondas: h.rondas, monedas: h.monedas, jefes: h.nv - (gano ? 0 : 1),
+      jugadas: Object.entries(Core.JUGADAS).map(([k, J]) => ({ nombre: J.nombre + 's', veces: h.jug[k] || 0, rango: Core.base(run, k).lvl + 1 })),
     };
   }
 
@@ -129,8 +130,9 @@ const Compartir = (() => {
     const a = document.createElement('a'); a.download = ARCHIVO; a.href = cv.toDataURL(TIPO, .92); a.click();
     toast('<span>Imagen guardada</span>');
   }
-  async function enviar(cv) {
-    const txt = `${T('Así me fue en esta partida de Quinze')}\n${enlace()}`;
+  // La seed va en el texto y no en la imagen (Joaquín, 27 dic), para poder copiarla. Core.leerSeed entiende el mensaje entero.
+  async function enviar(cv, seed) {
+    const txt = `${T('Así me fue en esta partida de Quinze')}\n${seed ? `Seed: ${seed}\n` : ''}${enlace()}`;
     if (NATIVA) return cap.nativePromise('Compartir', 'imagen', { datos: cv.toDataURL(TIPO, .92).split(',')[1], texto: txt });
     const blob = await new Promise(ok => cv.toBlob(ok, TIPO, .92)), files = [new File([blob], ARCHIVO, { type: TIPO })];
     if (!navigator.canShare?.({ files })) return bajar(cv);
@@ -139,14 +141,14 @@ const Compartir = (() => {
   }
 
   const boton = () => `<button class="ico baja-x" id="compartirR" aria-label="Compartir">${ico('compartir')}</button>`;
-  function conectar(gano) {
-    const d = datos(gano), b = $('compartirR'); let imagen = null;
+  function conectar(h) {
+    const d = datos(h), b = $('compartirR'); let imagen = null;
     const armar = () => imagen = imagen || dibujar(d);
     // Se arma antes de que lo toquen: el navegador solo deja compartir enseguida después del toque.
     setTimeout(() => { if (b.isConnected) armar().catch(() => { imagen = null; }); }, 1200);
     b.onclick = async () => {
       if (b.disabled) return; b.disabled = true; Sonido.fx.tocar();
-      try { await enviar(await armar()); if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('compartir', { gano: !!gano }); }
+      try { await enviar(await armar(), d.seed); if (typeof Datos !== 'undefined' && Datos.ev) Datos.ev('compartir', { gano: h.e === 'g' }); }
       catch (e) { imagen = null; toast('<span>No se pudo compartir</span>'); }
       b.disabled = false;
     };

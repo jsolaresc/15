@@ -58,6 +58,8 @@ ui = ui.replace('/*PREMIUM*/', (raiz / 'src/premium.js').read_text(encoding='utf
 ui = ui.replace('/*ANUNCIOS*/', (raiz / 'src/anuncios.js').read_text(encoding='utf-8'))
 # Logros (src/logros.js): los del juego y su envío a Google Play Juegos.
 ui = ui.replace('/*LOGROS*/', (raiz / 'src/logros.js').read_text(encoding='utf-8'))
+# Historial de partidas en Colección (src/historial.js).
+ui = ui.replace('/*HISTORIAL*/', (raiz / 'src/historial.js').read_text(encoding='utf-8'))
 # Progreso en Google Play Juegos (src/nube.js): solo en la app de Android.
 ui = ui.replace('/*NUBE*/', (raiz / 'src/nube.js').read_text(encoding='utf-8'))
 # Compartir el resultado al terminar la partida (src/compartir.js).

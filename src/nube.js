@@ -9,7 +9,7 @@
    Lo nativo está en Nube.java. En la web no hace nada. */
 const Nube = (() => {
   const VERSION = 1, CADA = 60e3, LIMITE = 60e3, INTENTOS = 5;
-  const CLAVES = ['mazos', 'coleccion', 'stats', 'dificultades', 'logros', 'partida', 'partidaFin'];
+  const CLAVES = ['mazos', 'coleccion', 'stats', 'dificultades', 'logros', 'historial', 'partida', 'partidaFin'];
   const TUTORIAL = ['tutorial', 'tutoTienda', 'tutoSaltar'];
   const cap = window.Capacitor;
   const Play = cap?.isNativePlatform?.() && typeof cap.nativePromise === 'function'
@@ -45,6 +45,7 @@ const Nube = (() => {
       stats: unirStats(a.stats, b.stats),
       dificultades: porClave(a.dificultades, b.dificultades, Math.max),
       logros: juntar(a.logros, b.logros), logrosFechas: porClave(a.logrosFechas, b.logrosFechas, Math.min),
+      historial: Historial.unir(a.historial, b.historial),
       libres: juntar(a.libres, b.libres), tutorial: juntar(a.tutorial, b.tutorial),
     };
   }
@@ -53,14 +54,14 @@ const Nube = (() => {
   const leer = () => ({
     v: VERSION, borrado: cargar('borrado', 0), mazos: cargar('mazos', []), coleccion: { monos: [], maldiciones: [], ...cargar('coleccion', {}) },
     stats: cargar('stats', {}), dificultades: cargar('dificultades', {}), logros: cargar('logros', null) || [], logrosFechas: cargar('logrosFechas', {}),
-    libres: cargar('libres', []), tutorial: TUTORIAL.filter(k => aj[k]),
+    historial: cargar('historial', []), libres: cargar('libres', []), tutorial: TUTORIAL.filter(k => aj[k]),
     partida: cargar('partida', null), partidaFin: cargar('partidaFin', 0), tiempo: cargar('tiempo', 0),
   });
   function escribir(nuevo, antes) {
     const primera = !cargar('nube', 0);
     const cambio = k => JSON.stringify(nuevo[k]) !== JSON.stringify(antes[k]);
     let recargar = false;
-    for (const k of ['borrado', 'mazos', 'coleccion', 'stats', 'dificultades', 'logros', 'logrosFechas', 'libres']) if (cambio(k)) { guardar(k, nuevo[k], true); recargar = true; }
+    for (const k of ['borrado', 'mazos', 'coleccion', 'stats', 'dificultades', 'logros', 'logrosFechas', 'historial', 'libres']) if (cambio(k) && nuevo[k] !== undefined) { guardar(k, nuevo[k], true); recargar = true; }
     if (cambio('tiempo')) guardar('tiempo', nuevo.tiempo, true);
     // Con una partida abierta manda la de este celular.
     if (!run && (cambio('partida') || cambio('partidaFin'))) { guardar('partida', nuevo.partida, true); guardar('partidaFin', nuevo.partidaFin, true); }
