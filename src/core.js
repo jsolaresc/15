@@ -187,7 +187,11 @@
   // Los que se desbloquean, en orden fijo: los nuevos van SIEMPRE al final, para no cambiar los códigos ya compartidos.
   const BLOQUEABLES = ['padrino', 'imitador', 'changarin', 'mezquino', 'buscavidas', 'bandoneonista', 'abuela', 'tungtung', 'balerinna', 'tralalelo', 'bombardino',
     'novios', 'payador', 'murga', 'milonga', 'cuarteto', 'mayordomo', 'ladron', 'comisario'];
+  // Seeds con nombre, de regalo para los amigos de Joaquín. Llevan 0 y 1, que las del juego no usan, así que nunca salen solas.
+  // Van con todo desbloqueado: a todos les toca la misma partida.
+  const ESPECIALES = { 'M4T303-SG4Y': ['rojo', 1], 'J04QU1-C4P0': ['quinze', 5], 'GR4C1A-J41R': ['amarillo', 2] };
   function codigoSeed(semilla, bloqueados = [], mazo = 'rojo', dif = 1) {
+    const esp = Object.keys(ESPECIALES).find(c => c.startsWith(semilla + '-')); if (esp) return esp;
     let n = BLOQUEABLES.reduce((t, id, i) => t + (bloqueados.includes(id) ? 2 ** i : 0), 0), t = '';
     if (n) while (n || t.length < 4) { t = LETRAS[n % LETRAS.length] + t; n = Math.floor(n / LETRAS.length); }
     return `${semilla}-${LETRAS[Math.max(0, MAZOS.findIndex(m => m.id === mazo))]}${LETRAS[dif - 1]}${t}`;
@@ -200,6 +204,7 @@
     t = t.replace(/[^A-Z0-9-]/g, '');
     if (!t.includes('-') && t.length > LARGO_SEED) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED); // sin el guion
     const [semilla, resto = '', ...mas] = t.split('-');
+    if (ESPECIALES[t]) return { semilla, bloqueados: [], mazo: ESPECIALES[t][0], dif: ESPECIALES[t][1] };
     if (semilla.length !== LARGO_SEED || [...semilla].some(l => !LETRAS.includes(l)) || mas.length || (t.includes('-') && !resto)) return null;
     const is = [...resto].map(l => LETRAS.indexOf(l)); if (is.includes(-1)) return null;
     const sinMazo = !resto || resto.length === 4, [mz, d] = is, n = (sinMazo ? is : is.slice(2)).reduce((a, i) => a * LETRAS.length + i, 0);

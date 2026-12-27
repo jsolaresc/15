@@ -693,7 +693,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
 .seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
-.seed-no{min-height:18px;margin:-8px 0 -10px;font:700 14px/18px var(--cond);color:#a82a22}.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
+.seed-no{min-height:18px;margin:-8px 0 -10px;font:700 14px/18px var(--cond);color:#a82a22}.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves:empty{display:none}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
 .papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
 /* Celulares bajos: Perdiste con Monos y seed entra entero, con los botones a la vista. */
 @media (max-height:660px){.papel:has(.resumen){padding:14px 18px;gap:8px}.papel:has(.resumen) h2{font-size:28px}.papel:has(.resumen) .grande{font-size:40px}.papel .resumen{gap:0;margin:0}.papel .resumen>div{padding:3px 2px}.papel .seed-cod{min-height:32px}.papel:has(.resumen) .sub.aviso-cont{margin-top:-4px}}
@@ -1598,8 +1598,7 @@ function hojaSeed() {
   const ver = () => {
     const l = Core.leerSeed(inp.value), m = l && Core.MAZOS.find(x => x.id === l.mazo); s = m ? l : null;
     $('seedOk').disabled = !inp.value.trim(); $('seedNo').textContent = '';
-    $('seedVes').innerHTML = m ? `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(s.dif)}</span><small>${esc(Core.DIFICULTADES[s.dif - 1].regla)}</small></div>`
-      : '<p>Jugá la misma partida que un amigo: mismo mazo, Jefes, cartas y tiendas.</p>';
+    $('seedVes').innerHTML = m ? `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(s.dif)}</span><small>${esc(Core.DIFICULTADES[s.dif - 1].regla)}</small></div>` : '';
   };
   // El aviso sale al pegar, al salir del campo o al tocar Jugar; mientras se escribe, no.
   const avisar = () => { $('seedNo').textContent = !s && inp.value.trim() ? 'Seed inválida' : ''; };
