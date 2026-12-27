@@ -693,7 +693,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
 .seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
-.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves p.no{color:#a82a22}.seed-ves>.seed-elige{width:100%;align-items:center;text-align:center;gap:8px}.seed-mazos{display:flex;justify-content:center;gap:8px;width:100%}.seed-ves .seed-mazos .mini{--mw:min(44px,calc((100% - 40px) / 6))}.seed-mazos .mini[aria-pressed=true]{transform:translateY(-4px);box-shadow:0 0 0 3px var(--ocre),0 4px 8px #0004}.seed-elige .difs .dif{width:44px;height:44px}.seed-elige .difs .dif .i{width:30px;height:30px}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
+.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves p.no{color:#a82a22}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
 .papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
 /* Celulares bajos: Perdiste con Monos y seed entra entero, con los botones a la vista. */
 @media (max-height:660px){.papel:has(.resumen){padding:14px 18px;gap:8px}.papel:has(.resumen) h2{font-size:28px}.papel:has(.resumen) .grande{font-size:40px}.papel .resumen{gap:0;margin:0}.papel .resumen>div{padding:3px 2px}.papel .seed-cod{min-height:32px}.papel:has(.resumen) .sub.aviso-cont{margin-top:-4px}}
@@ -1582,7 +1582,7 @@ function pintarMazos() {
   for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
 }
 // Jugar con la seed de otra partida: trae el mazo y la dificultad, así que es un camino aparte de elegir mazo.
-// Una seed inventada no los trae y se eligen acá. El mazo y la dificultad se prestan aunque falte desbloquearlos (Joaquín, 27 dic):
+// El mazo y la dificultad se prestan aunque falte desbloquearlos (Joaquín, 27 dic):
 // la partida no suma logros ni desbloqueos.
 const AVISO_SEED = 'Las partidas con seed no suman logros ni desbloqueos.';
 function hojaSeed() {
@@ -1593,24 +1593,16 @@ function hojaSeed() {
     <div class="sub sin-l">${AVISO_SEED}</div>
     <div class="botones"><button class="btn main" id="seedOk">Jugar</button></div>`, 'Jugar con seed');
   $('hoja').classList.add('arriba');
-  const inp = $('seedIn'), ves = $('seedVes'), D = Core.DIFICULTADES; let s = null, mz = Core.MAZOS[0].id, d = 1;
+  const inp = $('seedIn'); let s = null;
   const ver = () => {
-    const t = inp.value.trim(); s = t ? Core.leerSeed(t) : null; $('seedOk').disabled = !s;
-    if (!s) { ves.innerHTML = t ? '<p class="no">Esa seed no es válida</p>' : '<p>Pegá la seed de otra partida o inventá una palabra para jugar la misma partida con tus amigos.</p>'; return; }
-    const m = Core.MAZOS.find(x => x.id === (s.mazo || mz));
-    if (s.mazo) { ves.innerHTML = `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(s.dif)}</span><small>${esc(D[s.dif - 1].regla)}</small></div>`; return; }
-    ves.innerHTML = `<div class="seed-elige"><div class="seed-mazos">${Core.MAZOS.map(x => mini('mazo', x, { label: x.nombre, extra: `data-mz="${x.id}" aria-pressed="${x === m}"` })).join('')}</div><b>${esc(m.titulo)}</b>
-      <div class="difs"><div class="fila-e">${D.map(({ n }) => `<button class="dif abierta ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" data-dif="${n}" aria-label="Dificultad ${n}" aria-pressed="${n === d}">${ico('estrella')}</button>`).join('')}</div></div><small>${esc(D[d - 1].regla)}</small></div>`;
+    const t = inp.value.trim(), l = t ? Core.leerSeed(t) : null; s = l && l.mazo ? l : null; $('seedOk').disabled = !s;
+    const m = s && Core.MAZOS.find(x => x.id === s.mazo);
+    $('seedVes').innerHTML = m ? `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(s.dif)}</span><small>${esc(Core.DIFICULTADES[s.dif - 1].regla)}</small></div>`
+      : t ? '<p class="no">Esa seed no es válida</p>' : '<p>Pegá la seed de otra partida para jugarla con el mismo mazo, Jefes, cartas y tiendas.</p>';
   };
-  ves.onclick = e => {
-    const b = e.target.closest('[data-mz],[data-dif]'); if (!b) return;
-    if (b.dataset.mz) mz = b.dataset.mz; else d = +b.dataset.dif;
-    Sonido.fx.tocar(); ver();
-  };
-  const usar = () => { if (!s) { Sonido.fx.error(); return; } const l = s; cerrarHoja(); nuevaPartida(l.mazo || mz, l.dif || d, l); };
+  const usar = () => { if (!s) { Sonido.fx.error(); return; } const l = s; cerrarHoja(); nuevaPartida(l.mazo, l.dif, l); };
   inp.oninput = ver; ver();
-  // Con una seed inventada, Enter solo cierra el teclado: falta elegir el mazo y la dificultad.
-  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (s && !s.mazo) inp.blur(); else usar(); } };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); usar(); } };
   $('seedOk').onclick = usar;
   $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
 }
@@ -2307,9 +2299,12 @@ $('hoja').addEventListener('keydown', e => {
 
 function menuPausa() {
   if (!run || ocupado || (pantalla === 'juego' && !run.r)) return;
-  hoja(`<h2>Pausa</h2>
+  // La seed en la pausa, para pasársela a un amigo apenas se empieza (Joaquín, 27 dic). En el tutorial no: las cartas están armadas.
+  const seed = guia ? null : Core.seedDe(run);
+  hoja(`<h2>Pausa</h2>${seed ? `<div class="resumen">${Historial.filaSeed(seed)}</div>` : ''}
     <div class="lista"><button class="btn main" id="pSeguir">${ico('jugar')}Continuar</button><button class="btn" id="pAjustes">${ico('ajustes')}Configuración</button><div class="fila2"><button class="btn" id="pReiniciar">${ico('descartar')}Reiniciar</button><button class="btn" id="pSalir">${ico('casa')}Inicio</button></div></div>`, 'Pausa');
   $('pSeguir').onclick = cerrarHoja;
+  Historial.conectarSeed(seed);
   $('pAjustes').onclick = () => { cerrarHoja(); ir('ajustes'); };
   $('pReiniciar').onclick = () => {
     const b = $('pReiniciar');

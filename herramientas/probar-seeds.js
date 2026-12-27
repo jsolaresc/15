@@ -9,13 +9,11 @@ for (let i = 0; i < 2000; i++) {
   const semilla = C.seedNueva(), bloqueados = C.BLOQUEABLES.filter(() => Math.random() < i % 3 / 2), mazo = C.MAZOS[i % C.MAZOS.length].id, dif = 1 + i % 5;
   const cod = C.codigoSeed(semilla, bloqueados, mazo, dif), todo = { semilla, bloqueados, mazo, dif };
   assert.deepStrictEqual(C.leerSeed(cod), todo);
-  assert.deepStrictEqual(C.leerSeed(` ${cod.toLowerCase()} `), todo);
+  assert.deepStrictEqual(C.leerSeed(` ${cod.toLowerCase().replace('-', i % 2 ? '' : '-')} `), todo);
   assert.deepStrictEqual(C.leerSeed(`Así me fue en esta partida de Quinze\nSeed: ${cod}`), todo);
 }
-// Inventadas: valen con espacios, tildes y minúsculas; el mazo se elige y a todos les toca todo desbloqueado.
-const inventada = semilla => ({ semilla, bloqueados: [], mazo: null, dif: null });
-for (const [t, x] of [['Joaquín', 'JOAQUIN'], ['los pibes', 'LOSPIBES'], ['ensalada', 'ENSALADA'], ['Seed: los pibes', 'LOSPIBES'], ['K7QF2M', 'K7QF2M'], ['ñoquis 29', 'NOQUIS29']]) assert.deepStrictEqual(C.leerSeed(t), inventada(x));
-assert.deepStrictEqual(C.leerSeed(C.codigoSeed('LOSPIBES', [], 'verde', 3)), { semilla: 'LOSPIBES', bloqueados: [], mazo: 'verde', dif: 3 });
+// Una palabra inventada no trae mazo, así que el juego no la acepta.
+for (const t of ['Joaquín', 'los pibes', 'hola', 'K7QF2M']) assert(!(C.leerSeed(t) || {}).mazo, t);
 // Los códigos del 27 dic (sin mazo ni dificultad) se reconocen, pero sin mazo.
 assert.strictEqual(C.leerSeed('K7QF2M-UVUS').mazo, null); assert(C.leerSeed('K7QF2M-UVUS').bloqueados.length);
 for (const mal of ['', '   ', '-ABCD', 'ABCDEF-', 'ABCDEF-A', 'ABCDEF-ABC', 'ABCDEF-A9', 'ABCDEF-9A', 'ABCDEF-ABAAAA', 'ABCDEF-AB99999', 'UNAPALABRALARGUISIMA', 'A-BBBB-CCCC']) assert.strictEqual(C.leerSeed(mal), null, mal);
