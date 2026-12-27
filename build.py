@@ -52,6 +52,9 @@ ui = ui.replace('/*MARCO*/', ':root{' + ''.join(f'--m-{f.stem}:url({datauri(f)})
 import datetime
 analitica = (raiz / 'src/analitica.js').read_text(encoding='utf-8').replace('VERSION_BUILD', datetime.datetime.now().strftime('%Y-%m-%d %H:%M'))
 ui = ui.replace('/*ANALITICA*/', analitica)
+# Versión que se ve en Configuración: en la web, la fecha del build (hora argentina); herramientas/android.py pone la de la app.
+hoy = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+ui = ui.replace('VERSION_JUEGO', hoy.strftime('Web %d.%m'))
 # Premium (src/premium.js): compra única con Google Play, desde la 1.1.0.
 ui = ui.replace('/*PREMIUM*/', (raiz / 'src/premium.js').read_text(encoding='utf-8'))
 # Anuncios de AdMob (src/anuncios.js): solo funcionan dentro de la app de Android.
