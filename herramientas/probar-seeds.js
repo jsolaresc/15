@@ -13,7 +13,7 @@ for (let i = 0; i < 2000; i++) {
   assert.deepStrictEqual(C.leerSeed(`Así me fue en esta partida de Quinze\nSeed: ${cod}`), todo);
 }
 // Una palabra inventada no trae mazo, así que el juego no la acepta.
-for (const t of ['Joaquín', 'los pibes', 'hola', 'K7QF2M']) assert(!(C.leerSeed(t) || {}).mazo, t);
+for (const t of ['Joaquín', 'los pibes', 'ensalada', 'hola', 'HOLA-AA', 'K7QF2M']) assert(!(C.leerSeed(t) || {}).mazo, t);
 // Los códigos del 27 dic (sin mazo ni dificultad) se reconocen, pero sin mazo.
 assert.strictEqual(C.leerSeed('K7QF2M-UVUS').mazo, null); assert(C.leerSeed('K7QF2M-UVUS').bloqueados.length);
 for (const mal of ['', '   ', '-ABCD', 'ABCDEF-', 'ABCDEF-A', 'ABCDEF-ABC', 'ABCDEF-A9', 'ABCDEF-9A', 'ABCDEF-ABAAAA', 'ABCDEF-AB99999', 'UNAPALABRALARGUISIMA', 'A-BBBB-CCCC']) assert.strictEqual(C.leerSeed(mal), null, mal);

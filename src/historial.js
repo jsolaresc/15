@@ -31,7 +31,7 @@ const Historial = (() => {
   const lista = () => { const s = partidaGuardada(), id = s && s.run.id; return leer().filter(h => h.e === 'g' || h.id !== id); };
 
   // Las anotadas con el código del 27 dic, sin mazo ni dificultad, lo muestran completo.
-  const seedDe = h => { const s = h.seed && Core.leerSeed(h.seed); return s ? Core.codigoSeed(s.semilla, s.bloqueados, h.mz, h.dif) : null; };
+  const seedDe = h => { const s = h.seed && Core.leerSeed(h.seed); return s ? Core.codigoSeed(s.semilla, s.bloqueados, h.mz, h.dif) : h.seed || null; };
   const mazoDe = h => Core.MAZOS.find(m => m.id === h.mz) || Core.MAZOS[0];
   const monosDe = h => h.monos.map(id => Core.MONOS.find(m => m.id === id)).filter(Boolean);
   const malsDe = h => h.mals.map(MAL).filter(Boolean);
