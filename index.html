@@ -635,10 +635,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
 .vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros,.vitrina.v-historial{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
+/* Historial, Logros y Datos ocupan el mismo ancho que las pestañas. */
+.vitrina.v-historial,.vitrina.v-logros,.vitrina.v-datos{padding-left:0;padding-right:0}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
-.datos{display:grid;gap:2px;width:min(440px,92cqw)}
+.datos{display:grid;gap:2px;width:100cqw}
 .datos h3{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dorado1);margin:16px 2px 2px;opacity:.9}
 .datos h3:first-child{margin-top:0}
 .jugs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 10px;border-bottom:1px solid #f3ead61a}
@@ -654,18 +656,19 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .perm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .perm span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:#0000000f;font:600 14px var(--ui);color:var(--tinta)}
 .perm svg{width:18px;height:18px}
-.vitrina .mz-d{position:relative;width:var(--mw)}
-.vitrina .mz-d .est-mz{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;gap:1px;padding:3px 5px;border-radius:99px;background:#000000b3;pointer-events:none}
-.vitrina .mz-d .est-mz .i{width:calc(var(--mw) * .13);height:calc(var(--mw) * .13);max-width:14px;max-height:14px;color:#ffffff59;stroke-width:2}
+.vitrina.v-mazos .grilla{align-items:start}
+.vitrina .mz-d{display:grid;justify-items:center;gap:8px;width:var(--mw)}
+.vitrina .mz-d .est-mz{display:flex;gap:2px;height:16px}
+.vitrina .mz-d .est-mz .i{width:calc(var(--mw) * .17);height:16px;max-width:16px;color:#ffffff59;stroke-width:2}
 .vitrina .mz-d .est-mz .i.gan{color:var(--dorado1);fill:var(--dorado1)}
 .vitrina .grilla{display:grid;grid-template-columns:repeat(var(--cols,4),var(--mw));gap:12px;justify-content:center}
 
 /* historial: una fila por partida, con el color del resultado a la izquierda */
-.historial{display:grid;gap:8px;width:min(440px,92cqw)}
+.historial{display:grid;gap:8px;width:100cqw}
 .h-g{--hc:#6fd08c;--hf:#5cc27a4d;--hf2:#5cc27a17}.h-p{--hc:#f27a69;--hf:#e8604f4d;--hf2:#e8604f17}.h-a{--hc:#a9b2ab;--hf:#9aa39c40;--hf2:#9aa39c14}
 .partida-h{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:9px 12px 9px 16px;border-radius:12px;overflow:hidden;text-align:left;color:var(--apagado);background:linear-gradient(90deg,var(--hf),var(--hf2) 70%),#00000038}
 .partida-h::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hc)}
-.partida-h>.mini{--mw:34px;flex:none}
+.partida-h>.mini{--mw:40px;flex:none}
 .h-datos{flex:1;min-width:0;display:grid;gap:3px}
 .h-ren{display:flex;align-items:center;gap:7px;min-width:0}
 .h-res{font:700 19px/1 var(--cond);color:var(--hc)}
@@ -674,8 +677,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .h-donde{min-width:0;font:600 15px/1.15 var(--cond);color:var(--claro)}
 .h-ren .estrellas{flex:none;color:var(--dorado1)}.h-ren .estrellas .i{width:11px;height:11px}
 .h-ren small{flex:none;margin-left:auto;font:600 13px/1 var(--cond)}
-.h-cartas{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.h-cartas .mini{--mw:20px}
+.h-cartas{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.h-cartas .mini{--mw:21px}
 @media (max-width:359px){.partida-h{gap:9px;padding:9px 9px 9px 13px}.h-ren{gap:3px 5px;flex-wrap:wrap}.h-res{font-size:16px}.h-pts{font-size:16px}.h-ren i{padding:2px 4px;font-size:11px}.h-donde{font-size:14px}}
+.partida-h .h-ver{flex:none;width:18px;height:18px;margin:0 -4px 0 -6px;opacity:.75}
 .h-nada{margin:auto;padding:60px 20px;text-align:center;font:600 18px/1.35 var(--cond);color:var(--apagado)}
 .h-tit.h-g{color:#2c7a43}.h-tit.h-p{color:#a82a22}.h-tit.h-a{color:var(--tinta2)}
 .guardada small{font:600 14px var(--cond);color:var(--tinta2)}
@@ -712,7 +716,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .m-bronce{--c1:#f0b98a;--c2:#a85a2c;--bm:#7c3d1a}.m-plata{--c1:#eef3f6;--c2:#8fa3b1;--bm:#5e7280}.m-oro{--c1:#ffe9a6;--c2:#d99a1e;--bm:#94600c}
 .m-platino{--c1:#fff;--c2:#7fb6bd;--bm:#d5eef0}
 .m-tapada{align-items:center;background:#0005;border-color:#f3ead633;font:700 28px var(--num);color:var(--apagado)}
-.logros{display:grid;gap:8px;width:min(440px,92cqw)}
+.logros{display:grid;gap:8px;width:100cqw}
 .logros>.btn{justify-self:center;margin-bottom:4px}
 .logro{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:14px;background:#00000038;color:var(--apagado)}
 .logro>div{flex:1;min-width:0;display:grid;gap:2px}
@@ -2818,7 +2822,7 @@ function desbloquearSiguiente(id) {
 }
 // Dificultades: la más alta ganada con cada mazo (0 = ninguna). Se abre la siguiente a la ganada.
 const N_DIF = Core.DIFICULTADES.length;
-// Las 5 estrellas sobre el mazo en Colección: doradas las dificultades ganadas con él.
+// Las 5 estrellas debajo del mazo en Colección: doradas las dificultades ganadas con él.
 const estrellasMazo = g => `<span class="est-mz" aria-hidden="true">${Core.DIFICULTADES.map(({ n }) => ico('estrella', n <= g ? 'gan' : '')).join('')}</span>`;
 // Retroactivo: quien ganó con un mazo antes de que existieran las dificultades tiene su ⭐ ganada
 // (lo dicen las victorias anotadas o que el mazo siguiente esté abierto).
@@ -2983,7 +2987,7 @@ function contenidoTip(k, el) {
     case 'col': {
       const [t2, id] = arg.split('.');
       if (t2 === 'mazot') { const m = Core.MAZOS.find(x => x.id === id); return `<p>${esc(T(m.titulo))}</p>`; } // Datos: solo el título
-      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id), i = Core.MAZOS.indexOf(m); return desbloqueados().includes(id) ? `<p>${realzar(esc(T(m.desc)))}</p>` : cab('???', '', ''); } // mazos: un solo texto, su efecto
+      if (t2 === 'mazo') { const m = Core.MAZOS.find(x => x.id === id); return desbloqueados().includes(id) ? `<p>${esc(T(m.titulo))}</p>` : cab('???', '', ''); } // mazos: solo el título, como en Datos (Joaquín, 27 dic)
       if (t2 === 'mono') { const m = Core.MONOS.find(x => x.id === id); return col.monos.includes(id) || PRUEBA || (stats.monos || {})[id] ? cab(m.nombre, 'Mono · ' + m.rareza, m.desc) : cab('???', 'Mono · ' + m.rareza, bloqueado(m) ? 'Bloqueado. ' + Core.LOGROS[m.logro] + '.' : 'Conseguilo en una partida.'); }
       const m = MAL(id); return col.maldiciones.includes(id) ? cab(m.nombre, 'Maldición', m.desc) : cab('???', 'Maldición', bloqueado(m) ? Core.LOGROS[m.logro] + '.' : 'Aparece cuando un Jefe te la deja.');
     }
@@ -4192,16 +4196,18 @@ function pintarAjustes() {
 const guardarAj = () => guardar('ajustes', aj);
 
 /* ---------- Colección ---------- */
-let pestana = 'mazos';
+// Abre en Historial (la primera); a quien todavía no jugó, en Mazos.
+let pestana = null;
 function pintarColeccion() {
+  if (!pestana) pestana = cargar('historial', []).length ? 'historial' : 'mazos';
   const t = totales();
   $('colTotal').textContent = `${t.tot}/${t.max}`;
   $('colTotal').setAttribute('aria-label', `${t.tot} de ${t.max} desbloqueados`);
   const tabs = [['mazos', 'Mazos', t.mz, Core.MAZOS.length], ['monos', 'Monos', t.mo, Core.MONOS.length], ['maldiciones', 'Jefes', t.ma, Core.MALDICIONES.length]];
-  $('pestanas').innerHTML = tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
+  $('pestanas').innerHTML = `<button role="tab" aria-selected="${pestana === 'historial'}" data-p="historial">Historial</button>`
+    + tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
     + `<button role="tab" aria-selected="${pestana === 'logros'}" data-p="logros">Logros<small>${Logros.total()}/${Logros.LISTA.length}</small></button>`
-    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`
-    + `<button role="tab" aria-selected="${pestana === 'historial'}" data-p="historial">Historial</button>`;
+    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`;
   $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
     if (lista.some(x => nuevos.includes(x.id)) || (k === 'logros' && Logros.hayNuevos())) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
     b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
@@ -4228,7 +4234,7 @@ function pintarColeccion() {
   // Tres por línea. Los mazos entran enteros en la pantalla; Monos y Maldiciones van grandes y se recorren con scroll.
   const cols = 3, gap = pestana === 'mazos' ? 18 : 12, ancho = `calc((100cqw - ${(cols - 1) * gap}px) / ${cols})`;
   const filas = Math.ceil(Core.MAZOS.length / cols);
-  const mw = pestana === 'mazos' ? `min(${ancho},calc((100cqh - ${filas * gap}px) / ${filas} * .69),100px)` : `min(${ancho},132px)`;
+  const mw = pestana === 'mazos' ? `min(${ancho},calc((100cqh - ${filas * (gap + 24)}px) / ${filas} * .69),100px)` : `min(${ancho},132px)`;
   vit.innerHTML = `<div class="grilla" style="--cols:${cols};--mw:${mw};gap:${gap}px">${items}</div>`;
 }
 
@@ -4319,7 +4325,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 20:03' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 20:19' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -4905,6 +4911,7 @@ const Historial = (() => {
         <span class="h-ren"><b class="h-res">${NOMBRE[h.e]}</b>${h.con ? '<i>Seed</i>' : ''}<b class="h-pts" translate="no">${numG(h.pts)}</b></span>
         <span class="h-ren"><span class="h-donde">${donde(h)}</span>${estrellas(h.dif)}<small translate="no">${fecha(h)}</small></span>
         ${h.monos.length + h.mals.length ? `<span class="h-cartas">${cartas(h)}</span>` : ''}</span>
+      ${ico('der', 'h-ver')}
     </button>`;
 
   // De a 20, a medida que se baja: cada fila tiene dibujos y dibujar cientos juntas traba el celular.
