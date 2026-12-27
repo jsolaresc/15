@@ -182,7 +182,7 @@
   // El código que se comparte: la seed, un guion, el mazo y la dificultad (una letra cada uno) y, si a quien la jugó le faltaba
   // desbloquear algo, qué le faltaba, para que la otra persona vea las mismas tiendas y los mismos Jefes. Los mazos nuevos van al final de MAZOS.
   const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0, O, 1, I ni L, que se confunden
-  const LARGO_SEED = 6, MAX_SEED = 16;
+  const LARGO_SEED = 6;
   const seedNueva = () => Array.from({ length: LARGO_SEED }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
   // Los que se desbloquean, en orden fijo: los nuevos van SIEMPRE al final, para no cambiar los códigos ya compartidos.
   const BLOQUEABLES = ['padrino', 'imitador', 'changarin', 'mezquino', 'buscavidas', 'bandoneonista', 'abuela', 'tungtung', 'balerinna', 'tralalelo', 'bombardino',
@@ -200,7 +200,7 @@
     t = t.replace(/[^A-Z0-9-]/g, '');
     if (!t.includes('-') && t.length > LARGO_SEED) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED); // sin el guion
     const [semilla, resto = '', ...mas] = t.split('-');
-    if (!semilla || semilla.length > MAX_SEED || mas.length || (t.includes('-') && !resto)) return null;
+    if (semilla.length !== LARGO_SEED || [...semilla].some(l => !LETRAS.includes(l)) || mas.length || (t.includes('-') && !resto)) return null;
     const is = [...resto].map(l => LETRAS.indexOf(l)); if (is.includes(-1)) return null;
     const sinMazo = !resto || resto.length === 4, [mz, d] = is, n = (sinMazo ? is : is.slice(2)).reduce((a, i) => a * LETRAS.length + i, 0);
     const largo = resto.length - (sinMazo ? 0 : 2);
