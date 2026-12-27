@@ -626,7 +626,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 /* ---------- colección ---------- */
 .pestanas{display:flex;gap:2px;background:#00000040;border-radius:14px;padding:4px;flex:none}
-.pestanas.dos{display:grid;grid-template-columns:repeat(3,1fr)}
+.pestanas.dos{display:grid;grid-template-columns:repeat(2,1fr)}
+.pestanas[hidden]{display:none}
+.pestanas.filtros{margin-top:8px}
+.pestanas.filtros button{flex-direction:row;gap:6px;min-height:40px}
 .pestanas button{flex:1 0 auto;padding:0 4px;min-height:44px;border-radius:10px;font:700 clamp(13.5px,4.1vw,16px)/1.05 var(--cond);white-space:nowrap;position:relative;color:var(--apagado);letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .pestanas button small{font-size:13px;opacity:.85}
 .pestanas .nuevo-dot{position:absolute;top:3px;right:3px;margin:0;width:8px;height:8px}
@@ -812,8 +815,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="coleccion" class="pantalla oscuro hide" aria-label="Colección">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Colección</h1><span class="total" id="colTotal"></span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Colección</h1></div>
   <div class="pestanas" role="tablist" id="pestanas"></div>
+  <div class="pestanas filtros" role="tablist" id="filtros" aria-label="Desbloqueables" hidden></div>
   <div class="vitrina" id="vitrina" role="tabpanel"></div>
 </section>
 
@@ -2684,21 +2688,25 @@ const guardarAj = () => guardar('ajustes', aj);
 
 /* ---------- Colección ---------- */
 // Abre en Historial (la primera); a quien todavía no jugó, en Mazos.
-let pestana = null;
+// Mazos, Monos y Jefes están agrupados en Desbloqueables, con filtros (Joaquín, 27 dic). Al volver, queda el último filtro.
+const DESBLOQUEABLES = ['mazos', 'monos', 'maldiciones'];
+let pestana = null, filtro = 'mazos';
 function pintarColeccion() {
-  if (!pestana) pestana = cargar('historial', []).length ? 'historial' : 'mazos';
-  const t = totales();
-  $('colTotal').textContent = `${t.tot}/${t.max}`;
-  $('colTotal').setAttribute('aria-label', `${t.tot} de ${t.max} desbloqueados`);
-  const tabs = [['mazos', 'Mazos', t.mz, Core.MAZOS.length], ['monos', 'Monos', t.mo, Core.MONOS.length], ['maldiciones', 'Jefes', t.ma, Core.MALDICIONES.length]];
-  $('pestanas').innerHTML = `<button role="tab" aria-selected="${pestana === 'historial'}" data-p="historial">Historial</button>`
-    + tabs.map(([k, l, a, b]) => `<button role="tab" aria-selected="${pestana === k}" data-p="${k}">${l}<small>${a}/${b}</small></button>`).join('')
-    + `<button role="tab" aria-selected="${pestana === 'logros'}" data-p="logros">Logros<small>${Logros.total()}/${Logros.LISTA.length}</small></button>`
-    + `<button role="tab" aria-selected="${pestana === 'datos'}" data-p="datos">Datos</button>`;
-  $$('#pestanas button').forEach(b => { const k = b.dataset.p, lista = k === 'monos' ? Core.MONOS : k === 'maldiciones' ? Core.MALDICIONES : [];
-    if (lista.some(x => nuevos.includes(x.id)) || (k === 'logros' && Logros.hayNuevos())) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
-    b.onclick = () => { pestana = b.dataset.p; Sonido.fx.tocar(); pintarColeccion(); }; });
-  // Las seis en una fila; si no entran (celular angosto o idioma con palabras largas), en dos de tres.
+  if (!pestana) pestana = cargar('historial', []).length ? 'historial' : filtro;
+  const grupo = DESBLOQUEABLES.includes(pestana), t = totales();
+  if (grupo) filtro = pestana;
+  const tab = (k, l, sel, a, b) => `<button role="tab" aria-selected="${sel}" data-p="${k}">${l}${b ? `<small>${a}/${b}</small>` : ''}</button>`;
+  $('pestanas').innerHTML = tab('historial', 'Historial', pestana === 'historial') + tab('desbloqueables', 'Desbloqueables', grupo, t.tot, t.max)
+    + tab('logros', 'Logros', pestana === 'logros', Logros.total(), Logros.LISTA.length) + tab('datos', 'Datos', pestana === 'datos');
+  $('filtros').hidden = !grupo;
+  $('filtros').innerHTML = tab('mazos', 'Mazos', pestana === 'mazos', t.mz, Core.MAZOS.length) + tab('monos', 'Monos', pestana === 'monos', t.mo, Core.MONOS.length)
+    + tab('maldiciones', 'Jefes', pestana === 'maldiciones', t.ma, Core.MALDICIONES.length);
+  const hayNuevo = { monos: Core.MONOS.some(x => nuevos.includes(x.id)), maldiciones: Core.MALDICIONES.some(x => nuevos.includes(x.id)), logros: Logros.hayNuevos() };
+  hayNuevo.desbloqueables = hayNuevo.monos || hayNuevo.maldiciones;
+  $$('#pestanas button,#filtros button').forEach(b => { const k = b.dataset.p;
+    if (hayNuevo[k]) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot"></span>');
+    b.onclick = () => { pestana = k === 'desbloqueables' ? filtro : k; Sonido.fx.tocar(); pintarColeccion(); }; });
+  // Las cuatro en una fila; si no entran (celular angosto o idioma con palabras largas), en dos de dos.
   // Se mide después de traducir, que pasa apenas cambia la pantalla.
   const pe = $('pestanas'); pe.classList.remove('dos');
   requestAnimationFrame(() => pe.classList.toggle('dos', pe.scrollWidth > pe.clientWidth));
