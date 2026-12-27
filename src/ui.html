@@ -695,6 +695,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
 .seed-no{min-height:20px;margin:-6px 0;font:700 15px/20px var(--cond);color:#a82a22}
 .papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
+/* Celulares bajos: Perdiste con Monos y seed entra entero, con los botones a la vista. */
+@media (max-height:660px){.papel:has(.resumen){padding:14px 18px;gap:8px}.papel:has(.resumen) h2{font-size:28px}.papel:has(.resumen) .grande{font-size:40px}.papel .resumen{gap:0;margin:0}.papel .resumen>div{padding:3px 2px}.papel .seed-cod{min-height:32px}.papel:has(.resumen) .sub.aviso-cont{margin-top:-4px}}
 
 /* girá el teléfono */
 #girar{position:fixed;inset:0;z-index:60;background:var(--borde);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:800 26px var(--num);text-align:center;padding:24px}
@@ -2429,8 +2431,9 @@ function finRonda() {
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
       hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="botones" style="margin-top:22px"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
-      Compartir.conectar(Historial.entrada(run, 'g'));
+        <div class="resumen" style="margin-top:14px">${Historial.filaSeed(Core.seedDe(run))}</div>
+        <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
+      Compartir.conectar(Historial.entrada(run, 'g')); Historial.conectarSeed(Core.seedDe(run));
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
       if (nuevo) toastEnFila(mini('mazo', nuevo, { tag: 'span' }) + '<span>Nuevo mazo</span>', 700);
       if (difNueva) toastEnFila(mini('mazo', mz, { tag: 'span' }) + `<span>Nueva dificultad</span>${estrellas(difNueva)}`, 700);
@@ -2468,14 +2471,14 @@ function finRonda() {
     }
     const fav = Object.entries(z.jugadas).sort((a, b) => b[1] - a[1])[0];
     const quedan = !!run.foto; // Continuar sin límite
-    const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${numG(z.puntos)}</b></div><div><span>Mejor mano</span><b>${numG(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}</div>`;
+    const resumen = `<div class="resumen"><div><span>Puntos en la partida</span><b>${numG(z.puntos)}</b></div><div><span>Mejor mano</span><b>${numG(z.mejor)}</b></div><div><span>Mano favorita</span><b>${fav ? Core.JUGADAS[fav[0]].nombre + ` <small>×${fav[1]}</small>` : '—'}</b></div><div><span>Manos jugadas</span><b>${z.manos}</b></div>${run.monos.length ? `<div><span>Monos</span><b class="monos-g">${run.monos.map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}${Historial.filaSeed(Core.seedDe(run))}</div>`;
     hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza} · ${Core.NOMBRE_RONDA[run.ronda]} · ${estrellas(run.dif || 1)}</div><h2>Perdiste</h2>${record}
       <div class="grande">${numG(r.puntos)} <small>/ ${numG(r.objetivo)}</small></div>
       <div class="barrita" style="width:100%;background:#0001"><i style="width:${Math.min(100, 100 * r.puntos / r.objetivo)}%"></i></div>
       <div class="sub" style="text-transform:none">${esc(r.motivo)}</div>${resumen}
       ${quedan ? `<div class="seguir-r">${Premium.enlace()}<button class="btn main continuar" id="seguirR">${Anuncios.conAnuncio() ? ICO_ANUNCIO : ''}Continuar</button></div>${run.conSeed ? '' : '<div class="sub aviso-cont">Continuar impide conseguir logros</div>'}` : ''}
       <div class="botones"><button class="btn" id="aInicio">${ico('casa')}Inicio</button><button class="btn ${quedan ? '' : 'main'}" id="otra">${ico('nueva')}Nueva partida</button></div>`, 'Perdiste');
-    Premium.conectarEnlace(); Compartir.conectar(Historial.entrada(run, 'p'));
+    Premium.conectarEnlace(); Compartir.conectar(Historial.entrada(run, 'p')); Historial.conectarSeed(Core.seedDe(run));
     if (quedan) $('seguirR').onclick = async () => {
       const b = $('seguirR'); if (b.disabled) return; b.disabled = true;
       if (!(await Anuncios.paraContinuar())) { b.disabled = false; return; }

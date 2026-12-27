@@ -59,6 +59,10 @@ const Historial = (() => {
     caja.onclick = e => { const b = e.target.closest('[data-h]'), h = b && todas.find(x => x.id === b.dataset.h); if (h) { Sonido.fx.tocar(); detalle(h); } };
   }
 
+  // La fila con la seed y el toque para copiarla: en el detalle, en Ganaste y en Perdiste (Joaquín, 27 dic).
+  const filaSeed = seed => seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(seed)}</b>${ico('copiar-t')}</button></div>` : '<div><span>Seed</span><small>Empezó antes de que hubiera seeds</small></div>';
+  const conectarSeed = seed => { if (seed) $('hCopiar').onclick = () => { Sonido.fx.tocar(); copiar(seed); }; };
+
   function detalle(h) {
     const fav = Object.entries(h.jug).sort((a, b) => b[1] - a[1])[0];
     const dato = (l, v) => `<div><span>${l}</span><b>${v}</b></div>`;
@@ -69,11 +73,10 @@ const Historial = (() => {
         ${h.cont ? dato('Continuar usados', h.cont) : ''}
         ${h.monos.length ? `<div><span>Monos</span><b class="monos-g">${monosDe(h).map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}
         ${h.mals.length ? `<div><span>Maldiciones</span><b class="monos-g">${malsDe(h).map(m => mini('mal', m, { tag: 'span' })).join('')}</b></div>` : ''}
-        ${h.seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(h.seed)}</b>${ico('copiar-t')}</button></div>` : '<div><span>Seed</span><small>Empezó antes de que hubiera seeds</small></div>'}</div>
+        ${filaSeed(h.seed)}</div>
       <div class="botones"><button class="btn main" id="compartirR">${ico('compartir')}Compartir</button></div>`, 'Partida del historial');
     $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
-    if (h.seed) $('hCopiar').onclick = () => { Sonido.fx.tocar(); copiar(h.seed); };
-    Compartir.conectar(h);
+    conectarSeed(h.seed); Compartir.conectar(h);
   }
   async function copiar(t) {
     try { await navigator.clipboard.writeText(t); }
@@ -83,5 +86,5 @@ const Historial = (() => {
     }
     toast('<span>Seed copiada</span>');
   }
-  return { anotar, entrada, unir, pintar };
+  return { anotar, entrada, unir, pintar, filaSeed, conectarSeed };
 })();
