@@ -182,7 +182,7 @@
   // El código que se comparte: la seed, un guion, el mazo y la dificultad (una letra cada uno) y, si a quien la jugó le faltaba
   // desbloquear algo, qué le faltaba, para que la otra persona vea las mismas tiendas y los mismos Jefes. Los mazos nuevos van al final de MAZOS.
   const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0, O, 1, I ni L, que se confunden
-  const LARGO_SEED = 6, MAX_SEED = 8;
+  const LARGO_SEED = 6, MAX_SEED = 16;
   const seedNueva = () => Array.from({ length: LARGO_SEED }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
   // Los que se desbloquean, en orden fijo: los nuevos van SIEMPRE al final, para no cambiar los códigos ya compartidos.
   const BLOQUEABLES = ['padrino', 'imitador', 'changarin', 'mezquino', 'buscavidas', 'bandoneonista', 'abuela', 'tungtung', 'balerinna', 'tralalelo', 'bombardino',
@@ -192,20 +192,20 @@
     if (n) while (n || t.length < 4) { t = LETRAS[n % LETRAS.length] + t; n = Math.floor(n / LETRAS.length); }
     return `${semilla}-${LETRAS[Math.max(0, MAZOS.findIndex(m => m.id === mazo))]}${LETRAS[dif - 1]}${t}`;
   }
-  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Los códigos del 27 dic no traían mazo ni dificultad:
-  // tienen 0 o 4 letras después del guion, y vuelven con mazo null.
+  // Lee lo que escriban o peguen (también el mensaje entero de Compartir). Con guion es un código del juego. Sin guion es una
+  // seed inventada (Joaquín, 27 dic): vuelve con mazo null, para elegirlo, y con todo desbloqueado, así a todos les toca lo mismo.
+  // Los códigos del 27 dic tampoco traían mazo: tienen 4 letras después del guion.
   function leerSeed(texto) {
-    let t = String(texto || '').toUpperCase();
-    const m = t.match(/SEED\s*:\s*([A-Z0-9-]+)/); if (m) t = m[1];
-    t = t.normalize('NFD').replace(/[^A-Z0-9-]/g, '');
-    if (!t.includes('-') && t.length > LARGO_SEED) t = t.slice(0, LARGO_SEED) + '-' + t.slice(LARGO_SEED);
+    let t = String(texto || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const m = t.match(/SEED\s*:\s*(.*)/); if (m) { const uno = m[1].split(/\s/)[0]; t = uno.includes('-') ? uno : m[1].split('HTTP')[0]; }
+    t = t.replace(/[^A-Z0-9-]/g, '');
     const [semilla, resto = '', ...mas] = t.split('-');
     if (!semilla || semilla.length > MAX_SEED || mas.length || (t.includes('-') && !resto)) return null;
     const is = [...resto].map(l => LETRAS.indexOf(l)); if (is.includes(-1)) return null;
-    const vieja = !resto || resto.length === 4, [mz, d] = is, n = (vieja ? is : is.slice(2)).reduce((a, i) => a * LETRAS.length + i, 0);
-    const largo = resto.length - (vieja ? 0 : 2);
-    if ((largo && (largo < 4 || !n)) || n >= 2 ** BLOQUEABLES.length || (!vieja && (!MAZOS[mz] || !DIFICULTADES[d]))) return null;
-    return { semilla, bloqueados: BLOQUEABLES.filter((_, i) => Math.floor(n / 2 ** i) % 2 === 1), mazo: vieja ? null : MAZOS[mz].id, dif: vieja ? null : d + 1 };
+    const sinMazo = !resto || resto.length === 4, [mz, d] = is, n = (sinMazo ? is : is.slice(2)).reduce((a, i) => a * LETRAS.length + i, 0);
+    const largo = resto.length - (sinMazo ? 0 : 2);
+    if ((largo && (largo < 4 || !n)) || n >= 2 ** BLOQUEABLES.length || (!sinMazo && (!MAZOS[mz] || !DIFICULTADES[d]))) return null;
+    return { semilla, bloqueados: BLOQUEABLES.filter((_, i) => Math.floor(n / 2 ** i) % 2 === 1), mazo: sinMazo ? null : MAZOS[mz].id, dif: sinMazo ? null : d + 1 };
   }
 
   function barajaInicial() {

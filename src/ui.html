@@ -639,8 +639,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .vitrina{flex:1;display:grid;align-content:center;justify-content:center;gap:10px;min-height:0;container-type:size;padding:10px 12px 6px}
 .vitrina.v-mazos{padding:14px 22px}
 .vitrina.v-monos,.vitrina.v-maldiciones,.vitrina.v-datos,.vitrina.v-logros,.vitrina.v-historial{align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 10px 22px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 26px),transparent)}
-/* Las tarjetas del Historial ocupan el mismo ancho que las pestañas; Logros y Datos llevan margen, para no tocar el marco. */
-.vitrina.v-historial{padding-left:0;padding-right:0}
 .vitrina::-webkit-scrollbar{display:none}
 .vitrina .mz{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
 .vitrina .mz small{font:700 13px/1.15 var(--cond);color:var(--apagado);text-align:center;letter-spacing:.02em;min-height:2.3em;display:flex;align-items:flex-start;justify-content:center}
@@ -668,7 +666,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .vitrina .grilla{display:grid;grid-template-columns:repeat(var(--cols,4),var(--mw));gap:12px;justify-content:center}
 
 /* historial: una fila por partida, con el color del resultado a la izquierda */
-.historial{display:grid;gap:8px;width:100cqw}
+.historial{display:grid;gap:8px;width:min(440px,92cqw)}
 .h-g{--hc:#6fd08c;--hf:#5cc27a4d;--hf2:#5cc27a17}.h-p{--hc:#f27a69;--hf:#e8604f4d;--hf2:#e8604f17}.h-a{--hc:#a9b2ab;--hf:#9aa39c40;--hf2:#9aa39c14}
 .partida-h{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:9px 12px 9px 16px;border-radius:12px;overflow:hidden;text-align:left;color:var(--apagado);background:linear-gradient(90deg,var(--hf),var(--hf2) 70%),#00000038}
 .partida-h::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--hc)}
@@ -695,7 +693,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #hoja.arriba{align-items:flex-start;padding-top:calc(9dvh + var(--sa-t))}
 .seed-in{width:100%;height:54px;padding:0 12px;border:2px solid #22180f33;border-radius:12px;background:#fff;color:var(--tinta);font:700 22px var(--cond);letter-spacing:.08em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .seed-in:focus{outline:none;border-color:var(--ocre)}.seed-in::placeholder{color:#22180f55}
-.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves p.no{color:#a82a22}.seed-ves .mini+p{text-align:left;text-wrap:wrap}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
+.seed-ves{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px}.seed-ves p{margin:0;font:600 16px/1.35 var(--ui);color:var(--tinta2);text-wrap:balance}.seed-ves p.no{color:#a82a22}.seed-ves>.seed-elige{width:100%;align-items:center;text-align:center;gap:8px}.seed-mazos{display:flex;justify-content:center;gap:8px;width:100%}.seed-ves .seed-mazos .mini{--mw:min(44px,calc((100% - 40px) / 6))}.seed-mazos .mini[aria-pressed=true]{transform:translateY(-4px);box-shadow:0 0 0 3px var(--ocre),0 4px 8px #0004}.seed-elige .difs .dif{width:44px;height:44px}.seed-elige .difs .dif .i{width:30px;height:30px}.seed-ves .mini{--mw:60px;flex:none}.seed-ves>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}.seed-ves b{font:800 21px/1.1 var(--num)}.seed-ves small{font:600 14px var(--ui);color:var(--tinta2)}
 .papel .sin-l{text-transform:none;letter-spacing:.02em;line-height:1.35}
 /* Celulares bajos: Perdiste con Monos y seed entra entero, con los botones a la vista. */
 @media (max-height:660px){.papel:has(.resumen){padding:14px 18px;gap:8px}.papel:has(.resumen) h2{font-size:28px}.papel:has(.resumen) .grande{font-size:40px}.papel .resumen{gap:0;margin:0}.papel .resumen>div{padding:3px 2px}.papel .seed-cod{min-height:32px}.papel:has(.resumen) .sub.aviso-cont{margin-top:-4px}}
@@ -1584,7 +1582,8 @@ function pintarMazos() {
   for (let f = parseFloat(getComputedStyle(ef).fontSize); t.offsetWidth > ef.clientWidth - 16 && f > 14; f--) ef.style.fontSize = f - 1 + 'px';
 }
 // Jugar con la seed de otra partida: trae el mazo y la dificultad, así que es un camino aparte de elegir mazo.
-// Un mazo sin desbloquear no se puede usar ni se dice cuál es; la dificultad sí se presta, porque la partida no suma desbloqueos.
+// Una seed inventada no los trae y se eligen acá. El mazo y la dificultad se prestan aunque falte desbloquearlos (Joaquín, 27 dic):
+// la partida no suma logros ni desbloqueos.
 const AVISO_SEED = 'Las partidas con seed no suman logros ni desbloqueos.';
 function hojaSeed() {
   Sonido.fx.tocar();
@@ -1594,19 +1593,24 @@ function hojaSeed() {
     <div class="sub sin-l">${AVISO_SEED}</div>
     <div class="botones"><button class="btn main" id="seedOk">Jugar</button></div>`, 'Jugar con seed');
   $('hoja').classList.add('arriba');
-  const inp = $('seedIn'); let s = null;
+  const inp = $('seedIn'), ves = $('seedVes'), D = Core.DIFICULTADES; let s = null, mz = Core.MAZOS[0].id, d = 1;
   const ver = () => {
-    const t = inp.value.trim(), l = t ? Core.leerSeed(t) : null, m = l && l.mazo && Core.MAZOS.find(x => x.id === l.mazo), libre = m && desbloqueados().includes(m.id);
-    s = libre ? l : null; $('seedOk').disabled = !s;
-    $('seedVes').innerHTML = !t ? '<p>Pegá la seed de otra partida para jugarla con el mismo mazo, Jefes, cartas y tiendas.</p>'
-      : !l ? '<p class="no">Esa seed no es válida</p>'
-      : !m ? '<p class="no">A esa seed le falta el mazo. Pedila de nuevo desde el Historial.</p>'
-      : !libre ? `${mini('bloq', null, { tag: 'span', candado: true })}<p>Todavía no desbloqueaste el mazo de esta seed.</p>`
-      : `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(l.dif)}</span><small>${esc(Core.DIFICULTADES[l.dif - 1].regla)}</small></div>`;
+    const t = inp.value.trim(); s = t ? Core.leerSeed(t) : null; $('seedOk').disabled = !s;
+    if (!s) { ves.innerHTML = t ? '<p class="no">Esa seed no es válida</p>' : '<p>Pegá la seed de otra partida o inventá una palabra para jugar la misma partida con tus amigos.</p>'; return; }
+    const m = Core.MAZOS.find(x => x.id === (s.mazo || mz));
+    if (s.mazo) { ves.innerHTML = `${mini('mazo', m, { tag: 'span' })}<div><b>${esc(m.titulo)}</b><span class="dif-g">${estrellas(s.dif)}</span><small>${esc(D[s.dif - 1].regla)}</small></div>`; return; }
+    ves.innerHTML = `<div class="seed-elige"><div class="seed-mazos">${Core.MAZOS.map(x => mini('mazo', x, { label: x.nombre, extra: `data-mz="${x.id}" aria-pressed="${x === m}"` })).join('')}</div><b>${esc(m.titulo)}</b>
+      <div class="difs"><div class="fila-e">${D.map(({ n }) => `<button class="dif abierta ${n <= d ? 'llena' : ''} ${n === d ? 'tope' : ''}" data-dif="${n}" aria-label="Dificultad ${n}" aria-pressed="${n === d}">${ico('estrella')}</button>`).join('')}</div></div><small>${esc(D[d - 1].regla)}</small></div>`;
   };
-  const usar = () => { if (!s) { Sonido.fx.error(); return; } const l = s; cerrarHoja(); nuevaPartida(l.mazo, l.dif, l); };
+  ves.onclick = e => {
+    const b = e.target.closest('[data-mz],[data-dif]'); if (!b) return;
+    if (b.dataset.mz) mz = b.dataset.mz; else d = +b.dataset.dif;
+    Sonido.fx.tocar(); ver();
+  };
+  const usar = () => { if (!s) { Sonido.fx.error(); return; } const l = s; cerrarHoja(); nuevaPartida(l.mazo || mz, l.dif || d, l); };
   inp.oninput = ver; ver();
-  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); usar(); } };
+  // Con una seed inventada, Enter solo cierra el teclado: falta elegir el mazo y la dificultad.
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (s && !s.mazo) inp.blur(); else usar(); } };
   $('seedOk').onclick = usar;
   $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
 }
