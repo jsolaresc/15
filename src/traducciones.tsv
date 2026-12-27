@@ -787,7 +787,6 @@ Rompemaldiciones	Curse Breaker	Brise-malédictions	Spezzamaledizioni	Quebra-mald
 Continuar impide conseguir logros	Continuing prevents earning achievements	Continuer empêche d'obtenir des succès	Continuare impedisce di ottenere obiettivi	Continuar impede conseguir conquistas
 Continuar usados	Continues used	Continuations utilisées	Continua usati	Continuações usadas	
 Continuar usados: {}	Continues used: {0}	Continuations utilisées : {0}	Continua usati: {0}	Continuações usadas: {0}
-Los logros solo están disponibles en partidas sin Continuar.	Achievements only count in games without Continue.	Les succès ne comptent que sans Continuer.	Obiettivi solo nelle partite senza Continua.	Conquistas só em partidas sem Continuar.
 No se pudo actualizar	Couldn't update	Échec de la mise à jour	Aggiornamento non riuscito	Não foi possível atualizar	
 Avance	Progress	Progression	Avanzamento	Progresso	
 Descargando	Downloading	Téléchargement	Download	Baixando	
@@ -809,3 +808,18 @@ Sin guardar	Not saved	Non sauvegardé	Non salvato	Não salvo
 Sin internet	No internet	Pas d'internet	Senza internet	Sem internet	
 Progreso recuperado	Progress restored	Progression récupérée	Progressi recuperati	Progresso recuperado	
 No se pudo conectar	Couldn't connect	Connexion impossible	Connessione non riuscita	Não foi possível conectar	
+# Historial y seeds
+Historial	History	Historique	Cronologia	Histórico	
+Perdida	Lost	Perdue	Persa	Perdida	
+Abandonada	Abandoned	Abandonnée	Abbandonata	Abandonada	
+Acá vas a ver las partidas que juegues.	The games you play will show up here.	Tes parties apparaîtront ici.	Qui vedrai le partite che giochi.	Aqui você vai ver as partidas que jogar.	Aquí vas a ver las partidas que juegues.
+Partida del historial	Game from your history	Partie de l'historique	Partita della cronologia	Partida do histórico	
+Copiar la seed	Copy the seed	Copier la seed	Copia il seed	Copiar a seed	
+Seed copiada	Seed copied	Seed copiée	Seed copiato	Seed copiada	
+Seed	Seed	Seed	Seed	Seed	
+Seed:	Seed:	Seed :	Seed:	Seed:	
+Usar seed	Use a seed	Utiliser une seed	Usa un seed	Usar seed	
+Con la misma seed y el mismo mazo salen los mismos Jefes, cartas y tiendas.	The same seed and deck give the same Bosses, cards and shops.	Avec la même seed et le même paquet, tu as les mêmes Boss, cartes et boutiques.	Con lo stesso seed e lo stesso mazzo escono gli stessi Boss, carte e negozi.	Com a mesma seed e o mesmo baralho saem os mesmos Chefes, cartas e lojas.	
+Las partidas con seed no suman logros ni desbloqueos.	Games with a seed don't count for awards or unlocks.	Les parties avec seed ne comptent ni pour les succès ni pour les déblocages.	Le partite con seed non valgono per obiettivi e sblocchi.	Partidas com seed não contam para conquistas nem desbloqueios.	
+Esa seed no es válida	That seed isn't valid	Cette seed n'est pas valide	Questo seed non è valido	Essa seed não é válida	
+Los logros solo están disponibles en partidas sin Continuar ni seed.	Achievements only count without Continue or a seed.	Succès : seulement sans Continuer ni seed.	Obiettivi solo senza Continua né seed.	Conquistas só sem Continuar nem seed.	
