@@ -69,7 +69,7 @@ const Historial = (() => {
         ${h.cont ? dato('Continuar usados', h.cont) : ''}
         ${h.monos.length ? `<div><span>Monos</span><b class="monos-g">${monosDe(h).map(m => mini('mono', m, { tag: 'span' })).join('')}</b></div>` : ''}
         ${h.mals.length ? `<div><span>Maldiciones</span><b class="monos-g">${malsDe(h).map(m => mini('mal', m, { tag: 'span' })).join('')}</b></div>` : ''}
-        ${h.seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(h.seed)}</b>${ico('copiar-t')}</button></div>` : ''}</div>
+        ${h.seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(h.seed)}</b>${ico('copiar-t')}</button></div>` : '<div><span>Seed</span><small>Empezó antes de que hubiera seeds</small></div>'}</div>
       <div class="botones"><button class="btn main" id="compartirR">${ico('compartir')}Compartir</button></div>`, 'Partida del historial');
     $('gCerrar').onclick = () => { Sonido.fx.tocar(); cerrarHoja(); };
     if (h.seed) $('hCopiar').onclick = () => { Sonido.fx.tocar(); copiar(h.seed); };

@@ -1,11 +1,11 @@
 /* ---------- Compartir el resultado de la partida ----------
    Pedido de Joaquín (26 dic): al terminar una partida, un botón que comparte una imagen con el mazo, el nivel y los puntos,
    y el texto "Así me fue en esta partida de Quinze". Está en Ganaste y en Perdiste, como ícono arriba a la derecha, y en cada partida del Historial.
-   En la imagen no va la frase, solo los datos; la frase acompaña al enlace en el mensaje.
+   En la imagen no va la frase, solo los datos; la frase va en el mensaje, con la seed.
+   Sin enlaces (Joaquín, 27 dic): la web va a quedar solo para sus amigos. El de Google Play se suma cuando la 1.1.0 esté publicada.
    En la app abre el menú de compartir de Android (Compartir.java); en la web, el del navegador, y si no tiene, baja la imagen. */
 const Compartir = (() => {
   const W = 1080, H = 1350, TIPO = 'image/jpeg', ARCHIVO = 'quinze.jpg';
-  const TIENDA = 'https://play.google.com/store/apps/details?id=com.ronavideogames.quinze';
   const cap = window.Capacitor, NATIVA = !!cap?.isNativePlatform?.();
   const PAPEL = '#f3ead6', TINTA = '#22180f', TINTA2 = '#6b5a45', ORO = '#e3a83a';
   const NUM = 'Fraunces,Georgia,serif', COND = '"Barlow Condensed",Barlow,sans-serif';
@@ -125,14 +125,13 @@ const Compartir = (() => {
     return cv;
   }
 
-  const enlace = () => NATIVA ? TIENDA : location.origin + location.pathname;
   function bajar(cv) {
     const a = document.createElement('a'); a.download = ARCHIVO; a.href = cv.toDataURL(TIPO, .92); a.click();
     toast('<span>Imagen guardada</span>');
   }
   // La seed va en el texto y no en la imagen (Joaquín, 27 dic), para poder copiarla. Core.leerSeed entiende el mensaje entero.
   async function enviar(cv, seed) {
-    const txt = `${T('Así me fue en esta partida de Quinze')}\n${seed ? `Seed: ${seed}\n` : ''}${enlace()}`;
+    const txt = `${T('Así me fue en esta partida de Quinze')}${seed ? `\nSeed: ${seed}` : ''}`;
     if (NATIVA) return cap.nativePromise('Compartir', 'imagen', { datos: cv.toDataURL(TIPO, .92).split(',')[1], texto: txt });
     const blob = await new Promise(ok => cv.toBlob(ok, TIPO, .92)), files = [new File([blob], ARCHIVO, { type: TIPO })];
     if (!navigator.canShare?.({ files })) return bajar(cv);
