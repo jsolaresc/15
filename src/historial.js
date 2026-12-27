@@ -52,7 +52,7 @@ const Historial = (() => {
   // De a 20, a medida que se baja: cada fila tiene dibujos y dibujar cientos juntas traba el celular.
   function pintar(vit) {
     const todas = lista(); let n = 0;
-    if (!todas.length) { vit.innerHTML = '<p class="h-nada">Acá vas a ver las partidas que juegues.</p>'; return; }
+    if (!todas.length) { vit.innerHTML = `<div class="h-nada">${ico('cartas')}<p>Todavía no hay partidas</p></div>`; return; }
     vit.innerHTML = '<div class="historial"></div>';
     const caja = vit.firstChild;
     const mas = () => { caja.insertAdjacentHTML('beforeend', todas.slice(n, n + TANDA).map(fila).join('')); n += TANDA; };
