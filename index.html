@@ -68,6 +68,8 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .oscuro{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#0a0a0a 0%,#0b0d0c 34%,#0d2e21 72%,var(--pano) 100%)}
 .cabeza h1{margin:0;font:800 26px/1 var(--num);flex:1}
 .cabeza .total{font:700 18px var(--cond);color:var(--ocre)}
+.cabeza .version{font:500 13px var(--cond);opacity:.6;white-space:nowrap}
+@media (max-width:350px){#ajustes .cabeza h1{font-size:22px}}
 
 /* botones: jerarquía única en toda la app. Principal = dorado del logo (uno por pantalla u hoja).
    Secundario = neutro: translúcido sobre fondo oscuro, contorno de tinta sobre papel. */
@@ -813,7 +815,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="ajustes" class="pantalla oscuro hide" aria-label="Configuración">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Configuración</h1></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Configuración</h1><span class="version" id="version" translate="no">Web 27.12</span></div>
   <div class="ajustes" id="ajustesLista"></div>
 </section>
 
@@ -4336,7 +4338,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 20:43' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-27 21:10' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
