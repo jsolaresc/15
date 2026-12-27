@@ -216,8 +216,8 @@
   const X_MULT = new Set(['equilibrista', 'sietebello', 'dona', 'rey', 'mezquino', 'rematador', 'elmono']);
   const esXMult = m => X_MULT.has(m.id) || (m.fam && (m.fam.t === 'x' || m.fam.t === 'xc'));
   const aTiempo = (run, m) => m.rareza === 'Legendario' ? run.plaza >= 5 : (m.rareza === 'Raro' || esXMult(m)) ? run.plaza >= 3 : true;
-  // Maldiciones que un Jefe recién puede traer desde cierto nivel (Joaquín, 16 dic): La Devaluación desde el 3.
-  const DESDE_NIVEL = { inflacion: 3 };
+  // Maldiciones que un Jefe recién puede traer desde cierto nivel (Joaquín): La Devaluación y El Prestamista desde el 3.
+  const DESDE_NIVEL = { inflacion: 3, prestamista: 3 };
   const malsLibres = (run, plaza) => MALDICIONES.filter(m => libre(run, m) && plaza >= (DESDE_NIVEL[m.id] || 1));
   // Carta Mojada (pedido de Joaquín, 18 dic): cada una moja un número al azar ("mojada-7": los 7 no se juegan).
   // Puede haber más de una, cada una con su número. Las partidas viejas guardaban "mojada" sola: son los sietes.
@@ -514,12 +514,21 @@
     return res;
   }
 
+  // Vender en plena ronda: Monos (salvo que la dificultad no deje) o consumibles.
+  const puedeVender = run => (run.monos.length > 0 && !run.invendibles) || (run.consumibles || []).length > 0;
+  // Después de vender o usar algo en plena ronda. Con consumibles en la mano todavía puede haber salida.
+  function revisar(run) {
+    if (run.r && run.r.estado === 'jugando' && !(run.consumibles || []).length) evaluar(run, run.r);
+  }
   function evaluar(run, r) {
     if (r.puntos >= r.objetivo) { r.estado = 'ganada'; return; }
     if (r.capturas <= 0) { r.estado = 'perdida'; r.motivo = 'Te quedaste sin manos'; return; }
+    // El Prestamista sin monedas: si no queda nada para vender, los Descartes no salvan y la ronda se pierde ahí.
+    if (maldito(run, 'prestamista') && run.plata < 1 && !puedeVender(run)) { r.estado = 'perdida'; r.motivo = 'El Prestamista: te quedaste sin monedas'; return; }
     const puedeDescartar = r.descartes > 0 && r.mano.length > 0 && r.mazo.length > 0;
     // Sin jugadas ni Descartes se pierde la ronda: la única salida a una mano trabada son los Descartes.
-    if (!puedeDescartar && opciones(run, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
+    // Si faltan monedas pero hay algo para vender, la mano cuenta como posible.
+    if (!puedeDescartar && opciones({ ...run, plata: Math.max(1, run.plata) }, r).length === 0) { r.estado = 'perdida'; r.motivo = 'No hay manos posibles ni Descartes'; }
   }
 
   // Devuelve el detalle del cobro para mostrarlo paso a paso.
@@ -720,6 +729,7 @@
       run.caciques[plaza - 1] = sortearMal(run, otras);
     }
     run.consumibles.splice(i, 1);
+    revisar(run);
     return { ok: true, it };
   }
 
@@ -729,6 +739,7 @@
     const it = (run.consumibles || [])[i];
     if (!it) return { error: 'No está' };
     run.consumibles.splice(i, 1); run.plata += precioVentaCons(it);
+    revisar(run);
     return { ok: true, plata: precioVentaCons(it) };
   }
 
@@ -819,6 +830,7 @@
     if (id === 'buscavidas') run.buscavidasMult = 0;
     else if (tiene(run, 'buscavidas')) run.buscavidasMult = (run.buscavidasMult || 0) + 2;
     run.plata += precioVenta(m);
+    revisar(run);
     return { ok: true, plata: precioVenta(m) };
   }
 
@@ -839,6 +851,7 @@
     if (o.r) run.r = { ...o.r, mazo: cartas(o.r.mazo), mano: cartas(o.r.mano), capturadas: cartas(o.r.capturadas), ocultas: new Set(o.r.ocultas) };
     // Partidas guardadas con la mano trabada de cuando existía "Cambiar mano": ahora esa ronda se pierde.
     if (run.r && run.r.atascada) { delete run.r.atascada; if (run.r.estado === 'jugando') evaluar(run, run.r); }
+    revisar(run);
     return run;
   }
 
