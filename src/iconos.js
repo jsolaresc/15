@@ -159,6 +159,8 @@ const IconosClasicos = (() => {
   const LADO = { monaguillo: 'd', cantinero: 'i', bodeguero: 'd', herrero: 'i', guapo: 'd', compadrito: 'd', lenador: 'd', pastor: 'i', gaucho: 'd', usurero: 'i', cajero: 'i', joyero: 'd', banquero: 'd', equilibrista: 'ambos', barrendero: 'i', escobero: 'i', mayordomo: 'd', murga: 'd', milonga: 'i', cuarteto: 'i' };
   const ANCHO_MAX = { equilibrista: 90 };
   const retratoDe = id => typeof FIGURAS !== 'undefined' && FIGURAS[`mono-${id}`];
+  // El borde de Monos y Maldiciones: va encima del dibujo, así nada se sale.
+  const marcoCarta = col => `<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>`;
   function mono(m) {
     const f = m.fam, img = retratoDe(m.id);
     callar = true; callado = null;
@@ -192,7 +194,7 @@ const IconosClasicos = (() => {
       dibujo = `<image href="${img}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/>`;
       if (m.id === 'seissiete') dibujo += [['6', 27, 66], ['7', 74, 42]].map(([n, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="28" font-weight="800" fill="${T}" stroke="${tinte}" stroke-width="5" paint-order="stroke" style="font-family:var(--num)">${n}</text>`).join('');
     } else dibujo = `<g transform="translate(50 74) scale(1.15) translate(-50 -66)">${d}</g>`;
-    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}<path d="M-1 -1H101V146H-1ZM9.5 5A4.5 4.5 0 0 0 5 9.5V135.5A4.5 4.5 0 0 0 9.5 140H90.5A4.5 4.5 0 0 0 95 135.5V9.5A4.5 4.5 0 0 0 90.5 5Z" fill="${col}" fill-rule="evenodd"/>${m.rareza === 'Legendario' ? ORO : ''}`;
+    return `<rect width="100" height="145" fill="${tinte}"/>${dibujo}${marcoCarta(col)}${m.rareza === 'Legendario' ? ORO : ''}`;
   }
   // Destellos alrededor de la carta (Monos que multiplican por cada carta).
   const brillos = (x, y) => [[-27, -24, 1], [27, -18, .8], [-25, 22, .7], [26, 26, .9]].map(([dx, dy, s]) => en(x + dx, y + dy, s, 0, '<path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#e8b33a"/>')).join('');
@@ -202,12 +204,12 @@ const IconosClasicos = (() => {
   // Solo llevan número los "+1/+2/+3 a una mano" y los premios por saltar.
   const ASP_IMG = {"mal-cura": 0.71, "mal-suegra": 0.78, "mal-alguacil": 0.84, "mal-sacristan": 0.85, "mal-prestamista": 0.84, "mal-contrabandista": 0.84, "mal-ladron": 0.81, "mal-niebla": 1.02, "mal-malojo": 0.82, "mal-mojada": 0.73, "mal-tormenta": 0.99, "mal-fiscal": 0.75, "mal-avaro": 0.85, "mal-viuda": 0.76, "mal-skibidi": 0.81, "mal-inflacion": 1.14, "mal-comisario": 0.62, "obj-descarte": 0.89, "obj-quemar": 0.75, "obj-rebaja": 1.03, "obj-pincel": 0.98, "obj-iman": 0.95, "obj-cartaextra": 0.9, "obj-manos": 1.05, "obj-bolsa": 0.82, "obj-limpieza": 0.53};
   const imgDe = k => typeof FIGURAS !== 'undefined' && FIGURAS[k];
-  // Personas: llenan el alto y se apoyan en el borde de abajo. Objetos: centrados en (cx, cy), dentro de una caja de w × h.
+  // Personas: llenan el alto y se apoyan en el borde de abajo, sin pasarse del marco a los costados. Objetos: centrados en (cx, cy), dentro de una caja de w × h.
   function foto(k, { persona = false, cx = 50, cy = 72.5, w: W = 80, h: H = 100 } = {}) {
     const src = imgDe(k); if (!src) return '';
     const r = ASP_IMG[k] || .8;
     let w, h, x, y;
-    if (persona) { h = 128; w = h * r; if (w > 100) { w = 100; h = w / r; } x = 50 - w / 2; y = 145 - h; }
+    if (persona) { h = 126; w = h * r; if (w > 90) { w = 90; h = w / r; } x = 50 - w / 2; y = 141 - h; }
     else { w = Math.min(W, H * r); h = w / r; x = cx - w / 2; y = cy - h / 2; }
     return `<image href="${src}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;
   }
@@ -218,7 +220,7 @@ const IconosClasicos = (() => {
   // Detrás de las personas, un halo apenas más claro para que la ropa oscura no se pierda en el bordó.
   const HALO = `<radialGradient id="halo-mal"><stop offset="0" stop-color="#7a2a22"/><stop offset="1" stop-color="#7a2a22" stop-opacity="0"/></radialGradient><circle cx="50" cy="70" r="52" fill="url(#halo-mal)"/>`;
   const PERSONAS_MAL = ['cura', 'suegra', 'alguacil', 'sacristan', 'prestamista', 'contrabandista', 'ladron', 'fiscal', 'avaro', 'viuda', 'comisario'];
-  const OBJ_MAL = { niebla: { w: 92, h: 104 }, malojo: { w: 86, h: 108 }, mojada: { w: 80, h: 112 }, tormenta: { w: 92, h: 104 }, skibidi: { w: 82, h: 110 }, inflacion: { w: 90, h: 96 } };
+  const OBJ_MAL = { niebla: { w: 84, h: 104 }, malojo: { w: 82, h: 108 }, mojada: { w: 78, h: 110 }, tormenta: { w: 84, h: 104 }, skibidi: { w: 80, h: 108 }, inflacion: { w: 84, h: 96 } };
   // El número que moja la Carta Mojada (al azar en cada una): en una ficha clara arriba a la izquierda.
   const numMojado = n => `<g transform="translate(25 27)"><circle r="16" fill="#fffaf0" stroke="${T}" stroke-width="2.4"/><text y="${String(n).length > 1 ? 7.5 : 8.5}" text-anchor="middle" font-size="${String(n).length > 1 ? 19 : 24}" font-weight="800" fill="#1d3f63" style="font-family:var(--num)" letter-spacing="-1">${n ?? '?'}</text></g>`;
   const MAL = {
@@ -241,13 +243,11 @@ const IconosClasicos = (() => {
     contrabandista: () => en(50, CM, 1.15, -14, naipe({ dorso: true })) + moneda(70, CM + 18, 11),
     skibidi: () => abanico(dorsos(3), { cy: CM }) + en(50, CM + 4, 1, 0, `<path d="M0 0a4 4 0 0 1 8 0 8 8 0 0 1-16 0 12 12 0 0 1 24 0 16 16 0 0 1-32 0" fill="none" stroke="#c06bff" stroke-width="4" stroke-linecap="round"/>`),
   };
+  const COL_MAL = '#8f3228';
   function mal(m) {
-    const id = String(m.id).split('-')[0], k = 'mal-' + id;
-    if (hay(k)) {
-      const persona = PERSONAS_MAL.includes(id);
-      return (persona ? HALO : '') + foto(k, persona ? { persona } : OBJ_MAL[id] || {}) + (id === 'mojada' ? numMojado(m.n) : '');
-    }
-    return MAL[id] ? MAL[id]() + (id === 'mojada' ? numMojado(m.n) : '') : '';
+    const id = String(m.id).split('-')[0], k = 'mal-' + id, persona = PERSONAS_MAL.includes(id);
+    const d = hay(k) ? (persona ? HALO : '') + foto(k, persona ? { persona } : OBJ_MAL[id] || {}) : MAL[id] ? MAL[id]() : '';
+    return d && d + marcoCarta(COL_MAL) + (id === 'mojada' ? numMojado(m.n) : '');
   }
 
   // ---------- Consumibles (ficha ovalada oscura) ----------
