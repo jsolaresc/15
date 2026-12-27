@@ -6,13 +6,16 @@ const N = 300, ids = os => os.map(o => o.tipo + ':' + (o.item.carta ? o.item.car
 // Códigos: ida y vuelta, y lo que la gente pega.
 assert.deepStrictEqual([...C.MONOS, ...C.MALDICIONES].filter(x => x.logro).map(x => x.id).filter(id => !C.BLOQUEABLES.includes(id)), [], 'falta agregar al final de BLOQUEABLES');
 for (let i = 0; i < 2000; i++) {
-  const semilla = C.seedNueva(), bloqueados = C.BLOQUEABLES.filter(() => Math.random() < .5), cod = C.codigoSeed(semilla, bloqueados);
-  assert.deepStrictEqual(C.leerSeed(cod), { semilla, bloqueados });
-  assert.deepStrictEqual(C.leerSeed(` ${cod.toLowerCase().replace('-', '')} `), { semilla, bloqueados });
-  assert.deepStrictEqual(C.leerSeed(`Así me fue en esta partida de Quinze\nSeed: ${cod}\nhttps://jsolaresc.github.io/15/`), { semilla, bloqueados });
+  const semilla = C.seedNueva(), bloqueados = C.BLOQUEABLES.filter(() => Math.random() < i % 3 / 2), mazo = C.MAZOS[i % C.MAZOS.length].id, dif = 1 + i % 5;
+  const cod = C.codigoSeed(semilla, bloqueados, mazo, dif), todo = { semilla, bloqueados, mazo, dif };
+  assert.deepStrictEqual(C.leerSeed(cod), todo);
+  assert.deepStrictEqual(C.leerSeed(` ${cod.toLowerCase().replace('-', '')} `), todo);
+  assert.deepStrictEqual(C.leerSeed(`Así me fue en esta partida de Quinze\nSeed: ${cod}`), todo);
 }
-assert.deepStrictEqual(C.leerSeed('Joaquín'), { semilla: 'JOAQUIN', bloqueados: [] });
-for (const mal of ['', '   ', '-ABCD', 'ABCDEF-', 'ABCDEF-AB', 'ABCDEF-99999', 'ABCDEFGHI', 'A-BBBB-CCCC']) assert.strictEqual(C.leerSeed(mal), null, mal);
+// Los códigos del 27 dic (sin mazo ni dificultad) se reconocen, pero sin mazo.
+assert.deepStrictEqual(C.leerSeed('K7QF2M'), { semilla: 'K7QF2M', bloqueados: [], mazo: null, dif: null });
+assert.strictEqual(C.leerSeed('K7QF2M-UVUS').mazo, null); assert(C.leerSeed('K7QF2M-UVUS').bloqueados.length);
+for (const mal of ['', '   ', '-ABCD', 'ABCDEF-', 'ABCDEF-A', 'ABCDEF-ABC', 'ABCDEF-A9', 'ABCDEF-9A', 'ABCDEF-ABAAAA', 'ABCDEF-AB99999', 'ABCDEFGHI-AA', 'A-BBBB-CCCC']) assert.strictEqual(C.leerSeed(mal), null, mal);
 
 // Dos partidas con la misma seed y decisiones distintas: una compra y baraja la tienda; la otra no toca nada.
 let jefes = 0, repartos = 0, ofertas = 0, iguales = 0;

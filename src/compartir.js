@@ -18,7 +18,7 @@ const Compartir = (() => {
     const infinito = h.nv > Core.BASES.length, gano = h.e === 'g' && !infinito;
     const run = { niveles: h.rangos, invertido: !!(Core.MAZOS.find(m => m.id === h.mz) || {}).invertido };
     return {
-      gano, nivel: h.nv, ronda: h.rd, infinito, dif: h.dif, continuos: h.cont, seed: h.seed,
+      gano, nivel: h.nv, ronda: h.rd, infinito, dif: h.dif, continuos: h.cont, seed: Historial.seedDe(h),
       mazo: Core.MAZOS.find(m => m.id === h.mz) || Core.MAZOS[0], monos: h.monos.map(id => Core.MONOS.find(m => m.id === id)).filter(Boolean), maldiciones: h.mals.map(MAL).filter(Boolean),
       puntos: h.pts, mejor: h.mejor, manos: h.manos, rondas: h.rondas, monedas: h.monedas, jefes: h.nv - (gano ? 0 : 1),
       jugadas: Object.entries(Core.JUGADAS).map(([k, J]) => ({ nombre: J.nombre + 's', veces: h.jug[k] || 0, rango: Core.base(run, k).lvl + 1 })),
