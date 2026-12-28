@@ -41,7 +41,7 @@
   const MONOS = [
     { id: 'barrendero', nombre: 'La Barrendera', rareza: 'Poco común', precio: 6, desc: '+12 mult en cada Escoba' },
     { id: 'contable', nombre: 'El Contable', rareza: 'Común', precio: 4, desc: '+3 fichas por cada carta jugada' },
-    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
+    { id: 'monaguillo', nombre: 'El Monaguillo', rareza: 'Poco común', precio: 5, desc: 'Cada copa jugada da +3 mult' },
     { id: 'usurero', nombre: 'El Usurero', rareza: 'Común', precio: 4, desc: '+1 moneda por cada oro jugado' },
     { id: 'descartadora', nombre: 'La Descartadora', rareza: 'Poco común', precio: 6, desc: '+1 Descarte por ronda; cada Descarte da +10 fichas a la próxima mano' },
     { id: 'manollena', nombre: 'La Mano Llena', rareza: 'Poco común', precio: 6, desc: '+1 mult por cada carta que te quede en la mano al jugar' },
@@ -54,7 +54,7 @@
     { id: 'dona', nombre: 'La Doña', rareza: 'Raro', precio: 8, desc: 'x3 mult si la mano es una Pareja' },
     { id: 'corte', nombre: 'La Corte', rareza: 'Poco común', precio: 6, desc: 'Cada figura puede valer 5 para sumar 15 (también las que son figuras por una mejora)' },
     { id: 'rey', nombre: 'La Corona', rareza: 'Raro', precio: 8, desc: 'x2 mult si la mano tiene un rey' },
-    { id: 'sota', nombre: 'La Sota', rareza: 'Común', precio: 5, desc: '+1 Mano en la ronda al jugar tu tercera figura' },
+    { id: 'sota', nombre: 'La Sota', rareza: 'Común', precio: 4, desc: '+1 Mano en la ronda al jugar tu tercera figura' },
     { id: 'margen', nombre: 'El Margen', rareza: 'Legendario', precio: 10, desc: 'Las manos también valen si suman 14 o 16' },
     // De posición: los Monos se aplican de izquierda a derecha y se pueden reordenar.
     { id: 'padrino', nombre: 'El Padrino', rareza: 'Raro', precio: 9, desc: 'El Mono de su derecha cuenta dos veces', pos: true, logro: 'gana-rojo' },
