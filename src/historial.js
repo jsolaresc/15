@@ -61,8 +61,8 @@ const Historial = (() => {
     caja.onclick = e => { const b = e.target.closest('[data-h]'), h = b && todas.find(x => x.id === b.dataset.h); if (h) { Sonido.fx.tocar(); detalle(h); } };
   }
 
-  // La fila con la seed y el toque para copiarla: en el detalle, en Ganaste y en Perdiste (Joaquín, 27 dic).
-  const filaSeed = seed => seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(seed)}</b>${ico('copiar-t')}</button></div>` : '<div><span>Seed</span><small>Empezó antes de que hubiera seeds</small></div>';
+  // La fila con la seed y el toque para copiarla: en el detalle, en Pausa, en Ganaste y en Perdiste (Joaquín, 27 dic). Sin seed no hay fila.
+  const filaSeed = seed => seed ? `<div><span>Seed</span><button class="seed-cod" id="hCopiar" aria-label="Copiar la seed"><b translate="no">${esc(seed)}</b>${ico('copiar-t')}</button></div>` : '';
   const conectarSeed = seed => { if (seed) $('hCopiar').onclick = () => { Sonido.fx.tocar(); copiar(seed); }; };
 
   function detalle(h) {
