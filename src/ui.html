@@ -684,6 +684,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @media (max-width:359px){.partida-h{gap:9px;padding:9px 9px 9px 13px}.h-ren{gap:3px 5px;flex-wrap:wrap}.h-res{font-size:16px}.h-pts{font-size:16px}.h-ren i{padding:2px 4px;font-size:11px}.h-donde{font-size:14px}}
 .partida-h .h-ver{flex:none;width:18px;height:18px;margin:0 -4px 0 -6px;opacity:.75}
 .h-nada{display:grid;align-content:center;justify-items:center;gap:12px;height:calc(100cqh - 34px);font:600 18px/1.35 var(--cond);color:var(--apagado)}.h-nada p{margin:0}.h-nada .i{width:44px;height:44px;opacity:.6}
+.par.h-det{width:100%;justify-content:flex-start}
+@media (max-width:379px){.guardada .h-tit{font-size:23px}}
+@media (max-width:359px){.par.h-det{gap:12px}.guardada .h-tit{font-size:20px;letter-spacing:0}}
 .h-tit.h-g{color:#2c7a43}.h-tit.h-p{color:#a82a22}.h-tit.h-a{color:var(--tinta2)}
 .guardada small{font:600 14px var(--cond);color:var(--tinta2)}
 .resumen .monos-g{flex-wrap:wrap;justify-content:flex-end}.resumen .monos-g .mini{flex:none}
@@ -750,7 +753,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="menu-sec">
       <button data-ir="ayuda"><svg class="i" viewBox="0 0 24 24"><use href="#i-ayuda"/></svg>Cómo jugar</button>
       <button data-ir="ajustes"><svg class="i" viewBox="0 0 24 24"><use href="#i-ajustes"/></svg>Configuración</button>
-      <button data-ir="coleccion"><svg class="i" viewBox="0 0 24 24"><use href="#i-cartas"/></svg>Colección</button>
+      <button data-ir="coleccion"><svg class="i" viewBox="0 0 24 24"><use href="#i-perfil"/></svg>Perfil</button>
     </div>
     <button id="premiumI" class="btn premium hide"></button>
   </nav>
@@ -817,10 +820,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="ajustes" id="ajustesLista"></div>
 </section>
 
-<section id="coleccion" class="pantalla oscuro hide" aria-label="Colección">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Colección</h1></div>
+<section id="coleccion" class="pantalla oscuro hide" aria-label="Perfil">
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Perfil</h1></div>
   <div class="pestanas" role="tablist" id="pestanas"></div>
-  <div class="pestanas filtros" role="tablist" id="filtros" aria-label="Desbloqueables" hidden></div>
+  <div class="pestanas filtros" role="tablist" id="filtros" aria-label="Colección" hidden></div>
   <div class="vitrina" id="vitrina" role="tabpanel"></div>
 </section>
 
@@ -844,6 +847,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17.5v.01"/></symbol>
   <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></symbol>
+  <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
   <symbol id="i-cartas" viewBox="0 0 24 24"><rect x="8" y="3" width="11" height="15" rx="2"/><path d="M5 6.5V19a2 2 0 0 0 2 2h9"/></symbol>
   <symbol id="i-descartar" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12.3-4.6M19 12a7 7 0 0 1-12.3 4.6"/><path d="M18 3.5v4.2h-4.2M6 20.5v-4.2h4.2"/></symbol>
   <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
@@ -949,7 +953,7 @@ function logroOk(k) {
 const bloqueado = x => !!(x.logro && !logroOk(x.logro));
 const bloqueados = () => [...Core.MONOS, ...Core.MALDICIONES].filter(bloqueado).map(x => x.id);
 let yaLibres = null, nuevos = cargar('nuevos', []);
-// Punto dorado en Colección (portada y pestañas) hasta que mirás lo nuevo.
+// Punto dorado en Perfil (portada y pestañas) hasta que mirás lo nuevo.
 function marcarNuevos() {
   const b = document.querySelector('[data-ir="coleccion"]'); if (!b) return;
   const d = b.querySelector('.nuevo-dot'); if ((nuevos.length || Logros.hayNuevos()) && !d) b.insertAdjacentHTML('beforeend', '<span class="nuevo-dot" aria-label="Nuevo desbloqueo"></span>'); else if (!nuevos.length && !Logros.hayNuevos() && d) d.remove();
@@ -2433,7 +2437,7 @@ function finRonda() {
       const mz = Core.MAZOS.find(x => x.id === run.mazo);
       hoja(`${Compartir.boton()}<div class="sub">Nivel ${run.plaza}${(run.dif || 1) > 1 ? ' · ' + estrellas(run.dif) : ''}</div><h2>¡Ganaste!</h2><div class="grande" style="margin-top:8px">${numG(r.puntos)}</div>
         ${run.continuos ? `<div class="sub" style="text-transform:none">Continuar usados: ${run.continuos}</div>` : ''}
-        <div class="resumen" style="margin-top:14px">${Historial.filaSeed(Core.seedDe(run))}</div>
+        ${Core.seedDe(run) ? `<div class="resumen" style="margin-top:14px">${Historial.filaSeed(Core.seedDe(run))}</div>` : ''}
         <div class="botones"><button class="btn" id="otra">${ico('casa')}Inicio</button><button class="btn main" id="sigue">${ico('infinito')}Modo Infinito</button></div>`, '¡Ganaste la partida!');
       Compartir.conectar(Historial.entrada(run, 'g')); Historial.conectarSeed(Core.seedDe(run));
       Sonido.musica('triunfo'); if (!cascada) lanzarCascada();
@@ -2691,16 +2695,16 @@ function pintarAjustes() {
 }
 const guardarAj = () => guardar('ajustes', aj);
 
-/* ---------- Colección ---------- */
+/* ---------- Perfil (la pantalla #coleccion: se llamaba Colección hasta el 27 dic) ---------- */
 // Al entrar abre siempre en Historial, la primera, aunque esté vacío (Joaquín, 27 dic).
-// Mazos, Monos y Jefes están agrupados en Desbloqueables, con filtros (Joaquín, 27 dic). Al volver, queda el último filtro.
+// Mazos, Monos y Jefes están agrupados en la pestaña Colección, con filtros (Joaquín, 27 dic). Al volver, queda el último filtro.
 const DESBLOQUEABLES = ['mazos', 'monos', 'maldiciones'];
 let pestana = 'historial', filtro = 'mazos';
 function pintarColeccion() {
   const grupo = DESBLOQUEABLES.includes(pestana), t = totales();
   if (grupo) filtro = pestana;
   const tab = (k, l, sel, a, b) => `<button role="tab" aria-selected="${sel}" data-p="${k}">${l}${b ? `<small>${a}/${b}</small>` : ''}</button>`;
-  $('pestanas').innerHTML = tab('historial', 'Historial', pestana === 'historial') + tab('desbloqueables', 'Desbloqueables', grupo, t.tot, t.max)
+  $('pestanas').innerHTML = tab('historial', 'Historial', pestana === 'historial') + tab('desbloqueables', 'Colección', grupo, t.tot, t.max)
     + tab('logros', 'Logros', pestana === 'logros', Logros.total(), Logros.LISTA.length) + tab('datos', 'Datos', pestana === 'datos');
   $('filtros').hidden = !grupo;
   $('filtros').innerHTML = tab('mazos', 'Mazos', pestana === 'mazos', t.mz, Core.MAZOS.length) + tab('monos', 'Monos', pestana === 'monos', t.mo, Core.MONOS.length)
