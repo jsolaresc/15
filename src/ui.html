@@ -287,8 +287,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 .rondas svg{width:16px;height:16px;color:#ffffff55;stroke-width:2}
 .rondas svg.ahora{color:var(--ocre)}
 .marcador{display:flex;flex-direction:column;gap:4px}
-.marcador .pts{font:800 22px/1 var(--num);white-space:nowrap;text-align:right}
-.marcador .pts small{font:700 16px var(--cond);color:var(--apagado)}
+.marcador{min-width:0}
+.marcador .pts{font:800 calc(22px*var(--ajuste,1))/22px var(--num);white-space:nowrap;text-align:right}
+.marcador .pts small{font:700 calc(16px*var(--ajuste,1)) var(--cond);color:var(--apagado)}
 .barrita{height:6px;border-radius:3px;background:#00000055;overflow:hidden}
 .barrita i{display:block;height:100%;width:0;background:var(--ocre);transition:width .35s}
 .plata{font:800 24px/1 var(--num);color:var(--papel);white-space:nowrap;display:flex;align-items:center}
@@ -401,7 +402,7 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 /* PC: la misma interfaz, más grande */
 @media (min-width:1100px) and (min-height:680px){
   .barra-sup{min-height:64px}.barra-sup .ico{width:56px;height:56px}
-  .donde b{font-size:36px}.marcador .pts{font-size:30px}.marcador .pts small{font-size:20px}.plata{font-size:32px}
+  .donde b{font-size:36px}.marcador .pts{font-size:calc(30px*var(--ajuste,1));line-height:30px}.marcador .pts small{font-size:calc(20px*var(--ajuste,1))}.plata{font-size:32px}
   .rondas i{width:12px;height:12px}.rondas svg{width:22px;height:22px}
   .cuenta{font-size:19px}.rec span{width:40px;height:36px;font-size:16px}.rec span svg{width:22px;height:22px}.rec b{font-size:21px}
   .jugada{font-size:26px}.calc{font-size:30px}.calc span{min-width:70px}.calc .tot{font-size:38px}.aviso{font-size:20px}
@@ -488,8 +489,9 @@ html.fs{--sa-b:max(env(safe-area-inset-bottom,0px),26px);--sa-t:max(env(safe-are
 
 /* tienda: ocupa toda la pantalla */
 #tienda{gap:10px}
-#tienda .estado{display:flex;align-items:center;gap:12px}
-#tienda .estado .plata{font-size:28px}
+#tienda .estado{display:flex;align-items:center;gap:calc(12px*var(--ajuste,1))}
+#tienda .estado .plata{font-size:calc(28px*var(--ajuste,1))}
+#tienda .cabeza h1{font-size:calc(26px*var(--ajuste,1))}
 .baraja-b{position:relative;width:34px;height:46px}
 .baraja-b .dorso{position:absolute;inset:0;border-radius:4px;border-width:2px}
 .baraja-b b{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--papel);color:var(--tinta);font:700 13px/22px var(--cond);text-align:center}
@@ -2042,12 +2044,31 @@ function consumiblesHTML() {
   return h;
 }
 let plataVista = null;
-function pintarPlata() { $('plata').innerHTML = plata(plataVista ?? run.plata); $('plata').setAttribute('aria-label', `Monedas: ${run.plata}`); }
+function pintarPlata() { $('plata').innerHTML = plata(plataVista ?? run.plata); $('plata').setAttribute('aria-label', `Monedas: ${run.plata}`); encajarPuntos(); }
 function pintarPuntos() {
   const r = run.r, pv = puntosVista ?? r.puntos;
   $('pts').textContent = numG(pv); $('obj').textContent = numG(r.objetivo);
   $('barra').style.width = Math.min(100, 100 * pv / r.objetivo) + '%';
+  encajarPuntos();
 }
+// Achica un texto de a poco hasta que entra; devuelve si entró.
+function achicar(caja, entra, minimo) {
+  for (let k = 20; k >= minimo * 20; k--) { caja.style.setProperty('--ajuste', k / 20); if (entra()) return true; }
+  return false;
+}
+// Con muchas monedas o números largos, el puntaje se achica para no pisar las monedas; si ni así entra, se abrevia (1,6 M).
+function encajarPuntos() {
+  const r = run && run.r, caja = $('pts').parentElement; if (!r || !caja.clientWidth) return;
+  const pv = puntosVista ?? r.puntos, entra = () => caja.scrollWidth <= caja.clientWidth;
+  // Alineado a la derecha, lo que sobra por la izquierda no cuenta en scrollWidth: se mide alineado a la izquierda.
+  caja.style.textAlign = 'left';
+  for (const entero of [1e7, 1e5, 1e4]) {
+    $('pts').textContent = numG(pv, entero); $('obj').textContent = numG(r.objetivo, entero);
+    if (achicar(caja, entra, .7)) break;
+  }
+  caja.style.textAlign = '';
+}
+addEventListener('resize', () => requestAnimationFrame(encajarPuntos));
 
 const ARCO = 2 * Math.PI * 52;
 function vista() {
@@ -2572,6 +2593,12 @@ function encajarTienda() {
   if (sobra()) mo.classList.add('desborda');
 }
 addEventListener('resize', () => requestAnimationFrame(encajarTienda));
+// El título y las monedas se achican si no entran junto a los Jefes.
+function encajarCabeza() {
+  const cab = $('tienda').querySelector('.cabeza'), h = cab.querySelector('h1'); if (!cab.clientWidth) return;
+  achicar(cab, () => h.scrollWidth <= h.clientWidth && cab.scrollWidth <= cab.clientWidth, .6);
+}
+addEventListener('resize', () => requestAnimationFrame(encajarCabeza));
 function pintarTienda() {
   $('tBarajaN').textContent = run.baraja.length;
   if (!run.limpieza) run.limpieza = { precio: Core.PRECIO_LIMPIEZA, usada: false };
@@ -2608,7 +2635,7 @@ function pintarTienda() {
   if (jf2) { $('tJefe2').innerHTML = mini('mal', jf2, { tag: 'span' }); $('tJefe2').dataset.tip = 'jefe:' + jf2.id; $('tJefe2').setAttribute('aria-expanded', 'false'); $('tJefe2').setAttribute('aria-label', `Próximo Jefe: ${jf2.nombre}. ${jf2.desc}`); }
   $('tJefe').innerHTML = mini('mal', jf, { tag: 'span' }); $('tJefe').dataset.tip = 'jefe:' + jf.id; $('tJefe').setAttribute('aria-expanded', 'false');
   $('tJefe').setAttribute('aria-label', `Próximo Jefe: ${jf.nombre}. ${jf.desc}`);
-  encajarTienda();
+  encajarCabeza(); encajarTienda();
   $('renovar').innerHTML = `<span class="bt">Barajar</span><span class="cuesta">${plata(costo)}</span>`;
   $('renovar').setAttribute('aria-label', `Barajar: ofertas nuevas por ${costo} monedas`);
   $('renovar').disabled = run.plata < costo;
