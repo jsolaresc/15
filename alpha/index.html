@@ -21,6 +21,7 @@ body{min-height:100dvh;color:var(--papel);font:500 18px/1.4 Barlow,system-ui,san
 main{flex:1;width:min(100%,440px);padding:max(16px,env(safe-area-inset-top)) 22px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .logo{width:min(78%,320px);height:auto;filter:drop-shadow(0 10px 24px #000c)}
 h1{font:800 30px/1.12 Fraunces,Georgia,serif;text-wrap:balance}
+#alta h1{font-size:min(30px,7.4vw);white-space:nowrap}
 p{text-wrap:balance}
 section{width:100%;display:grid;gap:14px;justify-items:center}
 section:focus{outline:none}
@@ -39,8 +40,9 @@ input:focus{outline:3px solid var(--dorado1);outline-offset:2px}
 .error{color:#ffb9ad;font-weight:600}
 .mail{font-weight:700;color:var(--dorado1);overflow-wrap:anywhere}
 .chico{font-size:14px;opacity:.82}
-.cartas{width:min(56%,230px);height:auto;aspect-ratio:760/370;object-fit:cover;object-position:top;display:block;flex:none}
-@media (max-height:660px){.cartas{display:none}.logo{width:min(60%,230px)}main{gap:12px}}
+.cartas{width:min(76%,310px);height:auto;aspect-ratio:760/370;object-fit:cover;object-position:top;display:block;flex:none}
+@media (max-height:750px){.cartas{width:min(56%,230px)}.logo{width:min(66%,260px)}main{gap:14px}}
+@media (max-height:680px){.cartas{display:none}.logo{width:min(60%,230px)}main{gap:12px}}
 </style>
 </head>
 <body>
