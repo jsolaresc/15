@@ -30,6 +30,11 @@ section:focus{outline:none}
 .btn:focus-visible,.link:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn:disabled{opacity:.6}
 .link{background:none;border:0;color:var(--papel);font:600 17px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:12px;cursor:pointer}
+.mini{background:none;border:0;color:var(--papel);opacity:.65;font:500 13px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px;cursor:pointer}
+form{width:min(100%,300px);display:grid;gap:6px;font-size:14px}
+form div{display:flex;gap:6px}
+input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #f3ead666;background:#ffffff14;color:var(--papel);font:500 16px Barlow,sans-serif}
+#enviar{min-height:44px;padding:0 14px;border:1px solid #f3ead666;border-radius:10px;background:none;color:var(--papel);font:600 15px Barlow,sans-serif;cursor:pointer}
 .google{min-height:44px}
 .error{color:#ffb9ad;font-weight:600}
 .mail{font-weight:700;color:var(--dorado1);overflow-wrap:anywhere}
@@ -50,6 +55,11 @@ section:focus{outline:none}
     <p class="error" id="error" role="alert" hidden></p>
     <button class="btn" id="reintentar" hidden>Probar de nuevo</button>
     <p class="chico">Elegí la cuenta que usás en Google Play. Tu mail se usa solo para habilitarte la prueba.</p>
+    <button class="mini" id="noAnda">¿No te funciona el botón?</button>
+    <form id="form" novalidate hidden>
+      <label for="mail">Escribí el mail de tu Play Store</label>
+      <div><input id="mail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="error"><button id="enviar">Enviar</button></div>
+    </form>
   </section>
 
   <section id="listo" tabindex="-1" hidden>
@@ -72,7 +82,8 @@ section:focus{outline:none}
 <script>
 // Alta de probadores del Alpha. El mail va al Apps Script de herramientas/planilla.gs, que lo anota en la
 // planilla privada "Quinze · Datos de prueba"; la pestaña "Alpha" arma la lista sin repetidos.
-// CLIENTE_GOOGLE: ID de cliente OAuth web (es público). La única forma de anotarse es Continuar con Google.
+// CLIENTE_GOOGLE: ID de cliente OAuth web (es público). Es la forma principal de anotarse;
+// escribir el mail queda escondido detrás de un texto chico, porque más de uno ponía otro mail.
 const CLIENTE_GOOGLE = '257636666386-j4nhsvcnua729hf19t54haebprctktli.apps.googleusercontent.com';
 const PLANILLA = 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec';
 const $ = id => document.getElementById(id);
@@ -104,19 +115,26 @@ async function mandar(mail, nombre, como) {
 }
 
 let enviando = false;
-async function sumar(mail, nombre) {
+async function sumar(mail, nombre, como = 'Google') {
   if (enviando) return;
   enviando = true; error(''); esperar('Anotando…');
   try {
-    await mandar(mail, nombre, 'Google');
+    await mandar(mail, nombre, como);
     anotar(mail); $('mailListo').textContent = mail;
     ver('listo'); $('listo').focus(); esperar('');
   } catch (e) {
     esperar(''); $('botonGoogle').hidden = true;
-    error('No se pudo anotar. Fijate si tenés internet.', () => sumar(mail, nombre));
+    error('No se pudo anotar. Fijate si tenés internet.', () => sumar(mail, nombre, como));
   }
   enviando = false;
 }
+$('noAnda').onclick = () => { $('noAnda').hidden = true; $('form').hidden = false; $('mail').focus(); };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const mail = $('mail').value.trim().toLowerCase();
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(mail)) { error('Revisá el mail, parece incompleto.'); $('mail').focus(); return; }
+  sumar(mail, '', 'Escrito');
+};
 $('otro').onclick = () => ver('alta');
 $('tengoAndroid').onclick = () => ver('alta');
 
