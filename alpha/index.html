@@ -102,8 +102,9 @@ async function mandar(mail, nombre, como) {
   const body = JSON.stringify({ quien: nombre, jugador: mail, sesion: como, version: equipo, e: [{ t: Date.now(), evento: 'alpha' }] });
   const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 20000);
   try {
-    const r = await fetch(PLANILLA, { method: 'POST', body, signal: corte.signal });
-    if ((await r.text()).trim() !== 'ok') throw new Error('respuesta');
+    // Apps Script contesta con una redirección cuando ya anotó la fila; si falla, devuelve una página de error.
+    const r = await fetch(PLANILLA, { method: 'POST', body, redirect: 'manual', signal: corte.signal });
+    if (r.type !== 'opaqueredirect') throw new Error('respuesta');
   } finally { clearTimeout(reloj); }
 }
 
