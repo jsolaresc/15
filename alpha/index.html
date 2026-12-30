@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0a">
+<title>Probá Quinze</title>
+<meta name="description" content="Sumate a probar Quinze en Android antes de que salga.">
+<meta property="og:title" content="Probá Quinze antes que nadie">
+<meta property="og:description" content="Sumate a las pruebas en Android.">
+<meta property="og:image" content="https://jsolaresc.github.io/15/branding/icono-q-512.png">
+<link rel="icon" href="../branding/icono-q-64.png">
+<link rel="stylesheet" href="../fuentes/fuentes.css">
+<style>
+:root{--papel:#f3ead6;--dorado1:#f0cc7e;--dorado2:#d39a3f}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{height:100%;background:#0a0a0a}
+body{min-height:100dvh;color:var(--papel);font:500 18px/1.4 Barlow,system-ui,sans-serif;background:linear-gradient(180deg,#0a0a0a 0%,#0c1b15 50%,#14503a 100%);display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+main{flex:1;width:min(100%,440px);padding:max(16px,env(safe-area-inset-top)) 22px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.logo{width:min(78%,320px);height:auto;filter:drop-shadow(0 10px 24px #000c)}
+h1{font:800 30px/1.12 Fraunces,Georgia,serif;text-wrap:balance}
+p{text-wrap:balance}
+section{width:100%;display:grid;gap:14px;justify-items:center}
+section:focus{outline:none}
+form{width:100%;display:grid;gap:12px}
+label{font-weight:600}
+input{width:100%;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid #f3ead666;background:#fffdf6;color:#22180f;font:600 19px Barlow,sans-serif;text-align:center}
+input:focus{outline:3px solid var(--dorado1);outline-offset:2px}
+.btn{width:100%;min-height:58px;padding:0 18px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 21px/1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;cursor:pointer;text-decoration:none;color:#2a1704;background:linear-gradient(180deg,var(--dorado1),var(--dorado2));box-shadow:inset 0 1px 0 #fff6,0 6px 16px #0006}
+.btn.sec{background:#ffffff14;color:var(--papel);box-shadow:inset 0 0 0 1.5px #f3ead640}
+.btn:focus-visible,.link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--papel);font:600 17px Barlow,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:12px;cursor:pointer}
+.google{min-height:44px}
+.o{display:flex;align-items:center;gap:12px;width:100%;opacity:.8}
+.o::before,.o::after{content:"";flex:1;height:1px;background:#f3ead64d}
+.error{color:#ffb9ad;font-weight:600}
+.mail{font-weight:700;color:var(--dorado1);overflow-wrap:anywhere}
+.chico{font-size:14px;opacity:.82}
+.cartas{width:min(56%,230px);height:auto;aspect-ratio:760/370;object-fit:cover;object-position:top;display:block;flex:none}
+@media (max-height:660px){.cartas{display:none}.logo{width:min(60%,230px)}main{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.webp" width="840" height="595" alt="Quinze">
+
+  <section id="alta" hidden>
+    <h1>Probalo antes que nadie</h1>
+    <div id="conGoogle" hidden>
+      <div class="google" id="botonGoogle"></div>
+    </div>
+    <div class="o" id="separador" hidden>o</div>
+    <form id="form" novalidate>
+      <label for="mail">El Gmail de tu Android</label>
+      <input id="mail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nombre@gmail.com" aria-describedby="error">
+      <button class="btn" id="enviar">Quiero probarlo</button>
+    </form>
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="chico">Tu mail se usa solo para habilitarte la prueba en Google Play.</p>
+  </section>
+
+  <section id="listo" tabindex="-1" hidden>
+    <h1>¡Listo, ya estás en la lista!</h1>
+    <p class="mail" id="mailListo"></p>
+    <p>Joaquín te avisa cuando esté habilitado. Ahí volvés a esta página y lo instalás.</p>
+    <a class="btn sec" href="https://play.google.com/apps/testing/com.ronavideogames.quinze">Instalar Quinze</a>
+    <button class="link" id="otro">Anotar otro mail</button>
+  </section>
+
+  <section id="iphone" hidden>
+    <h1>Por ahora la app es solo para Android</h1>
+    <p>En iPhone podés jugarlo desde el navegador.</p>
+    <a class="btn" href="../">Jugar ahora</a>
+    <button class="link" id="tengoAndroid">También tengo un Android</button>
+  </section>
+</main>
+<img class="cartas" src="cartas.webp" width="760" height="489" alt="">
+
+<script>
+// Alta de probadores del Alpha. El mail va al Apps Script de herramientas/planilla.gs, que lo anota en la
+// planilla privada "Quinze · Datos de prueba"; la pestaña "Alpha" arma la lista sin repetidos.
+// CLIENTE_GOOGLE: ID de cliente OAuth web (es público). Vacío = solo el campo para escribir el mail.
+const CLIENTE_GOOGLE = '';
+const PLANILLA = 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec';
+const $ = id => document.getElementById(id);
+const leer = () => { try { return localStorage.getItem('quinze_alpha'); } catch (e) { return null; } };
+const anotar = m => { try { localStorage.setItem('quinze_alpha', m); } catch (e) {} };
+const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const equipo = esIphone ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computadora';
+
+function ver(id) {
+  for (const s of ['alta', 'listo', 'iphone']) $(s).hidden = s !== id;
+  if (id === 'alta') prepararGoogle();
+}
+function error(txt) { $('error').textContent = txt || ''; $('error').hidden = !txt; }
+
+async function mandar(mail, nombre, como) {
+  // Mismo formato que src/analitica.js: quien, jugador, sesion y version son columnas de "Eventos".
+  const body = JSON.stringify({ quien: nombre, jugador: mail, sesion: como, version: equipo, e: [{ t: Date.now(), evento: 'alpha' }] });
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 20000);
+  try {
+    const r = await fetch(PLANILLA, { method: 'POST', body, signal: corte.signal });
+    if ((await r.text()).trim() !== 'ok') throw new Error('respuesta');
+  } finally { clearTimeout(reloj); }
+}
+
+let enviando = false;
+async function sumar(mail, nombre, como) {
+  if (enviando) return;
+  mail = mail.trim().toLowerCase();
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(mail)) { error('Revisá el mail, parece incompleto.'); $('mail').focus(); return; }
+  enviando = true; error(''); $('enviar').disabled = true; $('enviar').textContent = 'Anotando…';
+  try {
+    await mandar(mail, nombre, como);
+    anotar(mail); $('mailListo').textContent = mail; $('mail').value = '';
+    ver('listo'); $('listo').focus();
+  } catch (e) {
+    if (como === 'Google') $('mail').value = mail;
+    error('No se pudo anotar. Fijate si tenés internet y probá de nuevo.');
+  }
+  enviando = false; $('enviar').disabled = false; $('enviar').textContent = 'Quiero probarlo';
+}
+$('form').onsubmit = e => { e.preventDefault(); sumar($('mail').value, '', 'Escrito'); };
+$('otro').onclick = () => { ver('alta'); $('mail').focus(); };
+$('tengoAndroid').onclick = () => ver('alta');
+
+// Continuar con Google: el cartel muestra las cuentas del celular y el mail llega con un toque.
+let googlePedido = false;
+function prepararGoogle() {
+  if (!CLIENTE_GOOGLE || googlePedido) return;
+  googlePedido = true;
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client?hl=es-419'; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({
+      client_id: CLIENTE_GOOGLE, context: 'signup', use_fedcm_for_prompt: true, cancel_on_tap_outside: false,
+      callback: r => {
+        try {
+          const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+          sumar(d.email, d.name || '', 'Google');
+        } catch (e) { error('Google no nos pasó el mail. Escribilo abajo.'); }
+      },
+    });
+    $('conGoogle').hidden = $('separador').hidden = false;
+    google.accounts.id.renderButton($('botonGoogle'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(340, $('alta').clientWidth) });
+    if (!$('alta').hidden) google.accounts.id.prompt();
+  };
+  document.head.append(s);
+}
+
+const ya = leer();
+if (ya) { $('mailListo').textContent = ya; ver('listo'); }
+else ver(esIphone ? 'iphone' : 'alta');
+</script>
+</body>
+</html>
