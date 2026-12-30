@@ -83,7 +83,7 @@ input:focus{outline:3px solid var(--dorado1);outline-offset:2px}
 // Alta de probadores del Alpha. El mail va al Apps Script de herramientas/planilla.gs, que lo anota en la
 // planilla privada "Quinze · Datos de prueba"; la pestaña "Alpha" arma la lista sin repetidos.
 // CLIENTE_GOOGLE: ID de cliente OAuth web (es público). Vacío = solo el campo para escribir el mail.
-const CLIENTE_GOOGLE = '';
+const CLIENTE_GOOGLE = '257636666386-j4nhsvcnua729hf19t54haebprctktli.apps.googleusercontent.com';
 const PLANILLA = 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec';
 const $ = id => document.getElementById(id);
 const leer = () => { try { return localStorage.getItem('quinze_alpha'); } catch (e) { return null; } };
@@ -147,7 +147,8 @@ function prepararGoogle() {
       },
     });
     $('conGoogle').hidden = $('separador').hidden = false;
-    google.accounts.id.renderButton($('botonGoogle'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(340, $('alta').clientWidth) });
+    $('enviar').classList.add('sec');
+    google.accounts.id.renderButton($('botonGoogle'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(340, $('alta').clientWidth) });
     if (!$('alta').hidden) google.accounts.id.prompt();
   };
   document.head.append(s);
