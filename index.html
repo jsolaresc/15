@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e3a29">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;font-variation-settings:'opsz' 30}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--borde);color:var(--claro);font:500 16px/1.35 var(--ui);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{background:var(--borde);color:var(--claro);font:500 16px/1.35 var(--ui);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--ocre);outline-offset:3px;border-radius:8px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -819,7 +819,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </section>
 
 <section id="ajustes" class="pantalla oscuro hide" aria-label="Configuración">
-  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Configuración</h1><span class="version" id="version" translate="no">Web 27.12</span></div>
+  <div class="cabeza"><button class="ico" data-volver aria-label="Volver"><svg class="i" viewBox="0 0 24 24"><use href="#i-atras"/></svg></button><h1>Configuración</h1><span class="version" id="version" translate="no">Web 02.01</span></div>
   <div class="ajustes" id="ajustesLista"></div>
 </section>
 
@@ -2785,6 +2785,13 @@ const Sonido = (() => {
 const vibrar = ms => { if (aj.vibracion && navigator.vibrate) navigator.vibrate(ms); };
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, Sonido.desbloquear, { capture: true, passive: true });
 
+/* ---------- Sin zoom (pedido de Joaquín, 2 ene) ---------- */
+// El viewport y touch-action alcanzan en Android. Safari ignora user-scalable, así que ahí se frena el gesto;
+// en PC se frena el pellizco del touchpad y Ctrl + rueda. Ctrl + y Ctrl - quedan: son del navegador.
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
 /* ---------- Movimiento y orientación ---------- */
 const QUIETO = matchMedia('(prefers-reduced-motion:reduce)');
 const quieto = () => aj.rapida || QUIETO.matches;
@@ -4374,7 +4381,7 @@ QUIETO.addEventListener?.('change', aplicarMovimiento);
    Desde el 18 dic (salida del modo prueba) solo registra a quien entró alguna vez con un link de probador:
    ?quien=Ana etiqueta las partidas de esa persona; ?yo (o ?prueba) marca este navegador como interno.
    Quien juega sin link no manda nada. No corre con #debug ni sin URL. */
-const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2026-12-28 01:12' };
+const ANALITICA = { url: 'https://script.google.com/macros/s/AKfycbxiJ97x2I0l5rM-T-_mbsXFP6hSIi3cSTp3Cdfb_pP8iXusoia9096N9AN1w4EqZLW1/exec', version: '2027-01-02 12:19' };
 const Datos = (() => {
   const params = new URLSearchParams(location.search);
   if (params.get('quien')) guardar('quien', params.get('quien').slice(0, 40));
@@ -5393,6 +5400,9 @@ const Actualizar = (() => {
 })();
 
 marcarNuevos(); Logros.iniciar(); Nube.iniciar();
+// La música arranca con el juego, sin esperar un toque (pedido de Joaquín, 2 ene). La app de Android lo permite siempre;
+// en un navegador depende de él: si no deja, queda a la espera y suena en el primer toque, como antes.
+Sonido.desbloquear();
 // Primero el aviso de consentimiento de los anuncios, después el de nueva versión: nunca los dos juntos.
 Premium.iniciar().then(() => Anuncios.iniciar({ enPartida: () => !!run })).finally(Actualizar.revisar);
 // Diagnóstico oculto de anuncios y del guardado en Google Play: 7 toques seguidos al logo de la portada.
